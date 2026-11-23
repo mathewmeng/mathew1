@@ -6,7 +6,7 @@ const confirmation = document.querySelector("#confirm");
 const fileStatus = document.querySelector("#file-status");
 const customActivation = document.querySelector("#custom-activation");
 const canUseSerial = window.isSecureContext && "serial" in navigator;
-const installerModule = "https://unpkg.com/esp-web-tools@10.4.0/dist/web/install-button.js";
+const installerModule = "./vendor/esp-web-tools/10.4.0-zh-tw/install-button.js";
 const maxFlashSize = 16 * 1024 * 1024;
 let entries = [];
 let firmware = null;
@@ -30,9 +30,10 @@ function externalLink(url, label, className) {
   return link;
 }
 
-function installer(manifest, label, disabled = false) {
+function installer(manifest, label, disabled = false, accessibleName = label) {
   const button = element("button", "button solid", label);
   button.type = "button";
+  button.setAttribute("aria-label", accessibleName);
   button.disabled = disabled || !installerReady;
   if (!installerReady) return button;
 
@@ -61,13 +62,13 @@ function renderCatalog() {
     card.dataset.kind = entry.kind;
     const image = element("img", "card-image");
     image.src = entry.image;
-    image.alt = "";
+    image.alt = entry.manifest?.startsWith("./firmware/") ? entry.name + "的畫面預覽" : "";
     image.width = 192;
     image.height = 88;
     const body = element("div", "card-content");
     const actions = element("div", "card-actions");
     if (entry.mode === "direct" && installerReady) {
-      actions.append(installer(new URL(entry.manifest, document.baseURI).href, "連接並安裝"));
+      actions.append(installer(new URL(entry.manifest, document.baseURI).href, "連接並安裝", false, "連接並安裝 " + entry.name));
     } else if (entry.mode === "external" || entry.installer || entry.source) {
       actions.append(externalLink(entry.installer || entry.source, "前往原站安裝", "button secondary"));
     }

@@ -1,0 +1,943 @@
+diff --git a/src/components/ewt-console.ts b/src/components/ewt-console.ts
+index 4549afe..81c887e 100644
+--- a/src/components/ewt-console.ts
++++ b/src/components/ewt-console.ts
+@@ -48,12 +48,12 @@ export class EwtConsole extends HTMLElement {
+         }
+         ${coloredConsoleStyles}
+       </style>
+-      <div class="log"></div>
++      <div class="log" role="log" aria-label="序列埠記錄"></div>
+       ${
+         this.allowInput
+           ? `<form>
+                 >
+-                <input autofocus>
++                <input autofocus aria-label="輸入序列埠指令">
+               </form>
+             `
+           : ""
+@@ -111,12 +111,13 @@ export class EwtConsole extends HTMLElement {
+       if (!abortSignal.aborted) {
+         this._console!.addLine("");
+         this._console!.addLine("");
+-        this._console!.addLine("Terminal disconnected");
++        this._console!.addLine("序列終端機已中斷連線");
+       }
+     } catch (e) {
+       this._console!.addLine("");
+       this._console!.addLine("");
+-      this._console!.addLine(`Terminal disconnected: ${e}`);
++      this.logger.error("序列終端機已中斷連線", e);
++      this._console!.addLine("序列終端機已中斷連線");
+     } finally {
+       await sleep(100);
+       this.logger.debug("Finished console read loop");
+diff --git a/src/connect.ts b/src/connect.ts
+index b30595e..7971f76 100644
+--- a/src/connect.ts
++++ b/src/connect.ts
+@@ -1,7 +1,7 @@
+ import type { InstallButton } from "./install-button.js";
+ 
+ export const connect = async (button: InstallButton) => {
+-  import("./install-dialog.js");
++  const dialogModule = import("./install-dialog.js");
+   let port: SerialPort | undefined;
+   try {
+     port = await navigator.serial.requestPort();
+@@ -12,7 +12,8 @@ export const connect = async (button: InstallButton) => {
+       );
+       return;
+     }
+-    alert(`Error: ${err.message}`);
++    console.error(err);
++    alert("無法開啟序列埠選擇視窗。請在瀏覽器分頁開啟此頁並重試。");
+     return;
+   }
+ 
+@@ -23,10 +24,12 @@ export const connect = async (button: InstallButton) => {
+   try {
+     await port.open({ baudRate: 115200, bufferSize: 8192 });
+   } catch (err: any) {
+-    alert(err.message);
++    console.error(err);
++    alert("無法開啟序列埠。請關閉占用序列埠的程式，重新連接裝置後再試一次。");
+     return;
+   }
+ 
++  await dialogModule;
+   const el = document.createElement("ewt-install-dialog");
+   el.port = port;
+   el.manifestPath = button.manifest || button.getAttribute("manifest")!;
+diff --git a/src/flash.ts b/src/flash.ts
+index fb8af8d..0292b73 100644
+--- a/src/flash.ts
++++ b/src/flash.ts
+@@ -57,7 +57,7 @@ export const flash = async (
+ 
+   fireStateEvent({
+     state: FlashStateType.INITIALIZING,
+-    message: "Initializing...",
++    message: "正在初始化裝置…",
+     details: { done: false },
+   });
+ 
+@@ -69,7 +69,7 @@ export const flash = async (
+     fireStateEvent({
+       state: FlashStateType.ERROR,
+       message:
+-        "Failed to initialize. Try resetting your device or holding the BOOT button while clicking INSTALL.",
++        "無法初始化裝置。請重新啟動裝置，或按住 BOOT 鍵再按「安裝」。",
+       details: { error: FlashError.FAILED_INITIALIZING, details: err },
+     });
+ 
+@@ -82,7 +82,7 @@ export const flash = async (
+ 
+   fireStateEvent({
+     state: FlashStateType.INITIALIZING,
+-    message: `Initialized. Found ${chipFamily}`,
++    message: `已完成初始化，偵測到 ${chipFamily}`,
+     details: { done: true },
+   });
+ 
+@@ -98,7 +98,7 @@ export const flash = async (
+   if (!build) {
+     fireStateEvent({
+       state: FlashStateType.ERROR,
+-      message: `Your ${chipFamily} board is not supported.`,
++      message: `此韌體不支援 ${chipFamily}。`,
+       details: { error: FlashError.NOT_SUPPORTED, details: chipFamily },
+     });
+     await hardResetDevice(transport, esploader);
+@@ -108,7 +108,7 @@ export const flash = async (
+ 
+   fireStateEvent({
+     state: FlashStateType.PREPARING,
+-    message: "Preparing installation...",
++    message: "正在準備安裝…",
+     details: { done: false },
+   });
+ 
+@@ -121,7 +121,7 @@ export const flash = async (
+     const resp = await fetch(url);
+     if (!resp.ok) {
+       throw new Error(
+-        `Downloading firmware ${part.path} failed: ${resp.status}`,
++        `無法下載韌體 ${part.path}（HTTP ${resp.status}）。`,
+       );
+     }
+ 
+@@ -148,7 +148,7 @@ export const flash = async (
+     } catch (err: any) {
+       fireStateEvent({
+         state: FlashStateType.ERROR,
+-        message: err.message,
++        message: "無法下載或讀取韌體。請確認網路連線或重新選擇本機檔案。",
+         details: {
+           error: FlashError.FAILED_FIRMWARE_DOWNLOAD,
+           details: err.message,
+@@ -162,27 +162,27 @@ export const flash = async (
+ 
+   fireStateEvent({
+     state: FlashStateType.PREPARING,
+-    message: "Installation prepared",
++    message: "已完成安裝準備",
+     details: { done: true },
+   });
+ 
+   if (eraseFirst) {
+     fireStateEvent({
+       state: FlashStateType.ERASING,
+-      message: "Erasing device...",
++      message: "正在清除裝置資料…",
+       details: { done: false },
+     });
+     await esploader.eraseFlash();
+     fireStateEvent({
+       state: FlashStateType.ERASING,
+-      message: "Device erased",
++      message: "裝置資料已清除",
+       details: { done: true },
+     });
+   }
+ 
+   fireStateEvent({
+     state: FlashStateType.WRITING,
+-    message: `Writing progress: 0%`,
++    message: `寫入進度： 0%`,
+     details: {
+       bytesTotal: totalSize,
+       bytesWritten: 0,
+@@ -217,7 +217,7 @@ export const flash = async (
+ 
+         fireStateEvent({
+           state: FlashStateType.WRITING,
+-          message: `Writing progress: ${newPct}%`,
++          message: `寫入進度： ${newPct}%`,
+           details: {
+             bytesTotal: totalSize,
+             bytesWritten: totalWritten + written,
+@@ -229,7 +229,7 @@ export const flash = async (
+   } catch (err: any) {
+     fireStateEvent({
+       state: FlashStateType.ERROR,
+-      message: err.message,
++      message: "寫入韌體失敗。請確認 USB 連線後再試一次。",
+       details: { error: FlashError.WRITE_FAILED, details: err },
+     });
+     await hardResetDevice(transport, esploader);
+@@ -239,7 +239,7 @@ export const flash = async (
+ 
+   fireStateEvent({
+     state: FlashStateType.WRITING,
+-    message: "Writing complete",
++    message: "韌體已寫入",
+     details: {
+       bytesTotal: totalSize,
+       bytesWritten: totalWritten,
+@@ -254,6 +254,6 @@ export const flash = async (
+ 
+   fireStateEvent({
+     state: FlashStateType.FINISHED,
+-    message: "All done!",
++    message: "安裝完成",
+   });
+ };
+diff --git a/src/install-button.ts b/src/install-button.ts
+index fc22421..4483bf2 100644
+--- a/src/install-button.ts
++++ b/src/install-button.ts
+@@ -78,8 +78,8 @@ export class InstallButton extends HTMLElement {
+     if (!InstallButton.isSupported || !InstallButton.isAllowed) {
+       this.toggleAttribute("install-unsupported", true);
+       this.renderRoot.innerHTML = !InstallButton.isAllowed
+-        ? "<slot name='not-allowed'>You can only install ESP devices on HTTPS websites or on the localhost.</slot>"
+-        : "<slot name='unsupported'>Your browser does not support installing things on ESP devices. Use Mozilla Firefox, Google Chrome or Microsoft Edge.</slot>";
++        ? "<slot name='not-allowed'>請透過 HTTPS 或本機預覽頁面安裝韌體。</slot>"
++        : "<slot name='unsupported'>請使用支援 Web Serial 的電腦版 Chrome 或 Edge 安裝韌體。</slot>";
+       return;
+     }
+ 
+@@ -94,7 +94,7 @@ export class InstallButton extends HTMLElement {
+ 
+     slot.name = "activate";
+     const button = document.createElement("button");
+-    button.innerText = "Connect";
++    button.innerText = "連接裝置";
+     slot.append(button);
+     if (
+       "adoptedStyleSheets" in Document.prototype &&
+diff --git a/src/install-dialog.ts b/src/install-dialog.ts
+index c2b0c52..1beaf73 100644
+--- a/src/install-dialog.ts
++++ b/src/install-dialog.ts
+@@ -148,7 +148,7 @@ export class EwtInstallDialog extends LitElement {
+       if (this._error) {
+         [heading, content] = this._renderError(this._error);
+       } else {
+-        content = this._renderProgress("Connecting");
++        content = this._renderProgress("正在連接裝置…");
+       }
+     } else if (this._state === "INSTALL") {
+       [heading, content, allowClosing] = this._renderInstall();
+@@ -169,14 +169,14 @@ export class EwtInstallDialog extends LitElement {
+     return html`
+       <ew-dialog
+         open
+-        .heading=${heading!}
++        .heading=${heading || "韌體安裝器"}
+         @cancel=${this._preventDefault}
+         @closed=${this._handleClose}
+       >
+         ${heading ? html`<div slot="headline">${heading}</div>` : ""}
+         ${allowClosing
+           ? html`
+-              <ew-icon-button slot="headline" @click=${this._closeDialog}>
++              <ew-icon-button slot="headline" aria-label="關閉安裝器" @click=${this._closeDialog}>
+                 ${closeIcon}
+               </ew-icon-button>
+             `
+@@ -197,7 +197,7 @@ export class EwtInstallDialog extends LitElement {
+   }
+ 
+   _renderError(label: string): [string, TemplateResult] {
+-    const heading = "Error";
++    const heading = "發生錯誤";
+     const content = html`
+       <ewt-page-message
+         slot="content"
+@@ -205,7 +205,7 @@ export class EwtInstallDialog extends LitElement {
+         .label=${label}
+       ></ewt-page-message>
+       <div slot="actions">
+-        <ew-text-button @click=${this._closeDialog}>Close</ew-text-button>
++        <ew-text-button @click=${this._closeDialog}>關閉</ew-text-button>
+       </div>
+     `;
+     return [heading, content];
+@@ -220,7 +220,7 @@ export class EwtInstallDialog extends LitElement {
+       <div slot="content">
+         <ew-list>
+           <ew-list-item>
+-            <div slot="headline">Connected to ${this._info!.name}</div>
++            <div slot="headline">已連接 ${this._info!.name}</div>
+             <div slot="supporting-text">
+               ${this._info!.firmware}&nbsp;${this._info!.version}
+               (${this._info!.chipFamily})
+@@ -243,8 +243,8 @@ export class EwtInstallDialog extends LitElement {
+                   ${listItemInstallIcon}
+                   <div slot="headline">
+                     ${!this._isSameFirmware
+-                      ? `Install ${this._manifest.name}`
+-                      : `Update ${this._manifest.name}`}
++                      ? `安裝 ${this._manifest.name}`
++                      : `更新 ${this._manifest.name}`}
+                   </div>
+                 </ew-list-item>
+               `
+@@ -258,7 +258,7 @@ export class EwtInstallDialog extends LitElement {
+                   target="_blank"
+                 >
+                   ${listItemVisitDevice}
+-                  <div slot="headline">Visit Device</div>
++                  <div slot="headline">開啟裝置網頁</div>
+                 </ew-list-item>
+               `}
+           ${!this._manifest.home_assistant_domain ||
+@@ -271,7 +271,7 @@ export class EwtInstallDialog extends LitElement {
+                   target="_blank"
+                 >
+                   ${listItemHomeAssistant}
+-                  <div slot="headline">Add to Home Assistant</div>
++                  <div slot="headline">加入 Home Assistant</div>
+                 </ew-list-item>
+               `}
+           <ew-list-item
+@@ -288,8 +288,8 @@ export class EwtInstallDialog extends LitElement {
+             ${listItemWifi}
+             <div slot="headline">
+               ${this._client!.state === ImprovSerialCurrentState.PROVISIONED
+-                ? "Change Wi-Fi"
+-                : "Connect to Wi-Fi"}
++                ? "更換 Wi-Fi 網路"
++                : "連接 Wi-Fi"}
+             </div>
+           </ew-list-item>
+           <ew-list-item
+@@ -306,7 +306,7 @@ export class EwtInstallDialog extends LitElement {
+             }}
+           >
+             ${listItemConsole}
+-            <div slot="headline">Logs & Console</div>
++            <div slot="headline">記錄與序列終端機</div>
+           </ew-list-item>
+           ${this._isSameFirmware && this._manifest.funding_url
+             ? html`
+@@ -316,7 +316,7 @@ export class EwtInstallDialog extends LitElement {
+                   target="_blank"
+                 >
+                   ${listItemFundDevelopment}
+-                  <div slot="headline">Fund Development</div>
++                  <div slot="headline">贊助開發</div>
+                 </ew-list-item>
+               `
+             : ""}
+@@ -328,7 +328,7 @@ export class EwtInstallDialog extends LitElement {
+                   @click=${() => this._startInstall(true)}
+                 >
+                   ${listItemEraseUserData}
+-                  <div slot="headline">Erase User Data</div>
++                  <div slot="headline">清除使用者資料</div>
+                 </ew-list-item>
+               `
+             : ""}
+@@ -358,7 +358,7 @@ export class EwtInstallDialog extends LitElement {
+             }}
+           >
+             ${listItemInstallIcon}
+-            <div slot="headline">${`Install ${this._manifest.name}`}</div>
++            <div slot="headline">${`安裝 ${this._manifest.name}`}</div>
+           </ew-list-item>
+           <ew-list-item
+             type="button"
+@@ -369,7 +369,7 @@ export class EwtInstallDialog extends LitElement {
+             }}
+           >
+             ${listItemConsole}
+-            <div slot="headline">Logs & Console</div>
++            <div slot="headline">記錄與序列終端機</div>
+           </ew-list-item>
+         </ew-list>
+       </div>
+@@ -379,11 +379,11 @@ export class EwtInstallDialog extends LitElement {
+   }
+ 
+   _renderProvision(): [string | undefined, TemplateResult] {
+-    let heading: string | undefined = "Configure Wi-Fi";
++    let heading: string | undefined = "設定 Wi-Fi";
+     let content: TemplateResult;
+ 
+     if (this._busy) {
+-      return [heading, this._renderProgress("Trying to connect")];
++      return [heading, this._renderProgress("正在連接 Wi-Fi…")];
+     }
+ 
+     if (this._client!.state === ImprovSerialCurrentState.STOPPED) {
+@@ -392,9 +392,7 @@ export class EwtInstallDialog extends LitElement {
+         <div slot="content">
+           <ewt-page-message
+             .icon=${ERROR_ICON}
+-            .label=${html`The connected device has Wi-Fi turned off, so it can't
+-              be configured right now.<br />Enable the device's Wi-Fi, then try
+-              again.`}
++            .label=${html`裝置的 Wi-Fi 已關閉。<br />請在裝置上開啟 Wi-Fi 後重試。`}
+           ></ewt-page-message>
+         </div>
+         <div slot="actions">
+@@ -403,7 +401,7 @@ export class EwtInstallDialog extends LitElement {
+               this._state = "DASHBOARD";
+             }}
+           >
+-            Back
++            返回
+           </ew-text-button>
+         </div>
+       `;
+@@ -420,7 +418,7 @@ export class EwtInstallDialog extends LitElement {
+         <div slot="content">
+           <ewt-page-message
+             .icon=${OK_ICON}
+-            label="Device connected to the network!"
++            label="裝置已連上網路"
+           ></ewt-page-message>
+           ${showSetupLinks
+             ? html`
+@@ -437,7 +435,7 @@ export class EwtInstallDialog extends LitElement {
+                           }}
+                         >
+                           ${listItemVisitDevice}
+-                          <div slot="headline">Visit Device</div>
++                          <div slot="headline">開啟裝置網頁</div>
+                         </ew-list-item>
+                       `}
+                   ${!this._manifest.home_assistant_domain
+@@ -452,7 +450,7 @@ export class EwtInstallDialog extends LitElement {
+                           }}
+                         >
+                           ${listItemHomeAssistant}
+-                          <div slot="headline">Add to Home Assistant</div>
++                          <div slot="headline">加入 Home Assistant</div>
+                         </ew-list-item>
+                       `}
+                   <ew-list-item
+@@ -462,7 +460,7 @@ export class EwtInstallDialog extends LitElement {
+                     }}
+                   >
+                     <div slot="start" class="fake-icon"></div>
+-                    <div slot="headline">Skip</div>
++                    <div slot="headline">略過</div>
+                   </ew-list-item>
+                 </ew-list>
+               `
+@@ -477,7 +475,7 @@ export class EwtInstallDialog extends LitElement {
+                     this._state = "DASHBOARD";
+                   }}
+                 >
+-                  Continue
++                  繼續
+                 </ew-text-button>
+               </div>
+             `
+@@ -485,17 +483,17 @@ export class EwtInstallDialog extends LitElement {
+       `;
+     } else if (this._ssids === undefined) {
+       // Waiting for the first scan to come back.
+-      content = this._renderProgress("Scanning for networks");
++      content = this._renderProgress("正在搜尋 Wi-Fi 網路…");
+     } else {
+       let error: string | undefined;
+ 
+       switch (this._client!.error) {
+         case ImprovSerialErrorState.UNABLE_TO_CONNECT:
+-          error = "Unable to connect";
++          error = "無法連線";
+           break;
+ 
+         case ImprovSerialErrorState.TIMEOUT:
+-          error = "Timeout";
++          error = "連線逾時";
+           break;
+ 
+         case ImprovSerialErrorState.NO_ERROR:
+@@ -504,20 +502,20 @@ export class EwtInstallDialog extends LitElement {
+           break;
+ 
+         default:
+-          error = `Unknown error (${this._client!.error})`;
++          error = `未知的 Wi-Fi 錯誤（${this._client!.error}）`;
+       }
+       const selectedSsid = this._ssids?.find(
+         (info) => info.name === this._selectedSsid,
+       );
+       content = html`
+         <div slot="content">
+-          <div>Connect your device to the network to start using it.</div>
++          <div>請將裝置連上 Wi-Fi 網路。</div>
+           ${error ? html`<p class="error">${error}</p>` : ""}
+           ${this._ssids !== null
+             ? html`
+                 <ew-filled-select
+                   menu-positioning="fixed"
+-                  label="Network"
++                  label="Wi-Fi 網路"
+                   @change=${(ev: { target: EwFilledSelect }) => {
+                     const index = ev.target.selectedIndex;
+                     // The "Join Other" item is always the last item.
+@@ -555,7 +553,7 @@ export class EwtInstallDialog extends LitElement {
+                   })}
+                   <ew-divider></ew-divider>
+                   <ew-select-option .selected=${!selectedSsid}>
+-                    Join other…
++                    加入其他網路…
+                   </ew-select-option>
+                 </ew-filled-select>
+               `
+@@ -565,7 +563,7 @@ export class EwtInstallDialog extends LitElement {
+             !selectedSsid
+               ? html`
+                   <ew-filled-text-field
+-                    label="Network Name"
++                    label="網路名稱"
+                     name="ssid"
+                     .value=${this._manualSsid}
+                   ></ew-filled-text-field>
+@@ -575,7 +573,7 @@ export class EwtInstallDialog extends LitElement {
+           ${!selectedSsid || selectedSsid.secured
+             ? html`
+                 <ew-filled-text-field
+-                  label="Password"
++                  label="密碼"
+                   name="password"
+                   type="password"
+                   @keydown=${(ev: KeyboardEvent) => {
+@@ -593,9 +591,9 @@ export class EwtInstallDialog extends LitElement {
+               this._state = "DASHBOARD";
+             }}
+           >
+-            ${this._installState && this._installErase ? "Skip" : "Back"}
++            ${this._installState && this._installErase ? "略過" : "返回"}
+           </ew-text-button>
+-          <ew-text-button @click=${this._doProvision}>Connect</ew-text-button>
++          <ew-text-button @click=${this._doProvision}>連接</ew-text-button>
+         </div>
+       `;
+     }
+@@ -603,16 +601,15 @@ export class EwtInstallDialog extends LitElement {
+   }
+ 
+   _renderAskErase(): [string | undefined, TemplateResult] {
+-    const heading = "Erase device";
++    const heading = "清除裝置資料";
+     const content = html`
+       <div slot="content">
+         <div>
+-          Do you want to erase the device before installing
+-          ${this._manifest.name}? All data on the device will be lost.
++          是否要在安裝 ${this._manifest.name} 前清除裝置資料？勾選後，裝置上的所有資料都會被清除。
+         </div>
+         <label class="formfield">
+-          <ew-checkbox touch-target="wrapper" class="danger"></ew-checkbox>
+-          Erase device
++          <ew-checkbox touch-target="wrapper" class="danger" aria-label="清除裝置資料"></ew-checkbox>
++          清除裝置資料
+         </label>
+       </div>
+       <div slot="actions">
+@@ -621,7 +618,7 @@ export class EwtInstallDialog extends LitElement {
+             this._state = "DASHBOARD";
+           }}
+         >
+-          Back
++          返回
+         </ew-text-button>
+         <ew-text-button
+           @click=${() => {
+@@ -629,7 +626,7 @@ export class EwtInstallDialog extends LitElement {
+             this._startInstall(checkbox.checked);
+           }}
+         >
+-          Next
++          下一步
+         </ew-text-button>
+       </div>
+     `;
+@@ -645,31 +642,28 @@ export class EwtInstallDialog extends LitElement {
+     const isUpdate = !this._installErase && this._isSameFirmware;
+ 
+     if (!this._installConfirmed && this._isSameVersion) {
+-      heading = "Erase User Data";
++      heading = "清除使用者資料";
+       content = html`
+         <div slot="content">
+-          Do you want to reset your device and erase all user data from your
+-          device?
++          要重設裝置並清除所有使用者資料嗎？
+         </div>
+         <div slot="actions">
+           <ew-text-button class="danger" @click=${this._confirmInstall}>
+-            Erase User Data
++            清除使用者資料
+           </ew-text-button>
+         </div>
+       `;
+     } else if (!this._installConfirmed) {
+-      heading = "Confirm Installation";
+-      const action = isUpdate ? "update to" : "install";
++      heading = "確認安裝";
++      const action = isUpdate ? "更新至" : "安裝";
+       content = html`
+         <div slot="content">
+           ${isUpdate
+-            ? html`Your device is running
+-                ${this._info!.firmware}&nbsp;${this._info!.version}.<br /><br />`
++            ? html`裝置目前執行 ${this._info!.firmware}&nbsp;${this._info!.version}。<br /><br />`
+             : ""}
+-          Do you want to ${action}
+-          ${this._manifest.name}&nbsp;${this._manifest.version}?
++          要${action} ${this._manifest.name}&nbsp;${this._manifest.version} 嗎？
+           ${this._installErase
+-            ? html`<br /><br />All data on the device will be erased.`
++            ? html`<br /><br />裝置上的所有資料都會被清除。`
+             : ""}
+         </div>
+         <div slot="actions">
+@@ -678,10 +672,10 @@ export class EwtInstallDialog extends LitElement {
+               this._state = "DASHBOARD";
+             }}
+           >
+-            Back
++            返回
+           </ew-text-button>
+           <ew-text-button @click=${this._confirmInstall}>
+-            Install
++            安裝
+           </ew-text-button>
+         </div>
+       `;
+@@ -690,11 +684,11 @@ export class EwtInstallDialog extends LitElement {
+       this._installState.state === FlashStateType.INITIALIZING ||
+       this._installState.state === FlashStateType.PREPARING
+     ) {
+-      heading = "Installing";
+-      content = this._renderProgress("Preparing installation");
++      heading = "正在安裝…";
++      content = this._renderProgress("正在準備安裝…");
+     } else if (this._installState.state === FlashStateType.ERASING) {
+-      heading = "Installing";
+-      content = this._renderProgress("Erasing");
++      heading = "正在安裝…";
++      content = this._renderProgress("正在清除裝置資料…");
+     } else if (
+       this._installState.state === FlashStateType.WRITING ||
+       // When we're finished, keep showing this screen with 100% written
+@@ -702,15 +696,15 @@ export class EwtInstallDialog extends LitElement {
+       (this._installState.state === FlashStateType.FINISHED &&
+         this._client === undefined)
+     ) {
+-      heading = "Installing";
++      heading = "正在安裝…";
+       let percentage: number | undefined;
+       let undeterminateLabel: string | undefined;
+       if (this._installState.state === FlashStateType.FINISHED) {
+         // We're done writing and detecting improv, show spinner
+-        undeterminateLabel = "Wrapping up";
++        undeterminateLabel = "正在等待裝置重新啟動…";
+       } else if (this._installState.details.percentage < 4) {
+         // We're writing the firmware under 4%, show spinner or else we don't show any pixels
+-        undeterminateLabel = "Installing";
++        undeterminateLabel = "正在安裝…";
+       } else {
+         // We're writing the firmware over 4%, show progress bar
+         percentage = this._installState.details.percentage;
+@@ -719,11 +713,8 @@ export class EwtInstallDialog extends LitElement {
+         html`
+           ${undeterminateLabel ? html`${undeterminateLabel}<br />` : ""}
+           <br />
+-          This will take
+-          ${this._installState.chipFamily === "ESP8266"
+-            ? "a minute"
+-            : "2 minutes"}.<br />
+-          Keep this page visible to prevent slow down
++          安裝約需 ${this._installState.chipFamily === "ESP8266" ? "1" : "2"} 分鐘。<br />
++          請保持此分頁開啟，並維持 USB 連線。
+         `,
+         percentage,
+       );
+@@ -734,7 +725,7 @@ export class EwtInstallDialog extends LitElement {
+         <ewt-page-message
+           slot="content"
+           .icon=${OK_ICON}
+-          label="Installation complete!"
++          label="安裝完成"
+         ></ewt-page-message>
+ 
+         <div slot="actions">
+@@ -746,12 +737,12 @@ export class EwtInstallDialog extends LitElement {
+                   : "DASHBOARD";
+             }}
+           >
+-            Next
++            下一步
+           </ew-text-button>
+         </div>
+       `;
+     } else if (this._installState.state === FlashStateType.ERROR) {
+-      heading = "Installation failed";
++      heading = "安裝失敗";
+       content = html`
+         <ewt-page-message
+           slot="content"
+@@ -765,7 +756,7 @@ export class EwtInstallDialog extends LitElement {
+               this._state = "DASHBOARD";
+             }}
+           >
+-            Back
++            返回
+           </ew-text-button>
+         </div>
+       `;
+@@ -774,7 +765,7 @@ export class EwtInstallDialog extends LitElement {
+   }
+ 
+   _renderLogs(): [string | undefined, TemplateResult] {
+-    let heading: string | undefined = `Logs`;
++    let heading: string | undefined = "序列埠記錄";
+     let content: TemplateResult;
+ 
+     content = html`
+@@ -787,7 +778,7 @@ export class EwtInstallDialog extends LitElement {
+             await this.shadowRoot!.querySelector("ewt-console")!.reset();
+           }}
+         >
+-          Reset Device
++          重啟裝置
+         </ew-text-button>
+         <ew-text-button
+           @click=${() => {
+@@ -799,7 +790,7 @@ export class EwtInstallDialog extends LitElement {
+             this.shadowRoot!.querySelector("ewt-console")!.reset();
+           }}
+         >
+-          Download Logs
++          下載記錄
+         </ew-text-button>
+         <ew-text-button
+           @click=${async () => {
+@@ -808,7 +799,7 @@ export class EwtInstallDialog extends LitElement {
+             this._initialize();
+           }}
+         >
+-          Back
++          返回
+         </ew-text-button>
+       </div>
+     `;
+@@ -978,7 +969,7 @@ export class EwtInstallDialog extends LitElement {
+     if (this.port.readable === null || this.port.writable === null) {
+       this._state = "ERROR";
+       this._error =
+-        "Serial port is not readable/writable. Close any other application using it and try again.";
++        "無法讀寫序列埠。請關閉占用序列埠的程式後再試一次。";
+       return;
+     }
+ 
+@@ -986,7 +977,7 @@ export class EwtInstallDialog extends LitElement {
+       this._manifest = await downloadManifest(this.manifestPath);
+     } catch (err: any) {
+       this._state = "ERROR";
+-      this._error = "Failed to download manifest";
++      this._error = "無法載入韌體安裝清單。請確認網路連線後再試一次。";
+       return;
+     }
+ 
+@@ -1021,7 +1012,7 @@ export class EwtInstallDialog extends LitElement {
+       if (err instanceof PortNotReady) {
+         this._state = "ERROR";
+         this._error =
+-          "Serial port is not ready. Close any other application using it and try again.";
++          "序列埠尚未就緒。請關閉占用序列埠的程式後再試一次。";
+       } else {
+         this._client = null; // not supported
+         this.logger.error("Improv initialization failed.", err);
+@@ -1111,7 +1102,7 @@ export class EwtInstallDialog extends LitElement {
+ 
+   private _handleDisconnect = () => {
+     this._state = "ERROR";
+-    this._error = "Disconnected";
++    this._error = "裝置已中斷連線。";
+   };
+ 
+   private _closeDialog() {
+diff --git a/src/no-port-picked/no-port-picked-dialog.ts b/src/no-port-picked/no-port-picked-dialog.ts
+index b01e7da..53cc1f1 100644
+--- a/src/no-port-picked/no-port-picked-dialog.ts
++++ b/src/no-port-picked/no-port-picked-dialog.ts
+@@ -35,55 +35,47 @@ class EwtNoPortPickedDialog extends LitElement {
+     const OS = getOperatingSystem();
+ 
+     return html`
+-      <ew-dialog open @closed=${this._handleClose}>
+-        <div slot="headline">No port selected</div>
++      <ew-dialog open heading="尚未選擇序列埠" @closed=${this._handleClose}>
++        <div slot="headline">尚未選擇序列埠</div>
+         <div slot="content">
+           <div>
+-            If you didn't select a port because you didn't see your device
+-            listed, try the following steps:
++            如果清單找不到裝置，請依序檢查下列項目。
+           </div>
+           <ol>
+             <li>
+-              Make sure that the device is connected to this computer (the one
+-              that runs the browser that shows this website)
++              確認裝置已接上這台電腦。
+             </li>
+             <li>
+-              Most devices have a tiny light when it is powered on. If yours has
+-              one, make sure it is on.
++              若裝置有電源指示燈，請確認指示燈已亮起。
+             </li>
+             <li>
+-              Make sure that the USB cable you use can be used for data and is
+-              not a power-only cable.
++              確認 USB 線支援資料傳輸。
+             </li>
+             ${OS === "Linux"
+               ? html`
+                   <li>
+-                    If you are using a Linux flavor, make sure that your user is
+-                    part of the <code>dialout</code> group so it has permission
+-                    to access the device.
++                    若使用 Linux，請確認你的帳號屬於 <code>dialout</code> 群組，以取得序列埠存取權限。
+                     <code class="block"
+                       >sudo usermod -a -G dialout YourUserName</code
+                     >
+-                    You may need to log out & back in or reboot to activate the
+-                    new group access.
++                    修改後，可能需要登出再登入，或重新啟動電腦。
+                   </li>
+                 `
+               : ""}
+             <li>
+-              Make sure you have the right drivers installed. Below are the
+-              drivers for common chips used in ESP devices:
++              使用外接 USB 轉序列埠晶片時，請確認已安裝對應的驅動程式。
+               <ul>
+                 <li>
+-                  CP2102 drivers:
++                  CP2102 驅動程式
+                   <a
+                     href="https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers"
+                     target="_blank"
+                     rel="noopener"
+-                    >Windows & Mac</a
++                    >Windows 與 macOS</a
+                   >
+                 </li>
+                 <li>
+-                  CH342, CH343, CH9102 drivers:
++                  CH342、CH343、CH9102 驅動程式
+                   <a
+                     href="https://www.wch.cn/downloads/CH343SER_ZIP.html"
+                     target="_blank"
+@@ -94,13 +86,13 @@ class EwtNoPortPickedDialog extends LitElement {
+                     href="https://www.wch.cn/downloads/CH34XSER_MAC_ZIP.html"
+                     target="_blank"
+                     rel="noopener"
+-                    >Mac</a
++                    >macOS</a
+                   >
+                   <br />
+-                  (download via blue button with ${cloudDownload} icon)
++                  點選有 ${cloudDownload} 圖示的藍色按鈕以下載。
+                 </li>
+                 <li>
+-                  CH340, CH341 drivers:
++                  CH340、CH341 驅動程式
+                   <a
+                     href="https://www.wch.cn/downloads/CH341SER_ZIP.html"
+                     target="_blank"
+@@ -111,10 +103,10 @@ class EwtNoPortPickedDialog extends LitElement {
+                     href="https://www.wch.cn/downloads/CH341SER_MAC_ZIP.html"
+                     target="_blank"
+                     rel="noopener"
+-                    >Mac</a
++                    >macOS</a
+                   >
+                   <br />
+-                  (download via blue button with ${cloudDownload} icon)
++                  點選有 ${cloudDownload} 圖示的藍色按鈕以下載。
+                 </li>
+               </ul>
+             </li>
+@@ -123,13 +115,13 @@ class EwtNoPortPickedDialog extends LitElement {
+         <div slot="actions">
+           ${this.doTryAgain
+             ? html`
+-                <ew-text-button @click=${this.close}>Cancel</ew-text-button>
++                <ew-text-button @click=${this.close}>取消</ew-text-button>
+                 <ew-text-button @click=${this.tryAgain}>
+-                  Try Again
++                  再試一次
+                 </ew-text-button>
+               `
+             : html`
+-                <ew-text-button @click=${this.close}>Close</ew-text-button>
++                <ew-text-button @click=${this.close}>關閉</ew-text-button>
+               `}
+         </div>
+       </ew-dialog>
+diff --git a/src/pages/ewt-page-message.ts b/src/pages/ewt-page-message.ts
+index 3d5517b..86ffe2e 100644
+--- a/src/pages/ewt-page-message.ts
++++ b/src/pages/ewt-page-message.ts
+@@ -8,8 +8,8 @@ class EwtPageMessage extends LitElement {
+ 
+   render() {
+     return html`
+-      <div class="icon">${this.icon}</div>
+-      ${this.label}
++      <div class="icon" aria-hidden="true">${this.icon}</div>
++      <div>${this.label}</div>
+     `;
+   }
+ 
+diff --git a/src/pages/ewt-page-progress.ts b/src/pages/ewt-page-progress.ts
+index cac71e2..7a6abf5 100644
+--- a/src/pages/ewt-page-progress.ts
++++ b/src/pages/ewt-page-progress.ts
+@@ -11,6 +11,7 @@ class EwtPageProgress extends LitElement {
+     return html`
+       <div>
+         <ew-circular-progress
++          aria-label="安裝進度"
+           active
+           ?indeterminate=${this.progress === undefined}
+           .value=${this.progress !== undefined
+@@ -19,7 +20,7 @@ class EwtPageProgress extends LitElement {
+         ></ew-circular-progress>
+         ${this.progress !== undefined ? html`<div>${this.progress}%</div>` : ""}
+       </div>
+-      ${this.label}
++      <div role="status">${this.label}</div>
+     `;
+   }
+ 
+diff --git a/src/version.ts b/src/version.ts
+index 47757fe..50caa2a 100644
+--- a/src/version.ts
++++ b/src/version.ts
+@@ -1 +1 @@
+-export const version = "dev";
++export const version = "10.4.0";

@@ -1,4 +1,4 @@
-# AMOLED Arcade
+# 圓屏遊戲刷寫站
 
 適用於 Waveshare ESP32-S3-Touch-AMOLED-1.75 的繁體中文瀏覽器刷寫站。網站從 `dist/` 直接供應靜態檔案。
 
@@ -10,3 +10,6 @@
 4. 更新部署前，在電腦版 Chrome 或 Edge 開啟 HTTPS 網址並使用實機確認刷寫、開機及遊戲操作。本機測試可使用 `node preview.mjs` 開啟 http://localhost:4173。
 
 本機檔案入口檢查 ESP32-S3 的映像標頭與 Flash 容量。使用者需確認完整映像的位址和適用板型，晶片標頭無法辨識螢幕、觸控與其他板載元件。刷寫由 ESP Web Tools 經 Web Serial 執行。
+## 維護繁體中文刷寫元件
+
+使用 PowerShell 7、Node.js、npm、Git 和 tar 執行 `./tools/build-esp-web-tools.ps1`。建置會下載固定版本的 ESP Web Tools 原始碼，套用 `dist/vendor/esp-web-tools/10.4.0-zh-tw/zh-tw.patch`，並重新產生網站使用的 JavaScript 與授權檔案。若環境以 Node.js 呼叫 npm CLI，可將 npm-cli.js 的絕對路徑傳給 `-NpmCli`。

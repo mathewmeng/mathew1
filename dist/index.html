@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="zh-Hant-TW">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="在瀏覽器裡挑選遊戲，透過 USB-C 刷寫到 Waveshare ESP32-S3-Touch-AMOLED-1.75。">
   <meta name="theme-color" content="#181630">
-  <title>AMOLED Arcade｜遊戲刷寫站</title>
+  <title>圓屏遊戲刷寫站</title>
   <link rel="icon" href="./icon.png">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.js"></script>
@@ -13,7 +13,7 @@
 <body>
   <a class="skip" href="#main">跳至主內容</a>
   <header class="shell header">
-    <a class="brand" href="./" aria-label="AMOLED Arcade 首頁"><img src="./icon.png" width="37" height="37" alt=""><span>AMOLED<span class="brand-accent"> Arcade</span></span></a>
+    <a class="brand" href="./" aria-label="圓屏遊戲刷寫站首頁"><img src="./icon.png" width="37" height="37" alt=""><span>圓屏遊戲<span class="brand-accent">刷寫站</span></span></a>
     <nav aria-label="主要導覽">
       <a href="#library">遊戲與工具</a>
       <a href="#guide">刷寫指南</a>
@@ -24,7 +24,7 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
         <p class="target"><span aria-hidden="true"></span> Waveshare ESP32-S3-Touch-AMOLED-1.75</p>
-        <h1 id="hero-title">遊戲刷寫<span>站</span></h1>
+        <h1 id="hero-title">圓屏遊戲<span>刷寫站</span></h1>
         <p class="intro">挑選遊戲，用 USB-C 把韌體刷進你的開發板。<br class="desktop-break">安裝完成後，就能在圓形 AMOLED 螢幕上開玩。</p>
         <div class="hero-actions">
           <a class="button primary" href="#library">瀏覽遊戲與工具</a>
@@ -66,8 +66,10 @@
         <h2 id="custom-title">刷寫自己的韌體</h2>
         <p>選擇為此板編譯、刷寫位址為 <code>0x0</code> 的完整合併 <code>.bin</code>。檔案留在你的瀏覽器。</p>
         <form id="custom-form">
-          <label class="file-label" for="firmware">合併韌體檔案</label>
-          <input id="firmware" type="file" accept=".bin,application/octet-stream" aria-describedby="file-status" required>
+          <label class="file-picker">
+            <span class="button secondary">選擇合併韌體檔案</span>
+            <input id="firmware" type="file" accept=".bin,application/octet-stream" aria-describedby="file-status" required>
+          </label>
           <p class="file-status" id="file-status" role="status">尚未選擇檔案</p>
           <label class="confirm"><input type="checkbox" id="confirm" required><span>我確認板型與刷寫位址，並已備份需要保留的資料。</span></label>
           <div id="custom-activation"></div>
@@ -75,6 +77,6 @@
       </section>
     </div>
   </main>
-  <footer class="shell footer"><span>AMOLED Arcade</span><span>適用於 Waveshare ESP32-S3-Touch-AMOLED-1.75</span></footer>
+  <footer class="shell footer"><span>圓屏遊戲刷寫站</span><span>適用於 Waveshare ESP32-S3-Touch-AMOLED-1.75</span></footer>
 </body>
 </html>
