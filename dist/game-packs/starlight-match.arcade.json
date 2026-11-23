@@ -1,0 +1,15 @@
+{
+  "format": "arcade-match-1",
+  "id": "starlight-match",
+  "title": "星光配對",
+  "revision": 1,
+  "accent": "c37f",
+  "symbols": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    6
+  ]
+}

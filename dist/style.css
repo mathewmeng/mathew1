@@ -127,3 +127,26 @@ details a { display: inline-block; margin-top: .65rem; color: var(--purple); }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; }
 }
+.system-grid { display: grid; grid-template-columns: 1fr 1.08fr; gap: 1.05rem; align-items: start; }
+.system-grid h3 { font-size: 1.27rem; line-height: 1.3; }
+.system-chips { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0; }
+.system-chips span { background: #f1eafd; color: #4f3188; padding: .35rem .6rem; border-radius: 7px; font-size: .875rem; }
+.setup-panel { background: linear-gradient(145deg, #fff 52%, #f1ebfc); }
+.setup-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; }
+.setup-panel .setup-note { margin-bottom: 1rem; font-size: .91rem; }
+.manager-connect { display: flex; align-items: center; flex-wrap: wrap; gap: .7rem; margin-top: .75rem; }
+#game-count { font-size: .87rem; color: var(--muted); }
+.manager .manager-status { font-size: .9rem; margin: .65rem 0; }
+.manager-status[data-error="true"] { color: #9c283c; }
+.pack-card { display: grid; grid-template-columns: auto 1fr auto; gap: .7rem; align-items: center; background: #faf7ff; border: 1px solid var(--line); border-radius: 11px; padding: .65rem; }
+.pack-card h4 { margin: 0; font-size: 1rem; }
+.pack-card p { margin-top: .12rem; font-size: .86rem; }
+.pack-art { width: 52px; aspect-ratio: 1; padding: 5px; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; border-radius: 9px; background: #29204b; color: #f3d6ff; }
+.pack-art span { display: grid; place-items: center; line-height: 1; border-radius: 3px; background: #6344a5; }
+.pack-picker { display: inline-block; margin-top: .65rem; }
+.pack-picker:has(input:disabled) { opacity: .56; }
+.pack-picker input:disabled { cursor: default; }
+#game-installed { list-style: none; padding: 0; margin: 0; }
+#game-installed li { display: flex; justify-content: space-between; align-items: center; gap: .6rem; padding-top: .65rem; margin-top: .65rem; border-top: 1px solid var(--line); }
+@media (max-width: 710px) { .system-grid { grid-template-columns: 1fr; } }
+@media (max-width: 385px) { .pack-card { grid-template-columns: auto 1fr; } .pack-card .button { grid-column: 2; justify-self: start; } }

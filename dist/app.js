@@ -5,6 +5,8 @@ const fileInput = document.querySelector("#firmware");
 const confirmation = document.querySelector("#confirm");
 const fileStatus = document.querySelector("#file-status");
 const customActivation = document.querySelector("#custom-activation");
+const systemActivation = document.querySelector("#system-activation");
+const systemManifest = new URL("./firmware/arcade-os/2.0.0/manifest.json", document.baseURI).href;
 const canUseSerial = window.isSecureContext && "serial" in navigator;
 const installerModule = "./vendor/esp-web-tools/10.4.0-zh-tw/install-button.js";
 const maxFlashSize = 16 * 1024 * 1024;
@@ -164,10 +166,17 @@ async function loadCatalog() {
   }
 }
 
+function renderSystem() {
+  const label = !canUseSerial ? "請使用電腦版 Chrome 或 Edge" :
+    installerFailed ? "刷寫元件載入失敗，請重新整理" : "連接並安裝系統";
+  systemActivation.replaceChildren(installer(systemManifest, label));
+}
+
 async function loadInstaller() {
   support.dataset.ready = String(canUseSerial);
   support.textContent = canUseSerial ? "支援 USB 刷寫" : "建議使用 Chrome 或 Edge";
   renderCustom();
+  renderSystem();
   if (!canUseSerial) return;
   try {
     await import(installerModule);
@@ -182,6 +191,7 @@ async function loadInstaller() {
   }
   if (entries.length) renderCatalog();
   renderCustom();
+  renderSystem();
 }
 
 loadCatalog();
