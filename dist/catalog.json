@@ -1,0 +1,35 @@
+[
+  {
+    "id": "tamapoke",
+    "name": "TamaPoke",
+    "kind": "game",
+    "label": "電子寵物",
+    "description": "孵蛋、照顧夥伴，收集初代 151 種寶可夢。",
+    "image": "./meadow.png",
+    "mode": "direct",
+    "manifest": "https://socquique.github.io/TamaPoke/web/manifest.json",
+    "source": "https://socquique.github.io/TamaPoke/web/"
+  },
+  {
+    "id": "tamadigi",
+    "name": "TamaDigi",
+    "kind": "game",
+    "label": "電子寵物",
+    "description": "培育你的數碼夥伴。刷寫後，需透過原站把素材包傳到 microSD 卡。",
+    "image": "./digi.png",
+    "mode": "external",
+    "installer": "https://joop0810.github.io/TamaDigi/web/",
+    "source": "https://github.com/joop0810/tamadigi"
+  },
+  {
+    "id": "capsule-radar",
+    "name": "Capsule Radar",
+    "kind": "tool",
+    "label": "即時雷達",
+    "description": "在圓形螢幕上查看即時 ADS-B 航空器雷達。",
+    "image": "./radar.png",
+    "mode": "direct",
+    "manifest": "https://socquique.github.io/capsule-radar/manifest.json",
+    "source": "https://socquique.github.io/capsule-radar/"
+  }
+]

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="在瀏覽器裡挑選遊戲，透過 USB-C 刷寫到 Waveshare ESP32-S3-Touch-AMOLED-1.75。">
+  <meta name="theme-color" content="#181630">
+  <title>AMOLED Arcade｜遊戲刷寫站</title>
+  <link rel="icon" href="./icon.png">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳至主內容</a>
+  <header class="shell header">
+    <a class="brand" href="./" aria-label="AMOLED Arcade 首頁"><img src="./icon.png" width="37" height="37" alt=""><span>AMOLED<span class="brand-accent"> Arcade</span></span></a>
+    <nav aria-label="主要導覽">
+      <a href="#library">遊戲與工具</a>
+      <a href="#guide">刷寫指南</a>
+    </nav>
+    <span class="support" id="support" role="status">檢查瀏覽器</span>
+  </header>
+  <main class="shell" id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="target"><span aria-hidden="true"></span> Waveshare ESP32-S3-Touch-AMOLED-1.75</p>
+        <h1 id="hero-title">遊戲刷寫<span>站</span></h1>
+        <p class="intro">挑選遊戲，用 USB-C 把韌體刷進你的開發板。<br class="desktop-break">安裝完成後，就能在圓形 AMOLED 螢幕上開玩。</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#library">瀏覽遊戲與工具</a>
+          <a class="button outline-light" href="#custom">刷寫自己的韌體</a>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <span class="orbit orbit-wide"></span><span class="orbit orbit-thin"></span>
+        <span class="spark spark-one">✦</span><span class="spark spark-two">✦</span><span class="spark spark-three">+</span>
+        <div class="device"><div class="device-display"><img src="./orbit.png" alt=""></div></div>
+      </div>
+    </section>
+
+    <section id="library" class="library" aria-labelledby="library-title">
+      <div class="section-bar">
+        <div><h2 id="library-title">遊戲與工具</h2><p>挑選適用於 1.75 吋開發板的韌體。</p></div>
+        <div class="filters" aria-label="篩選遊戲與工具">
+          <button type="button" data-filter="all" aria-pressed="true">全部</button>
+          <button type="button" data-filter="game" aria-pressed="false">遊戲</button>
+          <button type="button" data-filter="tool" aria-pressed="false">工具</button>
+        </div>
+      </div>
+      <div id="catalog" class="cards" aria-live="polite"><p>載入遊戲與工具…</p></div>
+      <noscript>請啟用 JavaScript 以使用韌體目錄和刷寫功能。</noscript>
+    </section>
+
+    <div class="lower">
+      <section id="guide" class="panel" aria-labelledby="guide-title">
+        <h2 id="guide-title">刷寫指南</h2>
+        <ol class="guide-list">
+          <li><strong>確認板型與瀏覽器</strong><span>確認為 ESP32-S3-Touch-AMOLED-1.75，並用電腦版 Chrome 或 Edge 開啟此頁。</span></li>
+          <li><strong>接上 USB-C 資料線</strong><span>用支援資料傳輸的線連接開發板，並關閉其他占用序列埠的程式。</span></li>
+          <li><strong>選擇韌體並開始安裝</strong><span>按「連接並安裝」，選擇開發板的序列埠。刷寫可能覆蓋既有韌體與存檔，請先備份，並等到完成再拔線。</span></li>
+        </ol>
+        <details><summary>找不到序列埠或無法連線</summary><p>先確認線材可傳資料。若板子沒有進入下載模式，按住 BOOT、短按 RESET、再放開 BOOT，然後重新選擇序列埠。</p><a href="https://docs.waveshare.com/ESP32-S3-Touch-AMOLED-1.75/Firmware-Flashing" target="_blank" rel="noopener">Waveshare 官方刷寫說明</a></details>
+      </section>
+
+      <section id="custom" class="panel custom" aria-labelledby="custom-title">
+        <h2 id="custom-title">刷寫自己的韌體</h2>
+        <p>選擇為此板編譯、刷寫位址為 <code>0x0</code> 的完整合併 <code>.bin</code>。檔案留在你的瀏覽器。</p>
+        <form id="custom-form">
+          <label class="file-label" for="firmware">合併韌體檔案</label>
+          <input id="firmware" type="file" accept=".bin,application/octet-stream" aria-describedby="file-status" required>
+          <p class="file-status" id="file-status" role="status">尚未選擇檔案</p>
+          <label class="confirm"><input type="checkbox" id="confirm" required><span>我確認板型與刷寫位址，並已備份需要保留的資料。</span></label>
+          <div id="custom-activation"></div>
+        </form>
+      </section>
+    </div>
+  </main>
+  <footer class="shell footer"><span>AMOLED Arcade</span><span>適用於 Waveshare ESP32-S3-Touch-AMOLED-1.75</span></footer>
+</body>
+</html>
