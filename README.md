@@ -16,6 +16,6 @@
 
 ## 圓屏遊戲系統
 
-首頁的「安裝系統」使用 `dist/firmware/arcade-os/2.0.0/manifest.json`。此清單使用四段韌體，刷寫時略過相容的 NVS 存檔分割區。系統韌體更新時要同步更新清單路徑、原始碼連結與版本，舊目錄可供下載。重新編譯與製作遊戲包見 `amoled-firmware/README.md`。
+首頁的「安裝系統」使用 `dist/firmware/arcade-os/2.1.0/manifest.json`。此清單使用四段韌體，刷寫時略過相容的 NVS 存檔分割區。系統韌體更新時要同步更新清單路徑、預覽圖與原始碼連結，舊目錄可供下載。重新編譯與製作遊戲包見 `amoled-firmware/README.md`。
 
 「加裝與管理遊戲」使用 Web Serial 和韌體的 `ARCADE/1` 協定，不會切換到刷寫模式。範例遊戲包在 `dist/game-packs/starlight-match.arcade.json`，也可載入本機的相容 `.arcade.json`。
