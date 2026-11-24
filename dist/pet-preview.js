@@ -74,8 +74,8 @@ function bubble(time) {
   const phase = time % 2500;
   if (phase > 2150) return;
   const rise = ease(phase / 2150);
-  const x = 345 + 38 * rise;
-  const y = 231 - 78 * rise;
+  const x = 233 + 23 * rise;
+  const y = 247 - 82 * rise;
   const r = 3 + 25 * rise;
   ctx.lineWidth = 1.5;
   ctx.globalAlpha = sleeping * (phase > 1870 ? (2150 - phase) / 280 : 1);
@@ -83,7 +83,7 @@ function bubble(time) {
   if (r > 7) circle(x - r / 3, y - r / 3, 2 + r / 10, "#6b9aba");
   if (phase > 600 && phase < 1850) {
     const trail = (phase - 600) / 1250;
-    circle(x - 29, 235 - 31 * trail, 3 + 5 * trail, null, "#6b9aba");
+    circle(x - 11, 250 - 30 * trail, 3 + 5 * trail, null, "#6b9aba");
   }
   ctx.globalAlpha = 1;
 }

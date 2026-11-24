@@ -1,6 +1,12 @@
+import { storeGames } from "./store-games.js";
+
 const connectButton = document.querySelector("#game-connect");
 const status = document.querySelector("#game-status");
-const available = document.querySelector("#game-available");
+const storeGrid = document.querySelector("#store-grid");
+const search = document.querySelector("#game-search");
+const details = document.querySelector("#game-details");
+const detailStatus = document.querySelector("#detail-status");
+const libraryState = document.querySelector("#library-state");
 const installedList = document.querySelector("#game-installed");
 const fileInput = document.querySelector("#game-package");
 const count = document.querySelector("#game-count");
@@ -12,6 +18,7 @@ const errors = {
   STORAGE: "無法使用裝置的遊戲儲存空間。請重新啟動裝置後再試。",
   PACKAGE: "裝置無法讀取這個遊戲包。請確認遊戲包格式。",
   VERSION: "裝置上已有相同或更新的版本。",
+  FORMAT: "這款遊戲需要圓屏遊戲系統 2.5.0 或更新版本。請中斷連線後更新系統。",
   FULL: "額外遊戲已達上限。請先移除一款遊戲。",
   COMMAND: "裝置不支援這項操作。請確認使用相容的圓屏遊戲系統。",
   TIMEOUT: "裝置沒有回應。請確認已安裝圓屏遊戲系統、回到裝置主畫面，再重新連線。",
@@ -21,6 +28,7 @@ const errors = {
 let connection = null;
 let installed = [];
 let capacity = 0;
+let formats = new Set(["arcade-match-1"]);
 let busy = false;
 
 function failure(code) {
@@ -32,16 +40,24 @@ function failure(code) {
 function show(message, problem = false) {
   status.textContent = message;
   status.dataset.error = String(problem);
+  if (details.open) {
+    detailStatus.textContent = message;
+    detailStatus.dataset.error = String(problem);
+  }
 }
 
 function validate(data) {
-  if (!data || data.format !== "arcade-match-1" ||
+  if (!data || !["arcade-match-1", "arcade-pet-1"].includes(data.format) ||
       typeof data.id !== "string" || !/^[a-z][a-z0-9-]{0,15}$/.test(data.id) ||
       typeof data.title !== "string" || !/^[\x20-\x7e\u0800-\ud7ff\ue000-\ufffd]{1,12}$/.test(data.title) ||
       data.title.trim() !== data.title || encoder.encode(data.title).length > 24 ||
       !Number.isInteger(data.revision) || data.revision < 1 || data.revision > 65535 ||
-      typeof data.accent !== "string" || !/^[0-9a-f]{4}$/.test(data.accent) ||
-      !Array.isArray(data.symbols) || ![4, 6, 8].includes(data.symbols.length) ||
+      typeof data.accent !== "string" || !/^[0-9a-f]{4}$/.test(data.accent)) {
+    throw failure("PACKAGE");
+  }
+  if (data.format === "arcade-pet-1"
+      ? data.id !== "sprout-pet" || data.species !== "moss-sprout"
+      : !Array.isArray(data.symbols) || ![4, 6, 8].includes(data.symbols.length) ||
       new Set(data.symbols).size !== data.symbols.length ||
       !data.symbols.every(id => Number.isInteger(id) && id >= 0 && id <= 7)) {
     throw failure("PACKAGE");
@@ -53,16 +69,19 @@ function validate(data) {
 
 function toWire(game) {
   const name = Array.from(encoder.encode(game.title), byte => byte.toString(16).padStart(2, "0")).join("");
+  if (game.format === "arcade-pet-1") return ["pet", game.id, game.revision, game.accent, game.species, name].join(" ");
   return [game.id, game.revision, game.accent, game.symbols.join(""), name].join(" ");
 }
 
 function fromWire(body) {
   const parts = body.split(" ");
-  if (parts.length !== 5 || !/^(?:[0-9a-f]{2}){1,24}$/.test(parts[4])) throw failure("PACKAGE");
-  const [id, revision, accent, symbols, name] = parts;
+  const pet = parts[0] === "pet" && parts.length === 6;
+  const values = pet ? parts.slice(1) : parts;
+  if (values.length !== 5 || !/^(?:[0-9a-f]{2}){1,24}$/.test(values[4])) throw failure("PACKAGE");
+  const [id, revision, accent, configuration, name] = values;
   const title = decoder.decode(Uint8Array.from(name.match(/../g), byte => Number.parseInt(byte, 16)));
-  return validate({ format: "arcade-match-1", id, revision: Number(revision), accent,
-    symbols: [...symbols].map(Number), title });
+  const data = { format: pet ? "arcade-pet-1" : "arcade-match-1", id, revision: Number(revision), accent, title };
+  return validate(pet ? { ...data, species: configuration } : { ...data, symbols: [...configuration].map(Number) });
 }
 
 class GameConnection {
@@ -159,11 +178,128 @@ class GameConnection {
   }
 }
 
+function el(tag, className, string) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (string) node.textContent = string;
+  return node;
+}
+
+function art(game) {
+  const visual = el("span", "game-art " + game.color);
+  visual.setAttribute("aria-hidden", "true");
+  if (game.image) {
+    const img = el("img");
+    img.src = game.image;
+    img.alt = "";
+    visual.append(img);
+  } else {
+    const tiles = el("span", "star-tiles");
+    for (const mark of ["✦", "✧", "✴", "✧", "✴", "✦"]) tiles.append(el("span", "", mark));
+    visual.append(tiles);
+  }
+  return visual;
+}
+
+const installButtons = new Map();
+
+function gameAction(game) {
+  if (!game.package) return el("span", "builtin-mark", "系統內建");
+  const button = el("button", "button primary", "安裝");
+  button.type = "button";
+  const existing = installButtons.get(game.id) || [];
+  existing.push(button);
+  installButtons.set(game.id, existing);
+  button.addEventListener("click", () => installFromStore(game));
+  return button;
+}
+
+function updateGameActions() {
+  for (const game of storeGames) {
+    if (!game.package) continue;
+    const onDevice = installed.find(item => item.id === game.id);
+    const hasCurrent = Boolean(onDevice && onDevice.revision >= game.revision);
+    for (const button of (installButtons.get(game.id) || []).filter(node => node.isConnected)) {
+      const text = hasCurrent ? "已安裝" : onDevice ? "更新" : "安裝";
+      button.textContent = text;
+      button.setAttribute("aria-label", text + " " + game.title);
+      button.setAttribute("aria-disabled", String(hasCurrent));
+      button.disabled = busy || !supported || hasCurrent;
+    }
+    installButtons.set(game.id, (installButtons.get(game.id) || []).filter(node => node.isConnected));
+  }
+}
+
+function openDetails(game) {
+  const action = document.querySelector("#detail-action");
+  document.querySelector("#detail-visual").replaceChildren(art(game));
+  document.querySelector("#detail-title").textContent = game.title;
+  document.querySelector("#detail-text").textContent = game.details;
+  detailStatus.textContent = "";
+  action.replaceChildren(gameAction(game));
+  if (game.preview) {
+    const demo = el("a", "button secondary", "網頁試玩");
+    demo.href = game.preview;
+    demo.target = "_blank";
+    demo.rel = "noopener";
+    action.append(demo);
+  }
+  if (game.minimum) action.append(el("p", "game-requirement", "需要圓屏遊戲系統 " + game.minimum + " 或更新版本"));
+  if (game.beta) action.append(el("p", "game-beta-note", "實機測試版。已通過模擬安裝與存檔測試，實機觸控與斷電重開待驗證。"));
+  updateGameActions();
+  details.showModal();
+}
+
+const cards = storeGames.map(game => {
+  const card = el("article", "game-card");
+  const lead = el("button", "game-intro");
+  lead.type = "button";
+  lead.setAttribute("aria-label", "查看 " + game.title + " 詳情");
+  lead.addEventListener("click", () => openDetails(game));
+  const copy = el("span", "game-copy");
+  const tags = el("span", "game-tags");
+  tags.append(el("span", "game-genre", game.genre));
+  if (game.beta) tags.append(el("span", "game-beta", "實機測試版"));
+  copy.append(tags, el("span", "game-name", game.title), el("span", "game-summary", game.summary));
+  if (game.minimum) copy.append(el("span", "game-requirement", "需系統 " + game.minimum + " 以上"));
+  lead.append(art(game), copy);
+  const action = el("div", "game-action");
+  action.append(gameAction(game));
+  card.append(lead, action);
+  storeGrid.append(card);
+  return { game, card };
+});
+
+let category = "all";
+function filterStore() {
+  const query = search.value.trim().toLocaleLowerCase("zh-Hant");
+  let visible = 0;
+  for (const { game, card } of cards) {
+    const type = game.package ? "download" : "builtin";
+    card.hidden = (category !== "all" && category !== type) ||
+      ![game.title, game.genre, game.summary].join(" ").toLocaleLowerCase("zh-Hant").includes(query);
+    if (!card.hidden) visible++;
+  }
+  document.querySelector("#store-empty").hidden = visible > 0;
+}
+
+search.addEventListener("input", filterStore);
+const categoryButtons = document.querySelectorAll("[data-category]");
+for (const button of categoryButtons) button.addEventListener("click", () => {
+  category = button.dataset.category;
+  for (const peer of categoryButtons) peer.setAttribute("aria-pressed", String(peer === button));
+  filterStore();
+});
+
 function draw() {
-  connectButton.textContent = connection ? "中斷連線" : "連線管理遊戲";
+  connectButton.textContent = connection ? "中斷連線" : "連線裝置";
   connectButton.disabled = busy || !supported;
   fileInput.disabled = busy || !connection;
-  available.disabled = busy || !connection;
+  updateGameActions();
+  document.documentElement.toggleAttribute("data-game-device-busy", busy || Boolean(connection));
+  document.dispatchEvent(new Event("game-device-state"));
+  libraryState.textContent = !connection ? "連線後就能查看和移除裝置上已加裝的遊戲。" :
+    installed.length ? "這些是裝置上已加裝的遊戲包。" : "裝置還沒有加裝遊戲包。";
   count.textContent = connection ? "已加裝 " + installed.length + "／" + capacity + " 款" : "";
   installedList.replaceChildren();
 
@@ -201,6 +337,7 @@ async function refresh(serial) {
 
 async function install(serial, game) {
   const pack = validate(game);
+  if (!formats.has(pack.format)) throw failure("FORMAT");
   await serial.command("INSTALL", toWire(pack));
   await refresh(serial);
   show("已將「" + pack.title + "」傳到裝置。在「我的遊戲」向左滑或點右箭頭，即可找到加裝的遊戲。");
@@ -211,68 +348,84 @@ async function disconnect() {
   connection = null;
   installed = [];
   capacity = 0;
+  formats = new Set(["arcade-match-1"]);
   if (old) await old.close();
 }
 
-async function run(action) {
-  if (busy || !connection) return;
+async function connect() {
+  const port = await navigator.serial.requestPort({ filters: [{ usbVendorId: 0x303a }] });
+  show("正在確認裝置上的遊戲系統…");
+  const serial = new GameConnection(port, async dropped => {
+    if (dropped !== connection) return;
+    await disconnect();
+    show(errors.CONNECTION, true);
+    draw();
+  });
+  connection = serial;
+  try {
+    await serial.open();
+    const [limit] = await serial.command("HELLO");
+    capacity = Number(limit);
+    if (!Number.isInteger(capacity) || capacity < 1 || capacity > 32) throw failure("COMMAND");
+    try {
+      formats = new Set(await serial.command("FORMATS"));
+    } catch (error) {
+      if (error.code !== "COMMAND") throw error;
+    }
+    await refresh(serial);
+    return serial;
+  } catch (error) {
+    await disconnect();
+    throw error;
+  }
+}
+
+async function run(action, allowConnect = false) {
+  if (!supported || busy || (!connection && !allowConnect)) return;
   busy = true;
   draw();
   show("正在和裝置同步…");
   try {
-    await action(connection);
+    const serial = connection || await connect();
+    await action(serial);
   } catch (error) {
     if (error.code === "CONNECTION" || error.code === "TIMEOUT") await disconnect();
-    show(errors[error.code] || errors.CONNECTION, true);
+    if (error.name === "NotFoundError") show("尚未選擇裝置。");
+    else show(errors[error.code] || "無法開啟序列埠。請關閉其他刷寫工具後再試。", true);
   } finally {
     busy = false;
     draw();
   }
 }
 
-connectButton.addEventListener("click", async () => {
-  if (!supported || busy) return;
-  busy = true;
-  draw();
-  try {
-    if (connection) {
+connectButton.addEventListener("click", () => {
+  if (connection) {
+    run(async () => {
       await disconnect();
       show("已中斷連線。已加裝的遊戲會留在裝置上。");
-    } else {
-      const port = await navigator.serial.requestPort({ filters: [{ usbVendorId: 0x303a }] });
-      show("正在確認裝置上的遊戲系統…");
-      const serial = new GameConnection(port, async dropped => {
-        if (dropped !== connection) return;
-        await disconnect();
-        show(errors.CONNECTION, true);
-        draw();
-      });
-      connection = serial;
-      await serial.open();
-      const [limit] = await serial.command("HELLO");
-      capacity = Number(limit);
-      if (!Number.isInteger(capacity) || capacity < 1 || capacity > 32) throw failure("COMMAND");
-      await refresh(serial);
-      show("裝置已連線。選擇遊戲即可安裝。");
-    }
-  } catch (error) {
-    await disconnect();
-    if (error.name === "NotFoundError") show("尚未選擇序列埠。");
-    else show(errors[error.code] || "無法開啟序列埠。請關閉其他刷寫工具或序列終端機後再試。", true);
-  } finally {
-    busy = false;
-    draw();
+    });
+  } else {
+    run(async () => show("裝置已連線。選擇遊戲即可安裝。"), true);
   }
 });
 
-available.addEventListener("click", () => run(async serial => {
-  const response = await fetch(available.dataset.packagePath);
-  if (!response.ok) throw failure("FILE");
-  let data;
-  try { data = await response.json(); } catch { throw failure("FILE"); }
-  if (data.id !== available.dataset.packageId) throw failure("PACKAGE");
-  await install(serial, data);
-}));
+function installFromStore(game) {
+  const current = installed.find(item => item.id === game.id);
+  if (current && current.revision >= game.revision) return;
+  run(async serial => {
+    const response = await fetch(game.package);
+    if (!response.ok) throw failure("FILE");
+    let data;
+    try { data = await response.json(); } catch { throw failure("FILE"); }
+    if (data.id !== game.id || data.revision !== game.revision) throw failure("PACKAGE");
+    const existing = installed.find(item => item.id === game.id);
+    if (existing && existing.revision >= game.revision) {
+      show("裝置已安裝「" + game.title + "」。");
+      return;
+    }
+    await install(serial, data);
+  }, true);
+}
 
 fileInput.addEventListener("change", () => {
   const file = fileInput.files[0];

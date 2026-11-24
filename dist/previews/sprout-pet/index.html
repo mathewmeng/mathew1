@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#121819">
+  <title>苔芽日記｜圓屏試玩</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <main>
+    <section class="intro" aria-labelledby="title">
+      <p class="device"><span></span> AMOLED ARCADE · 圓屏試玩</p>
+      <h1 id="title">苔芽日記</h1>
+      <p class="description">照顧你的小苔芽，看牠從種子長到開花。</p>
+      <div class="guide">
+        <h2>怎麼玩</h2>
+        <p>每天最多選兩項照顧。按「隔天」時，飽足、心情和精神都至少 50，就會得到一枚成長葉。</p>
+        <p>集到 2 枚會發芽，集到 5 枚就開花。分數太低時，下一天還可以再試。</p>
+      </div>
+      <button class="reset" id="reset" type="button" hidden>重新養一隻</button>
+      <p class="save" id="save">試玩進度保存在這個瀏覽器。</p>
+    </section>
+    <section class="handheld" aria-label="苔芽日記遊戲">
+      <div class="bezel">
+        <div class="screen">
+          <canvas width="466" height="466" aria-label="小苔芽和牠的照顧狀態"></canvas>
+          <div class="actions" aria-label="照顧小苔芽">
+            <button data-action="feed" type="button">餵食</button>
+            <button data-action="play" type="button">玩耍</button>
+            <button data-action="rest" type="button">休息</button>
+          </div>
+          <button class="next" data-action="next" type="button">隔天 <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+      <p class="feedback" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+</body>
+</html>
