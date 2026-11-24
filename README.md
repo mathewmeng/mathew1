@@ -13,6 +13,6 @@
 
 ## 維護系統安裝器
 
-系統安裝使用 `dist/firmware/arcade-os/2.8.0/manifest.json`。清單的四個刷寫區段避開相容的 NVS 存檔分割區。推出新版本時，從 `amoled-firmware` 完成建置，加入四段韌體、manifest、校驗表、原始碼與授權，並更新 `dist/app.js` 和 `dist/index.html` 的系統連結。
+系統安裝使用 `dist/firmware/arcade-os/2.9.0/manifest.json`。清單的四個刷寫區段避開相容的 NVS 存檔分割區。推出新版本時，從 `amoled-firmware` 完成建置，加入四段韌體、manifest、校驗表、原始碼與授權，並更新 `dist/app.js` 和 `dist/index.html` 的系統連結。極光素材的一鍵安裝使用 `dist/pet-packs/aurora-v1.bin`。
 
 使用 PowerShell 7、Node.js、npm、Git 和 tar 執行 `./tools/build-esp-web-tools.ps1`，可從固定的 ESP Web Tools 版本和 `dist/vendor/esp-web-tools/10.4.0-zh-tw/zh-tw.patch` 重建繁體中文安裝器。若環境以 Node.js 呼叫 npm CLI，可將 npm-cli.js 的絕對路徑傳給 `-NpmCli`。

@@ -8,9 +8,9 @@
   <title>圓屏遊戲商店</title>
   <link rel="icon" href="./icon.png">
   <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./app.js"></script>
+  <script type="module" src="./app.js?v=2.9.0"></script>
   <script type="module" src="./pet-preview.js"></script>
-  <script type="module" src="./game-library.js"></script>
+  <script type="module" src="./game-library.js?v=2.9.0"></script>
 </head>
 <body>
   <a class="skip" href="#main">跳至主內容</a>
@@ -74,19 +74,23 @@
 
       <section class="panel" id="system" aria-labelledby="system-title">
         <h2 id="system-title">安裝或更新系統</h2>
-        <p>更新至 2.8.0，即可使用可選的 microSD 寵物素材。</p>
+        <p>更新至 2.9.0，即可透過 USB 一鍵安裝 microSD 寵物素材。</p>
         <div class="setup-actions">
           <div id="system-activation"></div>
-          <a class="text-link" href="./firmware/arcade-os/2.8.0/source.zip">下載系統原始碼</a>
+          <a class="text-link" href="./firmware/arcade-os/2.9.0/source.zip">下載系統原始碼</a>
         </div>
         <details id="pet-pack">
           <summary>極光星光素材包（選用）</summary>
-          <p>換上極光色眼睛和彩色閃爍星光。需系統 2.8.0 和 FAT32 microSD。</p>
-          <ol>
-            <li>下載並解壓素材包，把 <code>arcade</code> 資料夾複製到卡片根目錄。</li>
-            <li>關機插卡後再開機。在「設定」看到「極光素材」即代表載入成功。</li>
-          </ol>
-          <a class="button secondary" href="./pet-packs/aurora-v1.zip" download>下載極光素材包</a>
+          <p>換上極光色眼睛和彩色閃爍星光。插入 FAT32 microSD 後開機，接上 USB 即可安裝。</p>
+          <div class="setup-actions">
+            <button class="button primary" id="pet-install" type="button" disabled>一鍵安裝到記憶卡</button>
+            <a class="text-link" href="./pet-packs/aurora-v1.zip" download>下載 ZIP 手動安裝</a>
+          </div>
+          <p id="pet-status" role="status">USB 安裝需系統 2.9.0 與電腦版 Chrome 或 Edge。</p>
+          <details>
+            <summary>手動安裝方式</summary>
+            <p>解壓後將 <code>arcade</code> 複製到卡片根目錄，關機插卡後再開機。適用於 2.8.0 以上。</p>
+          </details>
         </details>
         <details>
           <summary>查看裝置的 APP 選單預覽</summary>

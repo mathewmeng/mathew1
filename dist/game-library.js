@@ -1,6 +1,8 @@
 import { storeGames } from "./store-games.js";
 
 const connectButton = document.querySelector("#game-connect");
+const petInstallButton = document.querySelector("#pet-install");
+const petStatus = document.querySelector("#pet-status");
 const status = document.querySelector("#game-status");
 const storeGrid = document.querySelector("#store-grid");
 const search = document.querySelector("#game-search");
@@ -15,6 +17,11 @@ const supported = window.isSecureContext && "serial" in navigator;
 const encoder = new TextEncoder();
 const decoder = new TextDecoder("utf-8", { fatal: true });
 const errors = {
+  PET_UPDATE: "請先中斷 USB 連線，再更新圓屏遊戲系統至 2.9.0。",
+  PET_PACKAGE: "無法驗證極光素材。請重新整理網頁後再試。",
+  PET_CARD: "裝置無法讀取記憶卡。請關機確認卡片已插妥，並確認卡片格式為 FAT32。",
+  PET_WRITE: "裝置讀得到記憶卡，但寫入或驗證失敗。請確認卡片有可用空間後再試。",
+  PET_CONFLICT: "卡上已有不同的極光素材。請先備份並移走 arcade/pet/aurora.bin 後再試。",
   STORAGE: "無法使用裝置的遊戲儲存空間。請重新啟動裝置後再試。",
   PACKAGE: "裝置無法讀取這個遊戲包。請確認遊戲包格式。",
   VERSION: "裝置上已有相同或更新的版本。",
@@ -158,7 +165,7 @@ class GameConnection {
     return new Promise((resolve, reject) => {
       this.pending = {
         verb, resolve, reject, games: [],
-        timer: setTimeout(() => this.settle(failure("TIMEOUT")), 3000),
+        timer: setTimeout(() => this.settle(failure("TIMEOUT")), verb === "PETINSTALL" ? 12000 : 3000),
       };
       const message = "\n" + prefix + verb + (payload ? " " + payload : "") + "\n";
       this.writer.write(encoder.encode(message)).catch(() => this.settle(failure("CONNECTION")));
@@ -294,6 +301,7 @@ for (const button of categoryButtons) button.addEventListener("click", () => {
 function draw() {
   connectButton.textContent = connection ? "中斷連線" : "連線裝置";
   connectButton.disabled = busy || !supported;
+  petInstallButton.disabled = busy || !supported;
   fileInput.disabled = busy || !connection;
   updateGameActions();
   document.documentElement.toggleAttribute("data-game-device-busy", busy || Boolean(connection));
@@ -373,6 +381,7 @@ async function connect() {
       if (error.code !== "COMMAND") throw error;
     }
     await refresh(serial);
+    show("裝置已連線。選擇遊戲即可安裝。");
     return serial;
   } catch (error) {
     await disconnect();
@@ -380,23 +389,43 @@ async function connect() {
   }
 }
 
-async function run(action, allowConnect = false) {
+async function run(action, allowConnect = false, report = show) {
   if (!supported || busy || (!connection && !allowConnect)) return;
   busy = true;
   draw();
-  show("正在和裝置同步…");
+  report("正在和裝置同步…");
   try {
     const serial = connection || await connect();
     await action(serial);
   } catch (error) {
     if (error.code === "CONNECTION" || error.code === "TIMEOUT") await disconnect();
-    if (error.name === "NotFoundError") show("尚未選擇裝置。");
-    else show(errors[error.code] || "無法開啟序列埠。請關閉其他刷寫工具後再試。", true);
+    if (error.name === "NotFoundError") report("尚未選擇裝置。");
+    else report(errors[error.code] || "無法開啟序列埠。請關閉其他刷寫工具後再試。", true);
   } finally {
     busy = false;
     draw();
   }
 }
+
+petInstallButton.addEventListener("click", () => {
+  const report = (message, problem = false) => {
+    petStatus.textContent = message;
+    petStatus.dataset.error = String(problem);
+  };
+  run(async serial => {
+    if (!formats.has("arcade-sd-pet-1")) throw failure("PET_UPDATE");
+    let bytes;
+    try {
+      const response = await fetch("./pet-packs/aurora-v1.bin");
+      if (response.ok) bytes = new Uint8Array(await response.arrayBuffer());
+    } catch { /* Report missing or unreadable assets below. */ }
+    if (bytes?.length !== 138) throw failure("PET_PACKAGE");
+    const payload = Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+    report("正在檢查記憶卡並安裝極光素材…");
+    await serial.command("PETINSTALL", payload);
+    report("極光素材已寫入記憶卡並啟用，可在裝置「設定」確認。");
+  }, true, report);
+});
 
 connectButton.addEventListener("click", () => {
   if (connection) {
