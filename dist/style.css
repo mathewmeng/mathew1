@@ -55,7 +55,7 @@ h1 span { color: #703abf; white-space: nowrap; }
 .robot-backdrop span:nth-child(2) { top: 8%; right: 8%; color: #9e525d; }
 .robot-backdrop span:nth-child(3) { bottom: 11%; right: 1%; color: #326d61; }
 .robot { width: min(79%, 334px); display: grid; justify-items: center; gap: .7rem; border: 0; padding: .3rem; border-radius: 38px; background: none; color: #3e2862; font: inherit; }
-.robot-screen { display: block; width: 100%; height: auto; border: 4px solid #9d7cca; border-radius: 50%; background: #171226; box-shadow: 0 13px 22px #44276755; transition: transform .2s; }
+.robot-screen { display: block; width: 100%; height: auto; border: 4px solid #302b3d; border-radius: 50%; background: #000; box-shadow: 0 13px 22px #44276755; transition: transform .2s; }
 .robot:hover .robot-screen { transform: translateY(-4px); }
 .robot-hint { padding: .46rem .88rem; border: 1px solid #b89acb; border-radius: 100px; background: #fffdf3; font-size: .94rem; font-weight: 750; box-shadow: 0 3px 0 #be9ac56e; }
 .library { margin: 2.85rem 0 2rem; }
