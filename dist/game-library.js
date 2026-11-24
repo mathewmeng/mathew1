@@ -1,7 +1,7 @@
 import { storeGames } from "./store-games.js";
 
 const connectButton = document.querySelector("#game-connect");
-const petInstallButton = document.querySelector("#pet-install");
+const petInstallButtons = document.querySelectorAll("[data-pet-theme]");
 const petStatus = document.querySelector("#pet-status");
 const status = document.querySelector("#game-status");
 const storeGrid = document.querySelector("#store-grid");
@@ -17,8 +17,8 @@ const supported = window.isSecureContext && "serial" in navigator;
 const encoder = new TextEncoder();
 const decoder = new TextDecoder("utf-8", { fatal: true });
 const errors = {
-  PET_UPDATE: "請先中斷 USB 連線，再更新圓屏遊戲系統至 2.9.0。",
-  PET_PACKAGE: "無法驗證極光素材。請重新整理網頁後再試。",
+  PET_UPDATE: "請先中斷 USB 連線，再更新圓屏遊戲系統至 2.10.0。",
+  PET_PACKAGE: "無法驗證桌布。請重新整理網頁後再試。",
   PET_CARD: "裝置無法讀取記憶卡。請關機確認卡片已插妥，並確認卡片格式為 FAT32。",
   PET_WRITE: "裝置讀得到記憶卡，但寫入或驗證失敗。請確認卡片有可用空間後再試。",
   PET_CONFLICT: "卡上已有不同的極光素材。請先備份並移走 arcade/pet/aurora.bin 後再試。",
@@ -301,7 +301,7 @@ for (const button of categoryButtons) button.addEventListener("click", () => {
 function draw() {
   connectButton.textContent = connection ? "中斷連線" : "連線裝置";
   connectButton.disabled = busy || !supported;
-  petInstallButton.disabled = busy || !supported;
+  for (const button of petInstallButtons) button.disabled = busy || !supported;
   fileInput.disabled = busy || !connection;
   updateGameActions();
   document.documentElement.toggleAttribute("data-game-device-busy", busy || Boolean(connection));
@@ -407,23 +407,26 @@ async function run(action, allowConnect = false, report = show) {
   }
 }
 
-petInstallButton.addEventListener("click", () => {
+for (const button of petInstallButtons) button.addEventListener("click", () => {
+  const theme = button.dataset.petTheme;
+  const title = button.closest("article").querySelector("h3").textContent;
   const report = (message, problem = false) => {
     petStatus.textContent = message;
     petStatus.dataset.error = String(problem);
   };
   run(async serial => {
-    if (!formats.has("arcade-sd-pet-1")) throw failure("PET_UPDATE");
+    if (!formats.has("arcade-sd-theme-1") &&
+        !(theme === "aurora" && formats.has("arcade-sd-pet-1"))) throw failure("PET_UPDATE");
     let bytes;
     try {
-      const response = await fetch("./pet-packs/aurora-v1.bin");
+      const response = await fetch("./pet-packs/" + theme + "-v1.bin");
       if (response.ok) bytes = new Uint8Array(await response.arrayBuffer());
     } catch { /* Report missing or unreadable assets below. */ }
     if (bytes?.length !== 138) throw failure("PET_PACKAGE");
     const payload = Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
-    report("正在檢查記憶卡並安裝極光素材…");
+    report("正在檢查記憶卡並安裝「" + title + "」…");
     await serial.command("PETINSTALL", payload);
-    report("極光素材已寫入記憶卡並啟用，可在裝置「設定」確認。");
+    report("「" + title + "」已啟用，可在裝置「設定」確認。");
   }, true, report);
 });
 
