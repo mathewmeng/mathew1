@@ -193,7 +193,7 @@ function art(game) {
     img.src = game.image;
     img.alt = "";
     visual.append(img);
-  } else {
+  } else if (game.id !== "alarm") {
     const tiles = el("span", "star-tiles");
     for (const mark of ["✦", "✧", "✴", "✧", "✴", "✦"]) tiles.append(el("span", "", mark));
     visual.append(tiles);
