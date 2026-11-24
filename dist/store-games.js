@@ -8,7 +8,6 @@ export const storeGames = [
     "revision": 1,
     "package": "./game-packs/sprout-pet.arcade.json",
     "minimum": "2.5.0",
-    "beta": true,
     "image": "./previews/sprout-pet/cover.png",
     "preview": "./previews/sprout-pet/index.html",
     "color": "sprout"
