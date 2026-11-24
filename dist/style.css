@@ -151,3 +151,4 @@ dialog::backdrop { background: #0c1e1aaa; }
 .game-art.alarm { place-items: center; position: relative; background: radial-gradient(ellipse at 55% 48%,#523980,#241736 78%); }
 .game-art.alarm::before { content: ""; width: 36%; aspect-ratio: 1; border: 3px solid #dcbfff; border-radius: 50%; background: radial-gradient(circle,#ffdbfa 0 5%,transparent 6%),#392558; box-shadow: 0 0 22px #bf85ef70; }
 .game-art.alarm::after { content: ""; position: absolute; left: 49%; top: 35%; width: 9%; height: 16%; border-left: 3px solid #f7d9ff; border-bottom: 3px solid #f7d9ff; border-radius: 0 0 0 3px; }
+.app-menu-preview { display: block; width: min(100%, 275px); height: auto; margin: .7rem auto 0; }
