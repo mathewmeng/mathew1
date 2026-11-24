@@ -7,8 +7,9 @@ const fileStatus = document.querySelector("#file-status");
 const customActivation = document.querySelector("#custom-activation");
 const systemActivation = document.querySelector("#system-activation");
 const mascot = document.querySelector("#mascot");
+const mascotScreen = document.querySelector("#mascot-screen");
 const mascotStatus = document.querySelector("#mascot-status");
-const systemManifest = new URL("./firmware/arcade-os/2.1.0/manifest.json", document.baseURI).href;
+const systemManifest = new URL("./firmware/arcade-os/2.2.0/manifest.json", document.baseURI).href;
 const canUseSerial = window.isSecureContext && "serial" in navigator;
 const installerModule = "./vendor/esp-web-tools/10.4.0-zh-tw/install-button.js";
 const maxFlashSize = 16 * 1024 * 1024;
@@ -23,12 +24,16 @@ const expressions = [
   { id: "smile", description: "小機器人在微笑" },
   { id: "wink", description: "小機器人在眨眼" },
   { id: "surprise", description: "小機器人露出驚訝的表情" },
+  { id: "blush", description: "小機器人臉紅了" },
+  { id: "sleep", description: "小機器人睡著了" },
 ];
 let expressionIndex = 0;
 mascot.addEventListener("click", () => {
   expressionIndex = (expressionIndex + 1) % expressions.length;
-  mascot.dataset.expression = expressions[expressionIndex].id;
-  mascotStatus.textContent = expressions[expressionIndex].description;
+  const expression = expressions[expressionIndex];
+  mascot.dataset.expression = expression.id;
+  mascotScreen.src = new URL("face-" + expression.id + ".png", systemManifest).href;
+  mascotStatus.textContent = expression.description;
 });
 
 function element(tag, className, text) {

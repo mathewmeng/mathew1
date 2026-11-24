@@ -54,25 +54,9 @@ h1 span { color: #703abf; white-space: nowrap; }
 .robot-backdrop span:nth-child(1) { top: 11%; left: 6%; }
 .robot-backdrop span:nth-child(2) { top: 8%; right: 8%; color: #9e525d; }
 .robot-backdrop span:nth-child(3) { bottom: 11%; right: 1%; color: #326d61; }
-.robot { width: min(76%, 310px); display: grid; justify-items: center; gap: .7rem; border: 0; padding: .3rem; border-radius: 38px; background: none; color: #3e2862; font: inherit; }
-.robot-art { position: relative; display: block; width: 100%; aspect-ratio: 1.28; rotate: -5deg; transition: rotate .2s, translate .2s; }
-.robot:hover .robot-art { translate: 0 -4px; }
-.robot[data-expression="wink"] .robot-art { rotate: 4deg; }
-.robot[data-expression="surprise"] .robot-art { rotate: 0deg; }
-.robot-antenna { position: absolute; left: 47%; top: 10%; width: 6%; height: 26%; border-radius: 12px; background: #7243c0; }
-.robot-antenna::before { content: ""; position: absolute; top: -36%; left: 50%; translate: -50% 0; width: 175%; aspect-ratio: 1; border: 3px solid #7443bb; border-radius: 50%; background: #ffdf80; }
-.robot-ear { position: absolute; top: 46%; width: 18%; height: 30%; border: 4px solid #9b5eb3; border-radius: 32%; background: #ff93bd; box-shadow: inset 0 -6px #d85e9c40; }
-.robot-ear-left { left: 0; }.robot-ear-right { right: 0; }
-.robot-head { position: absolute; inset: 24% 7% 6%; display: grid; place-items: center; border: 4px solid #7443bb; border-radius: 29% / 42%; background: linear-gradient(140deg,#dfc2ff,#9a6ce6); box-shadow: 0 10px 0 #7443bb, 0 18px 24px #55368f42, inset 0 5px #fff6; }
-.robot-face { position: relative; width: 85%; height: 77%; border-radius: 25% / 38%; background: #2a2047; box-shadow: inset 0 -5px #18132c; }
-.robot-eye { position: absolute; width: 10%; height: 21%; top: 31%; border-radius: 50%; background: #a9f2ce; box-shadow: 0 0 10px #95f3c865; }
-.robot-eye-left { left: 28%; }.robot-eye-right { right: 28%; }
-.robot-cheek { position: absolute; top: 58%; width: 11%; height: 10%; border-radius: 50%; background: #f58fb5; }
-.robot-cheek-left { left: 11%; }.robot-cheek-right { right: 11%; }
-.robot-mouth { position: absolute; left: 43%; top: 61%; width: 14%; height: 14%; background: #ffdf80; border-radius: 17% 17% 65% 65% / 22% 22% 100% 100%; }
-.robot[data-expression="wink"] .robot-eye-right { height: 6%; top: 42%; border-radius: 100px; rotate: -12deg; }
-.robot[data-expression="surprise"] .robot-eye { height: 25%; top: 27%; }
-.robot[data-expression="surprise"] .robot-mouth { left: 45%; width: 10%; height: 20%; top: 56%; border-radius: 50%; background: transparent; border: 3px solid #ffdf80; }
+.robot { width: min(79%, 334px); display: grid; justify-items: center; gap: .7rem; border: 0; padding: .3rem; border-radius: 38px; background: none; color: #3e2862; font: inherit; }
+.robot-screen { display: block; width: 100%; height: auto; border: 4px solid #9d7cca; border-radius: 50%; background: #171226; box-shadow: 0 13px 22px #44276755; transition: transform .2s; }
+.robot:hover .robot-screen { transform: translateY(-4px); }
 .robot-hint { padding: .46rem .88rem; border: 1px solid #b89acb; border-radius: 100px; background: #fffdf3; font-size: .94rem; font-weight: 750; box-shadow: 0 3px 0 #be9ac56e; }
 .library { margin: 2.85rem 0 2rem; }
 section[id] { scroll-margin-top: 1.25rem; }
