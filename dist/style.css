@@ -160,6 +160,12 @@ dialog::backdrop { background: #0c1e1aaa; }
 .detail-status { margin-top: .5rem; min-height: 1.3em; font-size: .9rem; color: var(--muted); }
 .footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .35rem 1rem; margin-top: 2.2rem; padding: 1.05rem 0 1.4rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .86rem; }
 .game-requirement { display: block; color: #6637a0; font-size: .83rem; font-weight: 700; margin-top: .35rem; }
+.theme-card .game-requirement { color: #6637a0; }
+.install-feedback { color: var(--muted); font-size: .88rem; line-height: 1.55; margin: 0; }
+.game-card .install-feedback:not(:empty) { padding: 0 .8rem .8rem; }
+.install-feedback[data-error="true"] { color: #951e24; }
+.install-feedback:empty { position: absolute; }
+.install-feedback a, .detail-status a { display: inline-block; }
 #detail-action .button + .button { margin-left: .55rem; }
 @media (max-width: 1020px) { .store-grid { grid-template-columns: repeat(3,minmax(0,1fr)); } }
 @media (max-width: 800px) {

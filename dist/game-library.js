@@ -1,4 +1,4 @@
-import { storeGames } from "./store-games.js";
+import { storeGames } from "./store-games.js?v=install-guide";
 
 const connectButton = document.querySelector("#game-connect");
 const petInstallButtons = document.querySelectorAll("[data-pet-theme]");
@@ -22,7 +22,7 @@ const errors = {
   PET_PACKAGE: "無法驗證桌布。請重新整理網頁後再試。",
   PET_CARD: "裝置無法讀取記憶卡。請關機確認卡片已插妥，並確認卡片格式為 FAT32。",
   PET_WRITE: "裝置讀得到記憶卡，但寫入或驗證失敗。請確認卡片有可用空間後再試。",
-  PET_CONFLICT: "卡上已有不同的極光素材。請先備份並移走 arcade/pet/aurora.bin 後再試。",
+  PET_CONFLICT: "這個版本無法切換卡上的極光素材。請更新系統後再按一次安裝。",
   STORAGE: "無法使用裝置的遊戲儲存空間。請重新啟動裝置後再試。",
   PACKAGE: "裝置無法讀取這個遊戲包。請確認遊戲包格式。",
   VERSION: "裝置上已有相同或更新的版本。",
@@ -32,7 +32,11 @@ const errors = {
   TIMEOUT: "裝置沒有回應。請確認已安裝圓屏遊戲系統、回到裝置主畫面，再重新連線。",
   CONNECTION: "USB 連線中斷。請重新接上裝置。",
   FILE: "無法開啟遊戲包。請確認選擇有效的 .arcade.json 檔案。",
+  USB_PICKER: "尚未選擇裝置。若清單沒有裝置，請重新插拔 USB-C 資料線，再按一次安裝。",
+  USB_OPEN: "無法開啟序列埠。請關閉其他刷寫視窗，再按一次安裝。",
 };
+const updateErrors = new Set(["PET_UPDATE", "PET_UPDATE_NEW", "FORMAT", "COMMAND", "PET_CONFLICT"]);
+let activeFeedback;
 let connection = null;
 let installed = [];
 let capacity = 0;
@@ -193,6 +197,41 @@ function el(tag, className, string) {
   return node;
 }
 
+function actionFeedback(node) {
+  if (activeFeedback && activeFeedback !== node) activeFeedback.replaceChildren();
+  activeFeedback = node;
+  return (message, problem = false, code) => {
+    node.textContent = message;
+    node.dataset.error = String(problem);
+    if (!updateErrors.has(code)) return;
+    const link = el("a", "text-link", "前往系統更新");
+    link.href = "#system";
+    link.addEventListener("click", async event => {
+      event.preventDefault();
+      if (busy) return;
+      busy = true;
+      draw();
+      try {
+        await disconnect();
+        if (details.open) details.close();
+        show("已釋放 USB 連線，可以更新系統。");
+        location.hash = link.hash;
+        document.querySelector("#system-title").focus();
+      } finally {
+        busy = false;
+        draw();
+      }
+    });
+    node.append(" ", link);
+  };
+}
+
+function inlineStatus() {
+  const node = el("p", "install-feedback");
+  node.setAttribute("role", "status");
+  return node;
+}
+
 function art(game) {
   const visual = el("span", "game-art " + game.color);
   visual.setAttribute("aria-hidden", "true");
@@ -211,14 +250,14 @@ function art(game) {
 
 const installButtons = new Map();
 
-function gameAction(game) {
+function gameAction(game, feedback) {
   if (!game.package) return el("span", "builtin-mark", "系統內建");
   const button = el("button", "button primary", "安裝");
   button.type = "button";
   const existing = installButtons.get(game.id) || [];
   existing.push(button);
   installButtons.set(game.id, existing);
-  button.addEventListener("click", () => installFromStore(game));
+  button.addEventListener("click", () => installFromStore(game, feedback));
   return button;
 }
 
@@ -244,7 +283,7 @@ function openDetails(game) {
   document.querySelector("#detail-title").textContent = game.title;
   document.querySelector("#detail-text").textContent = game.details;
   detailStatus.textContent = "";
-  action.replaceChildren(gameAction(game));
+  action.replaceChildren(gameAction(game, detailStatus));
   if (game.preview) {
     const demo = el("a", "button secondary", "網頁試玩");
     demo.href = game.preview;
@@ -269,11 +308,12 @@ const cards = storeGames.map(game => {
   tags.append(el("span", "game-genre", game.genre));
   if (game.beta) tags.append(el("span", "game-beta", "實機測試版"));
   copy.append(tags, el("span", "game-name", game.title), el("span", "game-summary", game.summary));
-  if (game.minimum) copy.append(el("span", "game-requirement", "需系統 " + game.minimum + " 以上"));
+  if (game.minimum) copy.append(el("span", "game-requirement", "需系統 " + game.minimum + " 以上 · 不需記憶卡"));
   lead.append(art(game), copy);
   const action = el("div", "game-action");
-  action.append(gameAction(game));
-  card.append(lead, action);
+  const feedback = inlineStatus();
+  action.append(gameAction(game, feedback));
+  card.append(lead, action, feedback);
   storeGrid.append(card);
   return { game, card };
 });
@@ -344,12 +384,12 @@ async function refresh(serial) {
   installed = games;
 }
 
-async function install(serial, game) {
+async function install(serial, game, report = show) {
   const pack = validate(game);
   if (!formats.has(pack.format)) throw failure("FORMAT");
   await serial.command("INSTALL", toWire(pack));
   await refresh(serial);
-  show("已將「" + pack.title + "」傳到裝置。在「我的遊戲」向左滑或點右箭頭，即可找到加裝的遊戲。");
+  report("已將「" + pack.title + "」傳到裝置。在「我的遊戲」向左滑或點右箭頭，即可找到加裝的遊戲。");
 }
 
 async function disconnect() {
@@ -400,39 +440,43 @@ async function run(action, allowConnect = false, report = show) {
     await action(serial);
   } catch (error) {
     if (error.code === "CONNECTION" || error.code === "TIMEOUT") await disconnect();
-    if (error.name === "NotFoundError") report("尚未選擇裝置。");
-    else report(errors[error.code] || "無法開啟序列埠。請關閉其他刷寫工具後再試。", true);
+    const code = error.name === "NotFoundError" ? "USB_PICKER" : error.code;
+    report(errors[code] || errors.USB_OPEN, true, code);
   } finally {
     busy = false;
     draw();
   }
 }
 
-for (const button of petInstallButtons) button.addEventListener("click", () => {
+for (const button of petInstallButtons) {
   const theme = button.dataset.petTheme;
-  const title = button.closest("article").querySelector("h3").textContent;
-  const report = (message, problem = false) => {
-    petStatus.textContent = message;
-    petStatus.dataset.error = String(problem);
-  };
-  run(async serial => {
-    if (button.dataset.petVersion === "2" && !formats.has("arcade-sd-theme-2")) {
-      throw failure("PET_UPDATE_NEW");
-    }
-    if (!formats.has("arcade-sd-theme-1") &&
-        !(theme === "aurora" && formats.has("arcade-sd-pet-1"))) throw failure("PET_UPDATE");
-    let bytes;
-    try {
-      const response = await fetch("./pet-packs/" + theme + "-v1.bin");
-      if (response.ok) bytes = new Uint8Array(await response.arrayBuffer());
-    } catch { /* Report missing or unreadable assets below. */ }
-    if (bytes?.length !== 138) throw failure("PET_PACKAGE");
-    const payload = Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
-    report("正在檢查記憶卡並安裝「" + title + "」…");
-    await serial.command("PETINSTALL", payload);
-    report("「" + title + "」已啟用，可在裝置「設定」確認。");
-  }, true, report);
-});
+  const card = button.closest("article");
+  const title = card.querySelector("h3").textContent;
+  const minimum = button.dataset.petVersion === "2" ? "2.11.0" : theme === "aurora" ? "2.9.0" : "2.10.0";
+  button.before(el("p", "game-requirement", "需系統 " + minimum + " 以上 · FAT32 microSD"));
+  const feedback = inlineStatus();
+  card.append(feedback);
+  button.addEventListener("click", () => {
+    const report = actionFeedback(feedback);
+    run(async serial => {
+      if (button.dataset.petVersion === "2" && !formats.has("arcade-sd-theme-2")) {
+        throw failure("PET_UPDATE_NEW");
+      }
+      if (!formats.has("arcade-sd-theme-1") &&
+          !(theme === "aurora" && formats.has("arcade-sd-pet-1"))) throw failure("PET_UPDATE");
+      let bytes;
+      try {
+        const response = await fetch("./pet-packs/" + theme + "-v1.bin");
+        if (response.ok) bytes = new Uint8Array(await response.arrayBuffer());
+      } catch { /* Report missing or unreadable assets below. */ }
+      if (bytes?.length !== 138) throw failure("PET_PACKAGE");
+      const payload = Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+      report("正在檢查記憶卡並安裝「" + title + "」…");
+      await serial.command("PETINSTALL", payload);
+      report("「" + title + "」已啟用，可在裝置「設定」確認。");
+    }, true, report);
+  });
+}
 
 connectButton.addEventListener("click", () => {
   if (connection) {
@@ -445,22 +489,25 @@ connectButton.addEventListener("click", () => {
   }
 });
 
-function installFromStore(game) {
+function installFromStore(game, feedback) {
   const current = installed.find(item => item.id === game.id);
   if (current && current.revision >= game.revision) return;
+  const report = actionFeedback(feedback);
   run(async serial => {
-    const response = await fetch(game.package);
-    if (!response.ok) throw failure("FILE");
     let data;
-    try { data = await response.json(); } catch { throw failure("FILE"); }
+    try {
+      const response = await fetch(game.package);
+      if (response.ok) data = await response.json();
+    } catch { /* Report missing or unreadable assets below. */ }
+    if (!data) throw failure("FILE");
     if (data.id !== game.id || data.revision !== game.revision) throw failure("PACKAGE");
     const existing = installed.find(item => item.id === game.id);
     if (existing && existing.revision >= game.revision) {
-      show("裝置已安裝「" + game.title + "」。");
+      report("裝置已安裝「" + game.title + "」。");
       return;
     }
-    await install(serial, data);
-  }, true);
+    await install(serial, data, report);
+  }, true, report);
 }
 
 fileInput.addEventListener("change", () => {
@@ -475,5 +522,8 @@ fileInput.addEventListener("change", () => {
   });
 });
 
-if (!supported) show("請用電腦版 Chrome 或 Edge 開啟此頁，再透過 USB 管理遊戲。");
+if (!supported) {
+  show("請用電腦版 Chrome 或 Edge 開啟此頁，再透過 USB 管理遊戲。");
+  petStatus.textContent = "請用電腦版 Chrome 或 Edge 開啟此頁，再透過 USB 安裝桌布。";
+}
 draw();

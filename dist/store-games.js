@@ -20,6 +20,7 @@ export const storeGames = [
     details: "翻開兩張牌，找到相同的符號就會留在畫面上。記住翻錯的牌在哪裡，直到配完六對。加裝後可在裝置的「我的遊戲」翻到後面的頁面找到它。",
     revision: 1,
     package: "./game-packs/starlight-match.arcade.json",
+    minimum: "2.0.0",
     color: "starlight",
   },
   {
@@ -29,6 +30,7 @@ export const storeGames = [
     summary: "等礦芯亮起再出手，挑戰你的最快反應。",
     details: "五個回合裡，等畫面亮起再點擊。太早出手或超時會影響平均成績，裝置會保留你的最佳紀錄。",
     image: "./firmware/pulse-mine/1.1.0/preview.png",
+    minimum: "2.0.0",
     color: "pulse",
   },
   {
@@ -38,6 +40,7 @@ export const storeGames = [
     summary: "讓圓環陪你倒數，隨時暫停或重設。",
     details: "選擇 1、5、15 或 25 分鐘。光點會沿圓環倒數，結束時會在圓屏上顯示提醒。",
     image: "./firmware/focus-orbit/1.1.0/preview.png",
+    minimum: "2.0.0",
     color: "orbit",
   },
   {
