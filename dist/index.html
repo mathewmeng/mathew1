@@ -114,11 +114,6 @@
         </article>
       </div>
       <p id="pet-status" role="status">使用電腦版 Chrome 或 Edge。兔兔、六角恐龍與小幽靈需要 <a href="#system">系統 2.11.0</a>。</p>
-      <details>
-        <summary>手動安裝極光素材</summary>
-        <p>解壓後將 <code>arcade</code> 複製到卡片根目錄，關機插卡後再開機。已使用一鍵安裝切換過桌布時，請從上方切回極光。</p>
-        <a class="text-link" href="./pet-packs/aurora-v1.zip" download>下載極光 ZIP</a>
-      </details>
     </section>
     <div class="lower">
       <section class="panel" id="my-games" aria-labelledby="my-games-title">
@@ -130,22 +125,22 @@
 
       <section class="panel" id="system" aria-labelledby="system-title">
         <h2 id="system-title">安裝或更新系統</h2>
-        <p>更新至 2.11.0，即可一鍵切換兔兔、六角恐龍和小幽靈桌布。</p>
+        <p>適用於 Waveshare ESP32-S3-Touch-AMOLED-1.75。系統 2.11.0 支援商店全部桌布。</p>
         <div class="setup-actions">
           <div id="system-activation"></div>
-          <a class="text-link" href="./firmware/arcade-os/2.11.0/source.zip">下載系統原始碼</a>
         </div>
+        <ol aria-label="線上安裝步驟">
+          <li>用電腦版 Chrome 或 Edge 開啟本頁，用 USB-C 資料線接上裝置。</li>
+          <li>按「安裝或更新系統」，選擇裝置的序列埠。要保留相容存檔，請讓「清除裝置資料」保持未勾選。</li>
+          <li>完成後關閉刷寫視窗，再到<a href="#library">探索遊戲</a>或<a href="#pet-pack">寵物桌布</a>選擇一鍵安裝。</li>
+        </ol>
         <details>
           <summary>查看裝置的 APP 選單預覽</summary>
           <img src="./firmware/arcade-os/2.7.0/app-menu.png" width="466" height="466" class="app-menu-preview" alt="發光眼睛下方排列四個 APP 圖示，最下方顯示時間">
         </details>
         <details>
-          <summary>查看安裝指南</summary>
-          <ol>
-            <li>用電腦版 Chrome 或 Edge 開啟本頁，以 USB-C 資料線接上開發板。</li>
-            <li>先備份板上資料，再選「安裝或更新系統」，跟著刷寫視窗完成。要保留相容的存檔，請勿勾選清除裝置資料。</li>
-            <li>關閉刷寫視窗，再回商店按遊戲的「安裝」。</li>
-          </ol>
+          <summary>開發者資源</summary>
+          <a class="text-link" href="./firmware/arcade-os/2.11.0/source.zip">下載系統原始碼</a>
         </details>
       </section>
     </div>
