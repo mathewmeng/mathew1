@@ -7,10 +7,10 @@
   <meta name="theme-color" content="#f7f4ff">
   <title>圓屏遊戲商店</title>
   <link rel="icon" href="./icon.png">
-  <link rel="stylesheet" href="./style.css?v=2.10.0">
-  <script type="module" src="./app.js?v=2.10.0"></script>
+  <link rel="stylesheet" href="./style.css?v=2.11.0">
+  <script type="module" src="./app.js?v=2.11.0"></script>
   <script type="module" src="./pet-preview.js"></script>
-  <script type="module" src="./game-library.js?v=2.10.0"></script>
+  <script type="module" src="./game-library.js?v=2.11.0"></script>
 </head>
 <body>
   <a class="skip" href="#main">跳至主內容</a>
@@ -71,27 +71,49 @@
       </div>
       <div class="theme-grid">
         <article class="theme-card">
+          <div class="theme-preview rabbit" aria-hidden="true"><i></i><i></i><b></b></div>
+          <h3>棉花糖兔兔</h3>
+          <p>長耳朵會左右輕晃。</p>
+          <button class="button secondary" data-pet-theme="rabbit" data-pet-version="2" type="button" aria-label="一鍵安裝棉花糖兔兔" disabled>一鍵安裝</button>
+        </article>
+        <article class="theme-card">
+          <div class="theme-preview axolotl" aria-hidden="true"><i></i><i></i><b></b></div>
+          <h3>泡泡六角恐龍</h3>
+          <p>兩側粉色外鰓會擺動。</p>
+          <button class="button secondary" data-pet-theme="axolotl" data-pet-version="2" type="button" aria-label="一鍵安裝泡泡六角恐龍" disabled>一鍵安裝</button>
+        </article>
+        <article class="theme-card">
+          <div class="theme-preview ghost" aria-hidden="true"><i></i><i></i><b></b></div>
+          <h3>月光小幽靈</h3>
+          <p>圓圓的身體會慢慢漂浮。</p>
+          <button class="button secondary" data-pet-theme="ghost" data-pet-version="2" type="button" aria-label="一鍵安裝月光小幽靈" disabled>一鍵安裝</button>
+        </article>
+        <article class="theme-card">
           <div class="theme-preview cat" aria-hidden="true"><i></i><i></i><b></b><em></em></div>
           <h3>蜜桃貓咪</h3>
+          <p>蜜桃色眼睛、尖耳和細鬍鬚。</p>
           <button class="button secondary" data-pet-theme="cat" type="button" aria-label="一鍵安裝蜜桃貓咪" disabled>一鍵安裝</button>
         </article>
         <article class="theme-card">
           <div class="theme-preview dog" aria-hidden="true"><i></i><i></i><b></b><em></em></div>
           <h3>奶油狗狗</h3>
+          <p>垂耳，開心時會吐舌。</p>
           <button class="button secondary" data-pet-theme="dog" type="button" aria-label="一鍵安裝奶油狗狗" disabled>一鍵安裝</button>
         </article>
         <article class="theme-card">
           <div class="theme-preview aurora" aria-hidden="true"><i></i><i></i><b></b><em></em></div>
           <h3>極光星光</h3>
+          <p>薄荷色眼睛旁有閃爍星光。</p>
           <button class="button secondary" data-pet-theme="aurora" type="button" aria-label="一鍵安裝極光星光" disabled>一鍵安裝</button>
         </article>
         <article class="theme-card">
           <div class="theme-preview classic" aria-hidden="true"><i></i><i></i></div>
           <h3>經典機器人</h3>
+          <p>黑底上兩隻簡單的發光眼睛。</p>
           <button class="button secondary" data-pet-theme="robot" type="button" aria-label="切回經典機器人" disabled>切回經典</button>
         </article>
       </div>
-      <p id="pet-status" role="status">使用電腦版 Chrome 或 Edge。貓咪、狗狗和切回經典需要 <a href="#system">系統 2.10.0</a>。</p>
+      <p id="pet-status" role="status">使用電腦版 Chrome 或 Edge。兔兔、六角恐龍與小幽靈需要 <a href="#system">系統 2.11.0</a>。</p>
       <details>
         <summary>手動安裝極光素材</summary>
         <p>解壓後將 <code>arcade</code> 複製到卡片根目錄，關機插卡後再開機。已使用一鍵安裝切換過桌布時，請從上方切回極光。</p>
@@ -108,10 +130,10 @@
 
       <section class="panel" id="system" aria-labelledby="system-title">
         <h2 id="system-title">安裝或更新系統</h2>
-        <p>更新至 2.10.0，即可一鍵切換貓咪、狗狗和其他寵物桌布。</p>
+        <p>更新至 2.11.0，即可一鍵切換兔兔、六角恐龍和小幽靈桌布。</p>
         <div class="setup-actions">
           <div id="system-activation"></div>
-          <a class="text-link" href="./firmware/arcade-os/2.10.0/source.zip">下載系統原始碼</a>
+          <a class="text-link" href="./firmware/arcade-os/2.11.0/source.zip">下載系統原始碼</a>
         </div>
         <details>
           <summary>查看裝置的 APP 選單預覽</summary>

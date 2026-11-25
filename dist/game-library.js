@@ -18,6 +18,7 @@ const encoder = new TextEncoder();
 const decoder = new TextDecoder("utf-8", { fatal: true });
 const errors = {
   PET_UPDATE: "請先中斷 USB 連線，再更新圓屏遊戲系統至 2.10.0。",
+  PET_UPDATE_NEW: "請先中斷 USB 連線，再更新圓屏遊戲系統至 2.11.0。",
   PET_PACKAGE: "無法驗證桌布。請重新整理網頁後再試。",
   PET_CARD: "裝置無法讀取記憶卡。請關機確認卡片已插妥，並確認卡片格式為 FAT32。",
   PET_WRITE: "裝置讀得到記憶卡，但寫入或驗證失敗。請確認卡片有可用空間後再試。",
@@ -415,6 +416,9 @@ for (const button of petInstallButtons) button.addEventListener("click", () => {
     petStatus.dataset.error = String(problem);
   };
   run(async serial => {
+    if (button.dataset.petVersion === "2" && !formats.has("arcade-sd-theme-2")) {
+      throw failure("PET_UPDATE_NEW");
+    }
     if (!formats.has("arcade-sd-theme-1") &&
         !(theme === "aurora" && formats.has("arcade-sd-pet-1"))) throw failure("PET_UPDATE");
     let bytes;
