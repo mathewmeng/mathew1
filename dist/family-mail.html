@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://discord.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>家庭留言｜Discord · 圓屏遊戲商店</title>
+  <link rel="stylesheet" href="./style.css?v=family-mail">
+  <link rel="stylesheet" href="./family-mail.css">
+  <script type="module" src="./family-mail.js"></script>
+</head>
+<body>
+  <header class="shell header"><a class="brand" href="./"><img src="./icon.png" width="40" height="40" alt="">圓屏遊戲商店</a></header>
+  <main class="shell family">
+    <section class="family-intro">
+      <p class="target">Waveshare ESP32-S3-Touch-AMOLED-1.75</p>
+      <h1>家庭留言｜Discord</h1>
+      <p>孩子點一句話，家長在 Discord 私人頻道回覆。圓屏約每 30 秒收件，保留最近 10 則。</p>
+      <a class="button primary" href="#install-family">開始設定</a>
+    </section>
+    <p id="browser-note" role="status">請使用支援 Web Serial 的電腦版 Chrome 或 Edge，並準備 USB-C 資料線。</p>
+    <section class="panel" id="install-family">
+      <h2>1. 安裝家庭留言</h2>
+      <p><strong>安裝後會取代遊戲系統的啟動程式。</strong>已安裝家庭留言可跳到第 2 步。要改回遊戲，回商店重新安裝圓屏遊戲系統，保留資料時請維持「清除裝置資料」未勾選。</p>
+      <p>只寫入 app0。刷寫前會檢查 ESP32-S3、16 MB Flash、分割表和啟動槽。若檢查未通過，請先安裝相容的圓屏遊戲系統。</p>
+      <label class="family-check"><input id="board" type="checkbox"> 我的板型是 Waveshare ESP32-S3-Touch-AMOLED-1.75，我要切換到家庭留言。</label>
+      <div class="setup-actions">
+        <button class="button primary" id="flash-family" type="button" disabled>安裝家庭留言</button>
+        <a class="text-link" href="./#system">安裝或復原遊戲系統</a>
+      </div>
+      <p id="flash-status" role="status"></p>
+    </section>
+    <section class="panel">
+      <h2>2. 準備 Discord 私人頻道</h2>
+      <ol>
+        <li>在 <a href="https://discord.com/developers/applications" target="_blank" rel="noopener noreferrer">Discord 開發者入口</a>建立專用應用程式。在 Bot 頁開啟 <strong>Message Content Intent</strong>，取得 Bot Token。請勿把 Token 貼到 Discord 聊天。</li>
+        <li>在 Installation 設定 Guild Install，加入 <code>bot</code> scope，使用安裝連結把 Bot 加入家庭伺服器。</li>
+        <li>建立私人文字頻道。讓 <code>@everyone</code> 無法檢視頻道，僅加入家長和專用 Bot。單獨對 Bot 啟用「檢視頻道」「傳送訊息」「讀取訊息歷史」，並關閉其他不需要的權限。</li>
+        <li>請每位家長先在私人頻道發一句測試訊息，再複製頻道或訊息連結。另一位家長加入後，用自己的 Discord 帳號直接在該頻道回覆即可。</li>
+      </ol>
+      <p>網站會檢查頻道和 Bot 設定；請另外查看 Discord 的頻道權限，確認沒有授權其他角色或成員。</p>
+      <div class="family-fields">
+        <label>Bot Token <input id="bot-token" type="password" autocomplete="off" spellcheck="false" maxlength="128"></label>
+        <label>Discord 頻道連結、訊息連結或頻道 ID <input id="channel" type="text" autocomplete="off" spellcheck="false" maxlength="220"></label>
+      </div>
+      <div class="setup-actions"><button class="button secondary" id="verify-discord" type="button">檢查 Bot 和頻道</button></div>
+      <p id="discord-status" role="status"></p>
+      <fieldset id="recent-parents" hidden><legend>勾選可回覆的家長，最多兩位</legend><div id="parent-options"></div></fieldset>
+      <details open>
+        <summary>也可以輸入家長的 Discord 使用者 ID</summary>
+        <p>在 Discord 設定的「進階」開啟開發者模式，對家長帳號按右鍵或長按，選「複製使用者 ID」。</p>
+        <div class="family-fields">
+          <label>家長 1 ID <input id="parent-one" inputmode="numeric" autocomplete="off" maxlength="20"></label>
+          <label>家長 2 ID（選填） <input id="parent-two" inputmode="numeric" autocomplete="off" maxlength="20"></label>
+        </div>
+      </details>
+    </section>
+    <section class="panel">
+      <h2>3. 透過 USB 寫入配對資料</h2>
+      <p>首次開機會進入設定。要重新設定，在裝置上長按 BOOT 約 2 秒。關閉刷寫視窗，再按下方按鈕。</p>
+      <div class="family-fields">
+        <label>2.4 GHz Wi-Fi 名稱 <input id="ssid" autocomplete="off" spellcheck="false" maxlength="32"></label>
+        <label>Wi-Fi 密碼 <input id="wifi-password" type="password" autocomplete="off" maxlength="64"></label>
+      </div>
+      <p>Bot Token 只會送到 Discord 官方 API 和你的裝置；Wi-Fi 密碼只會送到你的裝置。網站不會儲存這兩項資料。</p>
+      <div class="setup-actions"><button class="button primary" id="pair-family" type="button" disabled>寫入裝置</button></div>
+      <p id="pair-status" role="status"></p>
+    </section>
+  </main>
+</body>
+</html>
