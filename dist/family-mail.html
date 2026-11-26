@@ -8,7 +8,7 @@
   <title>家庭留言｜Discord · 圓屏遊戲商店</title>
   <link rel="stylesheet" href="./style.css?v=family-mail">
   <link rel="stylesheet" href="./family-mail.css">
-  <script type="module" src="./family-mail.js"></script>
+  <script type="module" src="./family-mail.js?v=app"></script>
 </head>
 <body>
   <header class="shell header"><a class="brand" href="./"><img src="./icon.png" width="40" height="40" alt="">圓屏遊戲商店</a></header>
@@ -21,15 +21,13 @@
     </section>
     <p id="browser-note" role="status">請使用支援 Web Serial 的電腦版 Chrome 或 Edge，並準備 USB-C 資料線。</p>
     <section class="panel" id="install-family">
-      <h2>1. 安裝家庭留言</h2>
-      <p><strong>安裝後會取代遊戲系統的啟動程式。</strong>已安裝家庭留言可跳到第 2 步。要改回遊戲，回商店重新安裝圓屏遊戲系統，保留資料時請維持「清除裝置資料」未勾選。</p>
-      <p>只寫入 app0。刷寫前會檢查 ESP32-S3、16 MB Flash、分割表和啟動槽。若檢查未通過，請先安裝相容的圓屏遊戲系統。</p>
-      <label class="family-check"><input id="board" type="checkbox"> 我的板型是 Waveshare ESP32-S3-Touch-AMOLED-1.75，我要切換到家庭留言。</label>
+      <h2>1. 加裝家庭留言 APP</h2>
+      <p>系統需 2.12.0 以上。前往遊戲商店按「安裝」，完成後在圓屏 APP 選單開啟「家庭留言」。它可與其他遊戲與桌布共存，也可在商店的「我的遊戲」移除。</p>
+      <p>如果裝置目前開機直接進入舊版家庭留言，或遊戲系統低於 2.12.0，請先更新一次。保留現有資料時，讓「清除裝置資料」維持未勾選。</p>
       <div class="setup-actions">
-        <button class="button primary" id="flash-family" type="button" disabled>安裝家庭留言</button>
-        <a class="text-link" href="./#system">安裝或復原遊戲系統</a>
+        <a class="button primary" href="./#family-mail-card">前往商店安裝</a>
+        <a class="text-link" href="./#system">更新遊戲系統</a>
       </div>
-      <p id="flash-status" role="status"></p>
     </section>
     <section class="panel">
       <h2>2. 準備 Discord 私人頻道</h2>
@@ -58,7 +56,7 @@
     </section>
     <section class="panel">
       <h2>3. 透過 USB 寫入配對資料</h2>
-      <p>首次開機會進入設定。要重新設定，在裝置上長按 BOOT 約 2 秒。關閉刷寫視窗，再按下方按鈕。</p>
+      <p>在裝置的 APP 選單開啟「家庭留言」。首次開啟會進入設定，要重新設定可在 APP 裡長按 BOOT 約 2 秒。關閉其他占用 USB 的視窗，再按下方按鈕。</p>
       <div class="family-fields">
         <label>2.4 GHz Wi-Fi 名稱 <input id="ssid" autocomplete="off" spellcheck="false" maxlength="32"></label>
         <label>Wi-Fi 密碼 <input id="wifi-password" type="password" autocomplete="off" maxlength="64"></label>

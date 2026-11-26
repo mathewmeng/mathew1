@@ -1,5 +1,17 @@
 export const storeGames = [
   {
+    id: "family-mail",
+    title: "家庭留言｜Discord",
+    genre: "通訊工具",
+    summary: "孩子在圓屏點選預設句子，家長在 Discord 私人頻道回覆。",
+    details: "裝好後，在 APP 選單開啟家庭留言完成 USB 配對。可隨時返回 APP 選單，繼續使用其他遊戲與桌布。",
+    revision: 1,
+    package: "./game-packs/family-mail.arcade.json",
+    minimum: "2.12.0",
+    setup: "./family-mail.html",
+    color: "family-mail",
+  },
+  {
     "id": "sprout-pet",
     "title": "苔芽日記",
     "genre": "養成",

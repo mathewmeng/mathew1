@@ -1,10 +1,6 @@
-import { flashFamily } from "./family-flash.js";
-
 const get = id => document.getElementById(id);
-const flashButton = get("flash-family");
 const verifyButton = get("verify-discord");
 const pairButton = get("pair-family");
-const board = get("board");
 const tokenInput = get("bot-token");
 const channelInput = get("channel");
 const parentOne = get("parent-one");
@@ -25,7 +21,6 @@ function status(id, message, problem = false) {
 }
 
 function draw() {
-  flashButton.disabled = busy || !supported || !board.checked;
   verifyButton.disabled = busy;
   pairButton.disabled = busy || !supported || !checkedChannel;
 }
@@ -138,25 +133,6 @@ for (const input of [tokenInput, channelInput]) input.addEventListener("input", 
   invalidateDiscord();
   status("discord-status", "");
 });
-board.addEventListener("change", draw);
-
-flashButton.addEventListener("click", () => withBusy(async () => {
-  if (!board.checked) return;
-  try {
-    const port = await navigator.serial.requestPort({ filters: [{ usbVendorId: 0x303a }] });
-    await flashFamily(port, message => status("flash-status", message));
-    status("flash-status", "韌體已寫入並校驗。裝置重啟後，請繼續設定 Discord。");
-  } catch (error) {
-    const messages = {
-      layout: "裝置的晶片、16 MB Flash、分割表或啟動槽與預期不符。尚未寫入。請使用上方入口安裝相容的遊戲系統後再試。",
-      firmware: "韌體下載或校驗失敗。請確認網路後再試。",
-      verify: "寫入後校驗失敗。請重新接上 USB，重試或復原遊戲系統。",
-    };
-    status("flash-status", error.name === "NotFoundError" ? "尚未選擇 USB 裝置。" :
-      messages[error.message] || "安裝未完成。請關閉其他 USB 視窗、重插資料線再試。", true);
-  }
-}));
-
 function encode(value) {
   return btoa(String.fromCharCode(...encoder.encode(value)));
 }
@@ -221,12 +197,12 @@ pairButton.addEventListener("click", () => withBusy(async () => {
     if (reply === "FMD STORAGE ERROR") throw Error("storage");
     tokenInput.value = wifiInput.value = "";
     invalidateDiscord();
-    status("pair-status", "配對資料已儲存，裝置即將重啟。請在 Discord 留一則訊息測試收件。");
+    status("pair-status", "配對資料已儲存。裝置重啟後，從 APP 選單再次開啟「家庭留言」，再到 Discord 留一則訊息測試。");
   } catch (error) {
     const messages = {
       invalid: "裝置拒絕資料。請檢查 Wi-Fi 名稱、密碼和家長 ID。",
       storage: "裝置無法儲存設定。請重新啟動裝置再試。",
-      timeout: "裝置未回覆。請關閉刷寫視窗，長按裝置 BOOT 約 2 秒，再按一次寫入。",
+      timeout: "裝置未回覆。請先開啟家庭留言 APP，再長按 BOOT 約 2 秒進入設定。",
     };
     status("pair-status", error.name === "NotFoundError" ? "尚未選擇 USB 裝置。" :
       messages[error.message] || "USB 連線未完成。請關閉占用裝置的視窗並重插資料線。", true);

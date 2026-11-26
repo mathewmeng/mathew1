@@ -51,11 +51,6 @@ try {
         }
         Copy-Item -LiteralPath 'LICENSE' -Destination (Join-Path $output 'LICENSE.txt')
         $chunks = Get-ChildItem -LiteralPath 'dist/web' -File -Filter '*.js'
-        $familyChunk = $chunks | Where-Object Name -eq 'install-dialog-ByVUc0p4.js'
-        if (!$familyChunk) { throw 'Update the Family Mail loader import for the rebuilt installer.' }
-        Add-Content -LiteralPath $familyChunk.FullName -Value 'export { Es as FamilyESPLoader, qr as FamilyTransport };'
-        & node --check $familyChunk.FullName
-        if ($LASTEXITCODE -ne 0) { throw 'The rebuilt installer does not expose the Family Mail loader.' }
         $names = $chunks.Name
         Get-ChildItem -LiteralPath $output -File -Filter '*.js' |
             Where-Object Name -NotIn $names |

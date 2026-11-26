@@ -9,7 +9,6 @@
 .family-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .8rem; margin: .85rem 0; }
 .family-fields label { display: grid; gap: .35rem; font-weight: 650; }
 .family-fields input { min-width: 0; padding: .65rem; border-radius: .45rem; border: 1px solid #b7a8c9; font: inherit; }
-.family-check { display: flex; align-items: baseline; gap: .5rem; margin-top: .8rem; }
 .family fieldset { margin: .75rem 0; border: 1px solid #cfc1dc; border-radius: .5rem; }
 #parent-options label { display: flex; gap: .5rem; margin: .35rem 0; overflow-wrap: anywhere; }
 .family [data-error="true"] { color: #951e24; }

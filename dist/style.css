@@ -79,6 +79,8 @@ h2 { font-size: clamp(1.5rem, 3vw, 2rem); letter-spacing: -.045em; line-height: 
 .game-art { display: grid; width: 100%; aspect-ratio: 1.68; border-radius: 15px 15px 0 0; overflow: hidden; background: #1c2925; }
 .game-art img { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
 .game-art.starlight { place-items: center; background: radial-gradient(ellipse at 45% 30%, #494078, #282347 68%); }
+.game-art.family-mail { place-items: center; background: radial-gradient(ellipse at 50% 40%, #734aa1, #301e49 75%); }
+.family-mail-art { color: #fff1ff; font-size: clamp(2.3rem, 6vw, 4.5rem); text-shadow: 0 0 14px #e4abffaa; }
 .star-tiles { width: 58%; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; rotate: -9deg; }
 .star-tiles span { display: grid; place-items: center; aspect-ratio: 1; border: 1px solid #b3a5e7; border-radius: .45rem; background: #554784; color: #e3dcfe; font-size: clamp(.75rem,2vw,1.4rem); box-shadow: 0 3px 0 #1b1634; }
 .star-tiles span:nth-child(3n+2) { color: #ffe090; }
