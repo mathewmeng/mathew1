@@ -1,5 +1,17 @@
 export const storeGames = [
   {
+    id: "tide-beacon",
+    title: "潮汐燈塔",
+    genre: "反應",
+    summary: "在六條航道中，等船進入救援圈並亮起，再點船救援。",
+    details: "連續救援可加分，漏接三次後結算。裝置會保存最高分。遊戲可離線遊玩。",
+    revision: 1,
+    package: "./game-packs/tide-beacon.arcade.json",
+    minimum: "2.13.0",
+    image: "./previews/tide-beacon.png",
+    color: "tide-beacon",
+  },
+  {
     id: "family-mail",
     title: "家庭留言｜Discord",
     genre: "通訊工具",

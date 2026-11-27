@@ -1,4 +1,4 @@
-import { storeGames } from "./store-games.js?v=family-app";
+import { storeGames } from "./store-games.js?v=2.13.0";
 
 const connectButton = document.querySelector("#game-connect");
 const petInstallButtons = document.querySelectorAll("[data-pet-theme]");
@@ -28,6 +28,7 @@ const errors = {
   VERSION: "裝置上已有相同或更新的版本。",
   FORMAT: "這款遊戲需要圓屏遊戲系統 2.5.0 或更新版本。請中斷連線後更新系統。",
   FAMILY_FORMAT: "家庭留言需要圓屏遊戲系統 2.12.0 或更新版本。更新後即可與其他 APP 共存。",
+  LIGHTHOUSE_FORMAT: "潮汐燈塔需要圓屏遊戲系統 2.13.0 或更新版本。",
   FULL: "額外遊戲已達上限。請先移除一款遊戲。",
   COMMAND: "裝置不支援這項操作。請確認使用相容的圓屏遊戲系統。",
   TIMEOUT: "裝置沒有回應。請確認已安裝圓屏遊戲系統、回到裝置主畫面，再重新連線。",
@@ -36,7 +37,12 @@ const errors = {
   USB_PICKER: "尚未選擇裝置。若清單沒有裝置，請重新插拔 USB-C 資料線，再按一次安裝。",
   USB_OPEN: "無法開啟序列埠。請關閉其他刷寫視窗，再按一次安裝。",
 };
-const updateErrors = new Set(["PET_UPDATE", "PET_UPDATE_NEW", "FORMAT", "FAMILY_FORMAT", "COMMAND", "PET_CONFLICT", "TIMEOUT"]);
+const updateErrors = new Set(["PET_UPDATE", "PET_UPDATE_NEW", "FORMAT", "FAMILY_FORMAT", "LIGHTHOUSE_FORMAT", "COMMAND", "PET_CONFLICT", "TIMEOUT"]);
+const namedFormats = [
+  { format: "arcade-pet-1", prefix: "pet", id: "sprout-pet", field: "species", value: "moss-sprout", error: "FORMAT" },
+  { format: "arcade-family-1", prefix: "family", id: "family-mail", field: "service", value: "discord", error: "FAMILY_FORMAT" },
+  { format: "arcade-lighthouse-1", prefix: "lighthouse", id: "tide-beacon", field: "kind", value: "rescue", error: "LIGHTHOUSE_FORMAT" },
+];
 let activeFeedback;
 let connection = null;
 let installed = [];
@@ -60,7 +66,8 @@ function show(message, problem = false) {
 }
 
 function validate(data) {
-  if (!data || !["arcade-match-1", "arcade-pet-1", "arcade-family-1"].includes(data.format) ||
+  const named = namedFormats.find(item => item.format === data?.format);
+  if (!data || (!named && data.format !== "arcade-match-1") ||
       typeof data.id !== "string" || !/^[a-z][a-z0-9-]{0,15}$/.test(data.id) ||
       typeof data.title !== "string" || !/^[\x20-\x7e\u0800-\ud7ff\ue000-\ufffd]{1,12}$/.test(data.title) ||
       data.title.trim() !== data.title || encoder.encode(data.title).length > 24 ||
@@ -68,9 +75,8 @@ function validate(data) {
       typeof data.accent !== "string" || !/^[0-9a-f]{4}$/.test(data.accent)) {
     throw failure("PACKAGE");
   }
-  if (data.format === "arcade-pet-1"
-      ? data.id !== "sprout-pet" || data.species !== "moss-sprout"
-      : data.format === "arcade-family-1" ? data.id !== "family-mail" || data.service !== "discord"
+  if (named
+      ? data.id !== named.id || data[named.field] !== named.value
       : !Array.isArray(data.symbols) || ![4, 6, 8].includes(data.symbols.length) ||
       new Set(data.symbols).size !== data.symbols.length ||
       !data.symbols.every(id => Number.isInteger(id) && id >= 0 && id <= 7)) {
@@ -83,22 +89,20 @@ function validate(data) {
 
 function toWire(game) {
   const name = Array.from(encoder.encode(game.title), byte => byte.toString(16).padStart(2, "0")).join("");
-  if (game.format === "arcade-pet-1") return ["pet", game.id, game.revision, game.accent, game.species, name].join(" ");
-  if (game.format === "arcade-family-1") return ["family", game.id, game.revision, game.accent, game.service, name].join(" ");
+  const named = namedFormats.find(item => item.format === game.format);
+  if (named) return [named.prefix, game.id, game.revision, game.accent, game[named.field], name].join(" ");
   return [game.id, game.revision, game.accent, game.symbols.join(""), name].join(" ");
 }
 
 function fromWire(body) {
   const parts = body.split(" ");
-  const pet = parts[0] === "pet" && parts.length === 6;
-  const family = parts[0] === "family" && parts.length === 6;
-  const values = pet || family ? parts.slice(1) : parts;
+  const named = parts.length === 6 && namedFormats.find(item => item.prefix === parts[0]);
+  const values = named ? parts.slice(1) : parts;
   if (values.length !== 5 || !/^(?:[0-9a-f]{2}){1,24}$/.test(values[4])) throw failure("PACKAGE");
   const [id, revision, accent, configuration, name] = values;
   const title = decoder.decode(Uint8Array.from(name.match(/../g), byte => Number.parseInt(byte, 16)));
-  const data = { format: pet ? "arcade-pet-1" : family ? "arcade-family-1" : "arcade-match-1", id, revision: Number(revision), accent, title };
-  return validate(pet ? { ...data, species: configuration } : family ? { ...data, service: configuration } :
-    { ...data, symbols: [...configuration].map(Number) });
+  const data = { format: named ? named.format : "arcade-match-1", id, revision: Number(revision), accent, title };
+  return validate(named ? { ...data, [named.field]: configuration } : { ...data, symbols: [...configuration].map(Number) });
 }
 
 class GameConnection {
@@ -319,7 +323,7 @@ function openDetails(game) {
 
 const cards = storeGames.map(game => {
   const card = el("article", "game-card");
-  if (game.setup) card.id = game.id + "-card";
+  card.id = game.id + "-card";
   const lead = el("button", "game-intro");
   lead.type = "button";
   lead.setAttribute("aria-label", "查看 " + game.title + " 詳情");
@@ -407,7 +411,7 @@ async function refresh(serial) {
 
 async function install(serial, game, report = show) {
   const pack = validate(game);
-  if (!formats.has(pack.format)) throw failure(pack.format === "arcade-family-1" ? "FAMILY_FORMAT" : "FORMAT");
+  if (!formats.has(pack.format)) throw failure(namedFormats.find(item => item.format === pack.format)?.error || "FORMAT");
   await serial.command("INSTALL", toWire(pack));
   await refresh(serial);
   report("已將「" + pack.title + "」傳到裝置。在 APP 選單向左滑或點右箭頭，即可開啟。");
