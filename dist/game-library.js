@@ -1,4 +1,4 @@
-import { storeGames } from "./store-games.js?v=2.14.0";
+import { storeGames } from "./store-games.js?v=2.15.0";
 
 const connectButton = document.querySelector("#game-connect");
 const petInstallButtons = document.querySelectorAll("[data-pet-theme]");
@@ -252,6 +252,8 @@ function art(game) {
     visual.append(img);
   } else if (game.id === "family-mail") {
     visual.append(el("span", "family-mail-art", "✉"));
+  } else if (game.id === "lunch-wheel") {
+    visual.append(el("span", "lunch-wheel-art"));
   } else if (game.id === "focus-orbit") {
     const timer = el("span", "timer-art");
     timer.append(el("strong", "", "00:05:00"));

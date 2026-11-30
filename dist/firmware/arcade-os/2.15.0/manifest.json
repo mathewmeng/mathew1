@@ -1,0 +1,29 @@
+{
+  "name": "圓屏遊戲系統",
+  "version": "2.15.0",
+  "new_install_prompt_erase": true,
+  "new_install_improv_wait_time": 0,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "bootloader.bin",
+          "offset": 0
+        },
+        {
+          "path": "partitions.bin",
+          "offset": 32768
+        },
+        {
+          "path": "boot-state.bin",
+          "offset": 57344
+        },
+        {
+          "path": "system.bin",
+          "offset": 65536
+        }
+      ]
+    }
+  ]
+}
