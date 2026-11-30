@@ -20,6 +20,7 @@ const errors = {
   PET_UPDATE: "請先中斷 USB 連線，再更新圓屏遊戲系統至 2.10.0。",
   PET_UPDATE_NEW: "請先中斷 USB 連線，再更新圓屏遊戲系統至 2.11.0。",
   PET_UPDATE_EMBER: "赤曜球需要圓屏遊戲系統 2.14.0 或更新版本。",
+  PET_UPDATE_PUDDING: "布丁電鼠需要圓屏遊戲系統 2.16.0 或更新版本。",
   PET_PACKAGE: "無法驗證桌布。請重新整理網頁後再試。",
   PET_CARD: "裝置無法讀取記憶卡。請關機確認卡片已插妥，並確認卡片格式為 FAT32。",
   PET_WRITE: "裝置讀得到記憶卡，但寫入或驗證失敗。請確認卡片有可用空間後再試。",
@@ -38,7 +39,12 @@ const errors = {
   USB_PICKER: "尚未選擇裝置。若清單沒有裝置，請重新插拔 USB-C 資料線，再按一次安裝。",
   USB_OPEN: "無法開啟序列埠。請關閉其他刷寫視窗，再按一次安裝。",
 };
-const updateErrors = new Set(["PET_UPDATE", "PET_UPDATE_NEW", "PET_UPDATE_EMBER", "FORMAT", "FAMILY_FORMAT", "LIGHTHOUSE_FORMAT", "COMMAND", "PET_CONFLICT", "TIMEOUT"]);
+const updateErrors = new Set(["PET_UPDATE", "PET_UPDATE_NEW", "PET_UPDATE_EMBER", "PET_UPDATE_PUDDING", "FORMAT", "FAMILY_FORMAT", "LIGHTHOUSE_FORMAT", "COMMAND", "PET_CONFLICT", "TIMEOUT"]);
+const recentPetVersions = {
+  2: ["2.11.0", "PET_UPDATE_NEW"],
+  3: ["2.14.0", "PET_UPDATE_EMBER"],
+  4: ["2.16.0", "PET_UPDATE_PUDDING"],
+};
 const namedFormats = [
   { format: "arcade-pet-1", prefix: "pet", id: "sprout-pet", field: "species", value: "moss-sprout", error: "FORMAT" },
   { format: "arcade-family-1", prefix: "family", id: "family-mail", field: "service", value: "discord", error: "FAMILY_FORMAT" },
@@ -488,16 +494,16 @@ for (const button of petInstallButtons) {
   const card = button.closest("article");
   const title = card.querySelector("h3").textContent;
   const version = button.dataset.petVersion;
-  const minimum = version === "3" ? "2.14.0" : version === "2" ? "2.11.0" : theme === "aurora" ? "2.9.0" : "2.10.0";
+  const requirement = recentPetVersions[version];
+  const minimum = requirement?.[0] ?? (theme === "aurora" ? "2.9.0" : "2.10.0");
   button.before(el("p", "game-requirement", "需系統 " + minimum + " 以上 · FAT32 microSD"));
   const feedback = inlineStatus();
   card.append(feedback);
   button.addEventListener("click", () => {
     const report = actionFeedback(feedback);
     run(async serial => {
-      if (version === "3" && !formats.has("arcade-sd-theme-3")) throw failure("PET_UPDATE_EMBER");
-      if (version === "2" && !formats.has("arcade-sd-theme-2")) {
-        throw failure("PET_UPDATE_NEW");
+      if (requirement && !formats.has("arcade-sd-theme-" + version)) {
+        throw failure(requirement[1]);
       }
       if (!formats.has("arcade-sd-theme-1") &&
           !(theme === "aurora" && formats.has("arcade-sd-pet-1"))) throw failure("PET_UPDATE");
