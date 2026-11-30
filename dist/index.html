@@ -7,10 +7,10 @@
   <meta name="theme-color" content="#f7f4ff">
   <title>圓屏遊戲商店</title>
   <link rel="icon" href="./icon.png">
-  <link rel="stylesheet" href="./style.css?v=family-app">
-  <script type="module" src="./app.js?v=2.13.0"></script>
+  <link rel="stylesheet" href="./style.css?v=2.14.0">
+  <script type="module" src="./app.js?v=2.14.0"></script>
   <script type="module" src="./pet-preview.js"></script>
-  <script type="module" src="./game-library.js?v=2.13.0"></script>
+  <script type="module" src="./game-library.js?v=2.14.0"></script>
 </head>
 <body>
   <a class="skip" href="#main">跳至主內容</a>
@@ -71,6 +71,12 @@
         <div><h2 id="pet-title">寵物桌布</h2><p>換一個待機表情，也會換掉 APP 選單頂端的小寵物。插著 FAT32 microSD，用 USB 安裝後立即生效。</p></div>
       </div>
       <div class="theme-grid">
+        <article class="theme-card" id="ember-orb">
+          <div class="theme-preview ember-orb" aria-hidden="true"><i></i><i></i><b></b></div>
+          <h3>赤曜球</h3>
+          <p>暖金色眼睛旁有赤紅光弧，中央的曜石會輕輕跳動。</p>
+          <button class="button secondary" data-pet-theme="ember-orb" data-pet-version="3" type="button" aria-label="一鍵安裝赤曜球" disabled>一鍵安裝</button>
+        </article>
         <article class="theme-card">
           <div class="theme-preview rabbit" aria-hidden="true"><i></i><i></i><b></b></div>
           <h3>棉花糖兔兔</h3>
@@ -126,7 +132,7 @@
 
       <section class="panel" id="system" aria-labelledby="system-title">
         <h2 id="system-title" tabindex="-1">安裝或更新系統</h2>
-        <p>適用於 Waveshare ESP32-S3-Touch-AMOLED-1.75。系統 2.13.0 新增《潮汐燈塔》支援。</p>
+        <p>適用於 Waveshare ESP32-S3-Touch-AMOLED-1.75。系統 2.14.0 新增自訂倒數計時器和赤曜球桌布支援。</p>
         <div class="setup-actions">
           <div id="system-activation"></div>
         </div>
@@ -141,7 +147,7 @@
         </details>
         <details>
           <summary>開發者資源</summary>
-          <a class="text-link" href="./firmware/arcade-os/2.13.0/source.zip">下載系統原始碼</a>
+          <a class="text-link" href="./firmware/arcade-os/2.14.0/source.zip">下載系統原始碼</a>
         </details>
       </section>
     </div>

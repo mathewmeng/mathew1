@@ -8,7 +8,7 @@ if (serialSupported) {
   try {
     await import("./vendor/esp-web-tools/10.4.0-zh-tw/install-button.js");
     const installer = document.createElement("esp-web-install-button");
-    installer.manifest = new URL("./firmware/arcade-os/2.13.0/manifest.json", document.baseURI).href;
+    installer.manifest = new URL("./firmware/arcade-os/2.14.0/manifest.json", document.baseURI).href;
     const button = document.createElement("button");
     button.type = "button";
     button.className = "button primary";

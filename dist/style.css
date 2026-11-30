@@ -81,6 +81,11 @@ h2 { font-size: clamp(1.5rem, 3vw, 2rem); letter-spacing: -.045em; line-height: 
 .game-art.starlight { place-items: center; background: radial-gradient(ellipse at 45% 30%, #494078, #282347 68%); }
 .game-art.family-mail { place-items: center; background: radial-gradient(ellipse at 50% 40%, #734aa1, #301e49 75%); }
 .family-mail-art { color: #fff1ff; font-size: clamp(2.3rem, 6vw, 4.5rem); text-shadow: 0 0 14px #e4abffaa; }
+.game-art.timer { place-items: center; background: radial-gradient(ellipse at 50% 40%, #3a4780, #211d40 75%); color: #f0f5ff; }
+.timer-art { display: grid; justify-items: center; gap: .3rem; font-variant-numeric: tabular-nums; }
+.timer-art strong { font-size: clamp(.85rem, 2.6vw, 1.45rem); }
+.timer-art-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; font-size: .7rem; }
+.timer-art-keys span { text-align: center; padding: .12rem .36rem; border-radius: 4px; background: #ffffff22; }
 .star-tiles { width: 58%; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; rotate: -9deg; }
 .star-tiles span { display: grid; place-items: center; aspect-ratio: 1; border: 1px solid #b3a5e7; border-radius: .45rem; background: #554784; color: #e3dcfe; font-size: clamp(.75rem,2vw,1.4rem); box-shadow: 0 3px 0 #1b1634; }
 .star-tiles span:nth-child(3n+2) { color: #ffe090; }
@@ -124,6 +129,10 @@ h2 { font-size: clamp(1.5rem, 3vw, 2rem); letter-spacing: -.045em; line-height: 
 .theme-preview.rabbit { --eye: #fff0ff; --ear: #d3a9f3; }
 .theme-preview.axolotl { --eye: #ffd7ef; --ear: #ff8bc1; }
 .theme-preview.ghost { --eye: #d8eaff; --ear: #7560b7; }
+.theme-preview.ember-orb { --eye: #ffe8a4; background: radial-gradient(ellipse at center, #411d20, #130c15 70%); }
+.theme-preview.ember-orb::before { content: ""; position: absolute; width: 77%; height: 73%; border: 3px dotted #ff7551; border-radius: 50%; border-block-color: transparent; }
+.theme-preview.ember-orb b { position: absolute; top: 70%; width: 10px; height: 10px; rotate: 45deg; background: #ff865c; box-shadow: 0 0 10px #f65d42; }
+@media (prefers-reduced-motion: no-preference) { .theme-preview.ember-orb b { animation: theme-sway 2.4s ease-in-out infinite alternate; } }
 .theme-preview.rabbit::before, .theme-preview.rabbit::after { content: ""; position: absolute; top: 7%; width: 10%; height: 36%; border-radius: 65%; background: var(--ear); }
 .theme-preview.rabbit::before { left: 34%; transform: rotate(-13deg); }
 .theme-preview.rabbit::after { right: 34%; transform: rotate(13deg); }

@@ -59,13 +59,12 @@ export const storeGames = [
   },
   {
     id: "focus-orbit",
-    title: "專注軌道",
+    title: "計時器",
     genre: "計時工具",
-    summary: "讓圓環陪你倒數，隨時暫停或重設。",
-    details: "選擇 1、5、15 或 25 分鐘。光點會沿圓環倒數，結束時會在圓屏上顯示提醒。",
-    image: "./firmware/focus-orbit/1.1.0/preview.png",
-    minimum: "2.0.0",
-    color: "orbit",
+    summary: "用數字鍵輸入時、分、秒，開始倒數。",
+    details: "例如輸入 5、0、0 就能倒數五分鐘。可暫停、繼續或重設，返回 APP 選單後仍會倒數，時間到會在圓屏顯示提醒。",
+    minimum: "2.14.0",
+    color: "timer",
   },
   {
     id: "alarm",
