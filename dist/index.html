@@ -7,10 +7,10 @@
   <meta name="theme-color" content="#f7f4ff">
   <title>圓屏遊戲商店</title>
   <link rel="icon" href="./icon.png">
-  <link rel="stylesheet" href="./style.css?v=2.18.0">
-  <script type="module" src="./app.js?v=2.18.0"></script>
+  <link rel="stylesheet" href="./style.css?v=2.19.0">
+  <script type="module" src="./app.js?v=2.19.0"></script>
   <script type="module" src="./pet-preview.js"></script>
-  <script type="module" src="./game-library.js?v=2.18.0"></script>
+  <script type="module" src="./game-library.js?v=2.19.0"></script>
 </head>
 <body>
   <a class="skip" href="#main">跳至主內容</a>
@@ -76,8 +76,12 @@
             <img src="./previews/pudding-play.png" width="466" height="466" alt="滿版金黃色的大眼笑臉，兩側有橘色閃電臉頰">
           </div>
           <h3>布丁電鼠</h3>
-          <p>輕點會笑、連點兩下冒愛心、左右滑會跟著看，晃動會冒火花。</p>
-          <button class="button secondary" data-pet-theme="pudding" data-pet-version="6" type="button" aria-label="一鍵安裝布丁電鼠" disabled>一鍵安裝</button>
+          <p>輕點會笑、連點兩下冒愛心、左右滑會跟著看。輕晃冒小火花，明顯搖晃會皺眉並從兩頰同時放電。</p>
+          <details class="pudding-reaction">
+            <summary>看生氣放電預覽</summary>
+            <img src="./previews/pudding-shock.png" width="466" height="466" loading="lazy" alt="布丁電鼠皺眉，兩邊臉頰同時冒出閃電">
+          </details>
+          <button class="button secondary" data-pet-theme="pudding" data-pet-version="7" type="button" aria-label="一鍵安裝布丁電鼠" disabled>一鍵安裝</button>
         </article>
         <article class="theme-card" id="ember-orb">
           <div class="theme-preview ember-orb" aria-hidden="true"><i></i><i></i><b></b></div>
@@ -140,7 +144,7 @@
 
       <section class="panel" id="system" aria-labelledby="system-title">
         <h2 id="system-title" tabindex="-1">安裝或更新系統</h2>
-        <p>適用於 Waveshare ESP32-S3-Touch-AMOLED-1.75。更新到 2.18.0，即可使用新版<a href="#pudding">布丁電鼠</a>桌布與互動。</p>
+        <p>適用於 Waveshare ESP32-S3-Touch-AMOLED-1.75。更新到 2.19.0，即可使用<a href="#pudding">布丁電鼠</a>的生氣放電反應。</p>
         <div class="setup-actions">
           <div id="system-activation"></div>
         </div>
@@ -155,7 +159,7 @@
         </details>
         <details>
           <summary>開發者資源</summary>
-          <a class="text-link" href="./firmware/arcade-os/2.18.0/source.zip">下載系統原始碼</a>
+          <a class="text-link" href="./firmware/arcade-os/2.19.0/source.zip">下載系統原始碼</a>
         </details>
       </section>
     </div>

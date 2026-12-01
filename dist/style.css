@@ -137,6 +137,8 @@ h2 { font-size: clamp(1.5rem, 3vw, 2rem); letter-spacing: -.045em; line-height: 
 .theme-preview.ember-orb b { position: absolute; top: 70%; width: 10px; height: 10px; rotate: 45deg; background: #ff865c; box-shadow: 0 0 10px #f65d42; }
 .theme-preview.pudding { background: #ffe241; }
 .theme-preview.pudding img { display: block; width: 132px; max-width: 100%; height: auto; }
+.pudding-reaction { font-size: .88rem; }
+.pudding-reaction img { display: block; width: min(132px, 100%); height: auto; margin-top: .4rem; border-radius: 10px; }
 @media (prefers-reduced-motion: no-preference) { .theme-preview.ember-orb b { animation: theme-sway 2.4s ease-in-out infinite alternate; } }
 .theme-preview.rabbit::before, .theme-preview.rabbit::after { content: ""; position: absolute; top: 7%; width: 10%; height: 36%; border-radius: 65%; background: var(--ear); }
 .theme-preview.rabbit::before { left: 34%; transform: rotate(-13deg); }
