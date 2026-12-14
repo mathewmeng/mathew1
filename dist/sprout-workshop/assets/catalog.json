@@ -1,8 +1,8 @@
 {
   "desk": {
     "bundle": {
-      "url": "./assets/sprout_print_bundle.zip",
-      "label": "整組 ZIP"
+      "url": "./assets/sprout-desktop-print.zip",
+      "label": "下載桌座 ZIP"
     },
     "files": [
       {
@@ -40,8 +40,8 @@
   },
   "bag": {
     "bundle": {
-      "url": "./assets/sprout_print_bundle.zip",
-      "label": "整組 ZIP"
+      "url": "./assets/sprout-bag-print.zip",
+      "label": "下載掛件 ZIP"
     },
     "files": [
       {

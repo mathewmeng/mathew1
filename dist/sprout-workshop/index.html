@@ -4,14 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>苔芽換裝工房</title>
-  <link rel="stylesheet" href="./workshop.css">
-  <script type="module" src="./workshop.js"></script>
+  <link rel="stylesheet" href="./workshop.css?v=2">
+  <script type="module" src="./workshop.js?v=2"></script>
 </head>
 <body>
   <header class="bar"><a href="../">圓屏遊戲商店</a><a href="#print">列印與裝配</a></header>
   <main>
     <h1>苔芽換裝工房</h1>
     <p class="intro">幫苔芽挑一個桌座，或預覽掛上包包的樣子。適用板型為 Waveshare ESP32-S3-Touch-AMOLED-1.75-G，原型待實體試裝。</p>
+    <div class="quick-links links">
+      <a href="../previews/sprout-pet/index.html">先試玩苔芽日記</a>
+      <a href="../#sprout-pet-card">安裝苔芽日記</a>
+    </div>
     <section class="workbench" aria-label="選搭與預覽">
       <figure class="stage">
         <canvas id="preview" width="720" height="540" role="img" aria-label="苔芽換裝概念預覽"></canvas>
@@ -35,7 +39,16 @@
           <canvas id="face-preview" width="160" height="160" role="img" aria-label="苔綠圓屏表情"></canvas>
           <figcaption>裝置首頁示意 <span id="face-color"></span></figcaption>
         </figure>
-        <div id="downloads" aria-label="列印檔案"></div>
+        <h3>列印選定外殼</h3>
+        <div id="downloads" aria-label="列印檔案">
+          <a id="print-kit" class="action" download hidden></a>
+          <p id="print-kit-status">正在載入列印檔案…</p>
+          <details id="individual-parts" hidden>
+            <summary>下載單件 STL</summary>
+            <div class="links" id="part-links"></div>
+          </details>
+        </div>
+        <h3>替裝置換配色</h3>
         <button id="install-color" type="button">透過 USB 安裝選定配色</button>
         <p id="usb-status" role="status">接上 USB、插入 FAT32 microSD，並回到圓屏主選單。</p>
       </div>
@@ -47,7 +60,7 @@
         <ol>
           <li>下載所選配件的 STL。手機或平板在 X-MAKER／XMAKER HD 的 <span lang="en">Create → Import STL File</span> 匯入。Windows 也可用 X-PRINT。</li>
           <li>選對印表機，確認單位為 mm、比例為 100%。用 PLA 先檢查切片預覽，留意薄壁、卡榫、三孔座及 USB-C 開口。</li>
-          <li>STL 本身沒有配色。可用苔綠印主殼、前框和底座，暖黃印飾面，分件換料。</li>
+          <li>兩種配色共用相同的 STL。列印時使用選定顏色的耗材，也可分件用另一色印飾面。</li>
         </ol>
         <p><strong>使用 JOY</strong>時，後殼沿 Z 軸斜放 45°，一次只切一件，並確認裙邊與底筏都在可列印區。桌座後殼約 112.50 × 112.50 mm，掛件後殼約 105.47 × 105.47 mm。尺寸來自模型外框計算，實際 X-PRINT 切片待驗證。</p>
         <h3>裝配順序</h3>

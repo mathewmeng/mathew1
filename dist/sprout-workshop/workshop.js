@@ -1,5 +1,5 @@
 import { drawMesh, readSTL } from "./stl.js";
-import { installColor } from "./usb.js";
+import { installColor, readColorAsset } from "./usb.js?v=2";
 
 const mounts = {
   desk: { label: "桌座", description: "適合把苔芽放在書桌或床頭。" },
@@ -12,15 +12,23 @@ const colors = {
 const canvas = document.querySelector("#preview");
 const context = canvas.getContext("2d");
 const status = document.querySelector("#preview-status");
-const downloads = document.querySelector("#downloads");
+const printKit = document.querySelector("#print-kit");
+const printKitStatus = document.querySelector("#print-kit-status");
+const individualParts = document.querySelector("#individual-parts");
+const partLinks = document.querySelector("#part-links");
 const rotate = document.querySelector("#rotate");
 const install = document.querySelector("#install-color");
 const usbStatus = document.querySelector("#usb-status");
 const face = document.querySelector("#face-preview");
 const faceContext = face.getContext("2d");
-const assets = await fetch("./assets/catalog.json").then(response => response.ok ? response.json() : {}).catch(() => ({}));
+const assets = await fetch("./assets/catalog.json?v=2").then(response => response.ok ? response.json() : {}).catch(() => ({}));
+const modelRequests = new Map();
+const stlRequests = new Map();
+const selectionKey = "sprout-workshop-selection";
+const controls = [...document.querySelectorAll('input[name="mount"], input[name="color"]')];
 let angle = -0.65;
 let mesh;
+let currentMount;
 let currentColor;
 let updateId = 0;
 
@@ -34,10 +42,9 @@ async function drawFace(color, id) {
   face.setAttribute("aria-label", label + "圓屏表情");
   faceContext.clearRect(0, 0, face.width, face.height);
   try {
-    const response = await fetch(`./assets/sprout-${color}-v1.bin`);
-    if (!response.ok) return;
-    const data = new DataView(await response.arrayBuffer());
-    if (id !== updateId || data.byteLength !== 138) return;
+    const bytes = await readColorAsset(color);
+    if (id !== updateId) return;
+    const data = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
     faceContext.fillStyle = rgb565(data.getUint16(8, true));
     for (const x of [56, 104]) {
       faceContext.beginPath();
@@ -52,7 +59,9 @@ async function drawFace(color, id) {
         }
       }
     }
-  } catch { /* Leave the preview blank if the asset is unavailable. */ }
+  } catch {
+    if (id === updateId) document.querySelector("#face-color").textContent = "表情預覽暫時無法載入";
+  }
 }
 
 function shape(x, y, rx, ry, fill) {
@@ -88,48 +97,83 @@ function concept(mount, color) {
   context.stroke();
 }
 
+function readModel(mount, urls) {
+  if (!modelRequests.has(mount)) {
+    const buffers = urls.map(url => {
+      if (!stlRequests.has(url)) {
+        stlRequests.set(url, fetch(url).then(response => {
+          if (!response.ok) throw Error("Missing preview");
+          return response.arrayBuffer();
+        }).catch(error => {
+          stlRequests.delete(url);
+          throw error;
+        }));
+      }
+      return stlRequests.get(url);
+    });
+    modelRequests.set(mount, Promise.all(buffers).then(readSTL).catch(error => {
+      modelRequests.delete(mount);
+      throw error;
+    }));
+  }
+  return modelRequests.get(mount);
+}
+
+function showDownloads(item) {
+  const bundle = item?.bundle;
+  const files = item?.files ?? [];
+  printKit.hidden = !bundle;
+  individualParts.hidden = !files.length;
+  printKitStatus.textContent = bundle
+    ? `含 ${files.length} 件零件與裝配說明。`
+    : "列印檔案暫時無法載入，請重新整理。";
+  if (bundle) {
+    printKit.href = bundle.url;
+    printKit.textContent = bundle.label;
+  }
+  partLinks.replaceChildren(...files.map(file => {
+    const link = document.createElement("a");
+    link.href = file.url;
+    link.download = "";
+    link.textContent = file.label;
+    return link;
+  }));
+}
+
 async function update() {
   const id = ++updateId;
   const mount = document.querySelector('[name="mount"]:checked').value;
   const color = document.querySelector('[name="color"]:checked').value;
+  try { localStorage.setItem(selectionKey, JSON.stringify({ mount, color })); } catch {}
   currentColor = colors[color];
   void drawFace(color, id);
   const title = mounts[mount].label + " · " + currentColor.label;
   document.querySelector("#selection").textContent = title;
   document.querySelector("#selection-description").textContent = mounts[mount].description;
+  canvas.setAttribute("aria-label", title + "預覽");
+  if (mount === currentMount && mesh) {
+    drawMesh(canvas, mesh, angle, currentColor.paint);
+    status.textContent = "實際 STL 預覽 · " + title;
+    return;
+  }
+  if (mount !== currentMount) {
+    currentMount = mount;
+    angle = -0.65;
+    showDownloads(assets[mount]);
+  }
   mesh = null;
   rotate.disabled = true;
   concept(mount, currentColor);
-  canvas.setAttribute("aria-label", title + "預覽");
-  status.textContent = "概念預覽 · 等待 STL";
   const item = assets[mount];
-  downloads.replaceChildren();
-  if (!item) {
-    const note = document.createElement("p");
-    note.textContent = "列印檔待整合";
-    downloads.append(note);
+  if (!item?.preview?.length) {
+    status.textContent = "概念預覽 · STL 暫時無法載入";
     return;
   }
-  const files = item.bundle ? [item.bundle, ...(item.files ?? [])] : (item.files ?? []);
-  for (const file of files) {
-    const link = document.createElement("a");
-    link.href = file.url;
-    link.download = "";
-    link.textContent = file.label;
-    downloads.append(link);
-  }
-  if (!item.preview?.length) return;
   status.textContent = "載入實際模型…";
   try {
-    const buffers = await Promise.all(item.preview.map(async url => {
-      const response = await fetch(url);
-      if (!response.ok) throw Error("Missing preview");
-      return response.arrayBuffer();
-    }));
-    const model = readSTL(buffers);
+    const model = await readModel(mount, item.preview);
     if (id !== updateId) return;
     mesh = model;
-    angle = -0.65;
     drawMesh(canvas, mesh, angle, currentColor.paint);
     status.textContent = "實際 STL 預覽 · " + title;
     rotate.disabled = false;
@@ -167,5 +211,11 @@ install.addEventListener("click", async () => {
     install.disabled = false;
   }
 });
-for (const input of document.querySelectorAll("input")) input.addEventListener("change", update);
+try {
+  const saved = JSON.parse(localStorage.getItem(selectionKey));
+  for (const input of controls) {
+    if (saved?.[input.name] === input.value) input.checked = true;
+  }
+} catch {}
+for (const input of controls) input.addEventListener("change", update);
 update();

@@ -24,13 +24,16 @@ input { accent-color: #427b53; }
 .swatch { width: 15px; height: 15px; border-radius: 50%; border: 1px solid #364e3866; }
 .moss { background: #a2bc73; }
 .honey { background: #efbf67; }
-button, #downloads a { display: inline-block; padding: .55rem .85rem; border: 0; border-radius: 9px; background: #28583e; color: white; font: inherit; font-weight: 700; }
+button, .action { display: inline-block; padding: .55rem .85rem; border: 0; border-radius: 9px; background: #28583e; color: white; font: inherit; font-weight: 700; }
+[hidden] { display: none !important; }
 button:disabled { opacity: .55; cursor: default; }
 #rotate:disabled { display: none; }
-#install-color { margin-top: .8rem; }
 button:not(:disabled) { cursor: pointer; }
-#downloads p { color: #52675a; }
-.links, #downloads { display: flex; flex-wrap: wrap; gap: .8rem; }
+#downloads p { color: #52675a; margin-block: .5rem; }
+#individual-parts summary { cursor: pointer; font-weight: 700; }
+#individual-parts .links { margin-block: .4rem; }
+.quick-links { margin-block: 0 1.4rem; }
+.links { display: flex; flex-wrap: wrap; gap: .8rem; }
 .game-cover { display: block; width: 144px; max-width: 100%; height: auto; border-radius: 16px; margin-block: .5rem 1rem; }
 .device-face { display: flex; align-items: center; gap: .7rem; margin: 0 0 1rem; }
 .device-face canvas { display: block; width: 92px; height: 92px; border-radius: 50%; border: 2px solid #314337; background: #111918; }

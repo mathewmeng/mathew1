@@ -1,9 +1,23 @@
+const themeRequests = new Map();
+
+export function readColorAsset(color) {
+  if (!themeRequests.has(color)) {
+    themeRequests.set(color, fetch(`./assets/sprout-${color}-v1.bin`).then(async response => {
+      if (!response.ok) throw Error("ASSET");
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      if (bytes.length !== 138 || new TextDecoder().decode(bytes.subarray(0, 4)) !== "PET1") throw Error("ASSET");
+      return bytes;
+    }).catch(() => {
+      themeRequests.delete(color);
+      throw Error("ASSET");
+    }));
+  }
+  return themeRequests.get(color);
+}
+
 export async function installColor(color) {
   const port = await navigator.serial.requestPort({ filters: [{ usbVendorId: 0x303a }] });
-  const response = await fetch(`./assets/sprout-${color}-v1.bin`);
-  if (!response.ok) throw Error("ASSET");
-  const bytes = new Uint8Array(await response.arrayBuffer());
-  if (bytes.length !== 138 || new TextDecoder().decode(bytes.subarray(0, 4)) !== "PET1") throw Error("ASSET");
+  const bytes = await readColorAsset(color);
   await port.open({ baudRate: 115200 });
   const reader = port.readable.getReader();
   const writer = port.writable.getWriter();
