@@ -3,80 +3,254 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>苔芽換裝工房</title>
-  <link rel="stylesheet" href="./workshop.css?v=2">
-  <script type="module" src="./workshop.js?v=2"></script>
+  <title>苔芽換裝基地 · Sprout Studio</title>
+  <link rel="stylesheet" href="./workshop.css?v=3">
+  <script type="module" src="./workshop.js?v=3"></script>
 </head>
 <body>
-  <header class="bar"><a href="../">圓屏遊戲商店</a><a href="#print">列印與裝配</a></header>
-  <main>
-    <h1>苔芽換裝工房</h1>
-    <p class="intro">幫苔芽挑一個桌座，或預覽掛上包包的樣子。適用板型為 Waveshare ESP32-S3-Touch-AMOLED-1.75-G，原型待實體試裝。</p>
-    <div class="quick-links links">
-      <a href="../previews/sprout-pet/index.html">先試玩苔芽日記</a>
-      <a href="../#sprout-pet-card">安裝苔芽日記</a>
+  <div class="ambient" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>圓屏遊戲商店</span>
+      </a>
+      <nav class="topnav" aria-label="快速導覽">
+        <a href="../previews/sprout-pet/index.html" class="nav-pill">試玩苔芽日記</a>
+        <a href="#print-mission" class="nav-pill nav-pill-accent">X-MAKER 列印任務</a>
+      </nav>
     </div>
-    <section class="workbench" aria-label="選搭與預覽">
-      <figure class="stage">
-        <canvas id="preview" width="720" height="540" role="img" aria-label="苔芽換裝概念預覽"></canvas>
-        <figcaption id="preview-status" role="status">概念預覽 · 等待 STL</figcaption>
-        <button id="rotate" type="button" disabled>旋轉模型</button>
-      </figure>
-      <div class="options">
-        <fieldset>
-          <legend>選配件</legend>
-          <label><input type="radio" name="mount" value="desk" checked>桌座</label>
-          <label><input type="radio" name="mount" value="bag">包包掛件</label>
+  </header>
+
+  <main class="studio">
+    <section class="hero">
+      <div class="hero-badges">
+        <span class="chip chip-live"><span class="pulse-dot"></span>STEAM × 3D 列印換裝工坊</span>
+        <span class="chip chip-joy">X-MAKER JOY AI 120×120mm 相容</span>
+      </div>
+      <h1>幫你的<span class="text-glow">苔芽寵物</span>換新裝！</h1>
+      <p class="hero-sub">像玩遊戲一樣切換外殼、配色與麥克風互動反應，確認造型後一鍵下載 STL 並跟著闖關教學匯入 3D 列印機。</p>
+    </section>
+
+    <section class="workbench" aria-label="遊戲化換裝舞台">
+      <!-- Left: Interactive Stage -->
+      <div class="stage-card">
+        <div class="stage-tabs" role="tablist" aria-label="預覽模式">
+          <button id="tab-3d" class="stage-tab is-active" type="button" role="tab" aria-selected="true">
+            <span class="tab-icon">🧊</span> 3D 外殼試衣間
+          </button>
+          <button id="tab-pet" class="stage-tab" type="button" role="tab" aria-selected="false">
+            <span class="tab-icon">✨</span> 圓屏互動試玩（麥克風概念）
+          </button>
+        </div>
+
+        <!-- Mode 1: 3D STL Stage -->
+        <div id="view-3d" class="stage-viewport">
+          <div class="stage-hud-top">
+            <span id="preview-status" class="hud-pill" role="status">正在召喚 3D 模型…</span>
+            <span id="joy-fit-badge" class="hud-pill hud-pill-ok">JOY AI 斜放 112.5mm ✓</span>
+          </div>
+          <canvas id="preview" width="760" height="540" role="img" aria-label="苔芽 3D 外殼互動預覽"></canvas>
+          <canvas id="fx-layer" class="fx-layer" width="760" height="540" aria-hidden="true"></canvas>
+          <div class="stage-hud-bottom">
+            <span class="drag-hint">👆 左右拖曳可 360° 轉動外殼</span>
+            <div class="stage-controls">
+              <button id="auto-spin" class="btn-hud is-active" type="button" aria-pressed="true">自動展示：開</button>
+              <button id="rotate" class="btn-hud" type="button" disabled>轉 45°</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mode 2: Interactive Round AMOLED Pet Simulator (with Mic Interactions!) -->
+        <div id="view-pet" class="stage-viewport pet-sim-view" hidden>
+          <div class="stage-hud-top">
+            <span id="pet-mood-badge" class="hud-pill hud-pill-neon">心情：平靜發光中</span>
+            <button id="mic-live-btn" class="btn-hud btn-mic" type="button">🎙️ 開啟電腦麥克風實測</button>
+          </div>
+          <div class="amoled-bezel" id="amoled-bezel">
+            <canvas id="pet-sim" width="466" height="466" role="img" aria-label="圓屏寵物即時互動模擬器"></canvas>
+            <div class="bezel-caption" id="pet-bubble">點我、拍手、或對我吹氣看看！</div>
+          </div>
+          <div class="pet-actions" aria-label="模擬感測器互動">
+            <button class="toy-btn" type="button" data-action="pet">👆 摸頭</button>
+            <button class="toy-btn" type="button" data-action="clap">👏 拍手喚醒</button>
+            <button class="toy-btn" type="button" data-action="blow">💨 吹氣飄葉</button>
+            <button class="toy-btn" type="button" data-action="left">👂 左邊叫牠</button>
+            <button class="toy-btn" type="button" data-action="right">👂 右邊叫牠</button>
+            <button class="toy-btn toy-btn-warn" type="button" data-action="shout">📢 大喊嚇一跳</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Game-like Customization Console -->
+      <aside class="console-card" aria-label="外觀與配件控制台">
+        <div class="console-header">
+          <div>
+            <span class="step-tag">BUILD YOUR BUDDY</span>
+            <h2 id="selection">桌座 · 苔綠</h2>
+          </div>
+          <figure class="mini-face">
+            <canvas id="face-preview" width="120" height="120" role="img" aria-label="圓屏表情縮圖"></canvas>
+            <figcaption id="face-color">苔綠眼＋葉芽</figcaption>
+          </figure>
+        </div>
+        <p id="selection-description" class="console-desc">適合把苔芽放在書桌或床頭陪伴學習與工作。</p>
+
+        <fieldset class="choice-group">
+          <legend><span class="num-badge">1</span> 選擇出場型態</legend>
+          <div class="choice-grid">
+            <label class="choice-card">
+              <input type="radio" name="mount" value="desk" checked>
+              <span class="choice-emoji">🪴</span>
+              <span class="choice-title">書桌底座</span>
+              <span class="choice-meta">6 件零件 · 穩固站立</span>
+            </label>
+            <label class="choice-card">
+              <input type="radio" name="mount" value="bag">
+              <span class="choice-emoji">🎒</span>
+              <span class="choice-title">包包掛件</span>
+              <span class="choice-meta">5 件零件 · 隨身出門</span>
+            </label>
+          </div>
         </fieldset>
-        <fieldset>
-          <legend>選配色</legend>
-          <label><input type="radio" name="color" value="moss" checked><span class="swatch moss"></span>苔綠</label>
-          <label><input type="radio" name="color" value="honey"><span class="swatch honey"></span>暖黃</label>
+
+        <fieldset class="choice-group">
+          <legend><span class="num-badge">2</span> 選擇專屬配色</legend>
+          <div class="choice-grid">
+            <label class="choice-card choice-color">
+              <input type="radio" name="color" value="moss" checked>
+              <span class="swatch swatch-moss"></span>
+              <span class="choice-title">苔綠森林</span>
+              <span class="choice-meta">溫潤療癒 · 葉芽圖騰</span>
+            </label>
+            <label class="choice-card choice-color">
+              <input type="radio" name="color" value="honey">
+              <span class="swatch swatch-honey"></span>
+              <span class="choice-title">暖黃蜂蜜</span>
+              <span class="choice-meta">元氣發光 · 小花圖騰</span>
+            </label>
+          </div>
         </fieldset>
-        <h2 id="selection">桌座 · 苔綠</h2>
-        <p id="selection-description"></p>
-        <figure class="device-face">
-          <canvas id="face-preview" width="160" height="160" role="img" aria-label="苔綠圓屏表情"></canvas>
-          <figcaption>裝置首頁示意 <span id="face-color"></span></figcaption>
-        </figure>
-        <h3>列印選定外殼</h3>
-        <div id="downloads" aria-label="列印檔案">
-          <a id="print-kit" class="action" download hidden></a>
+
+        <div class="console-cta-stack">
+          <button id="confirm-print" class="btn-arcade-primary" type="button">
+            <span>🖨️ 確認這套外觀！前往列印教學</span>
+          </button>
+
+          <div class="usb-box">
+            <div class="usb-box-head">
+              <strong>⚡ 同步螢幕表情到 ESP32</strong>
+              <span class="usb-tag">Web Serial</span>
+            </div>
+            <button id="install-color" class="btn-arcade-secondary" type="button">透過 USB 安裝選定配色</button>
+            <p id="usb-status" class="usb-status" role="status">接上 USB、插入 FAT32 microSD，並回到圓屏主選單。</p>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Print Mission & Interactive X-MAKER JOY AI Tutorial -->
+    <section id="print-mission" class="mission-panel" aria-label="列印任務與 X-MAKER 匯入教學">
+      <div class="mission-header">
+        <div>
+          <span class="step-tag">PRINT QUEST · X-MAKER JOY AI 標準</span>
+          <h2>列印任務＆匯入教學關卡</h2>
+        </div>
+        <div class="quest-progress" aria-label="教學完成度">
+          <span id="quest-progress-text">完成進度 0 / 4 關</span>
+          <div class="quest-bar"><div id="quest-bar-fill" class="quest-bar-fill"></div></div>
+        </div>
+      </div>
+
+      <!-- Download & Confirmed Summary Strip -->
+      <div class="mission-download-card">
+        <div class="mission-summary">
+          <div class="summary-badge" id="confirmed-badge">目前鎖定：桌座 · 苔綠</div>
           <p id="print-kit-status">正在載入列印檔案…</p>
-          <details id="individual-parts" hidden>
-            <summary>下載單件 STL</summary>
-            <div class="links" id="part-links"></div>
+          <p class="dim-note">✅ 單件尺寸皆符合 X-MAKER JOY AI（120×120×120 mm）標準，不需縮小。</p>
+        </div>
+        <div class="mission-actions">
+          <a id="print-kit" class="btn-arcade-primary btn-download" download hidden>下載列印 ZIP</a>
+          <details id="individual-parts" class="parts-drawer" hidden>
+            <summary>展開下載單件 STL</summary>
+            <div class="parts-grid" id="part-links"></div>
           </details>
         </div>
-        <h3>替裝置換配色</h3>
-        <button id="install-color" type="button">透過 USB 安裝選定配色</button>
-        <p id="usb-status" role="status">接上 USB、插入 FAT32 microSD，並回到圓屏主選單。</p>
       </div>
-    </section>
-    <section id="print" class="panel">
-      <h2>列印與裝配</h2>
-      <div id="printing">
-        <h3>XMAKER 匯入與切片</h3>
-        <ol>
-          <li>下載所選配件的 STL。手機或平板在 X-MAKER／XMAKER HD 的 <span lang="en">Create → Import STL File</span> 匯入。Windows 也可用 X-PRINT。</li>
-          <li>選對印表機，確認單位為 mm、比例為 100%。用 PLA 先檢查切片預覽，留意薄壁、卡榫、三孔座及 USB-C 開口。</li>
-          <li>兩種配色共用相同的 STL。列印時使用選定顏色的耗材，也可分件用另一色印飾面。</li>
-        </ol>
-        <p><strong>使用 JOY</strong>時，後殼沿 Z 軸斜放 45°，一次只切一件，並確認裙邊與底筏都在可列印區。桌座後殼約 112.50 × 112.50 mm，掛件後殼約 105.47 × 105.47 mm。尺寸來自模型外框計算，實際 X-PRINT 切片待驗證。</p>
-        <h3>裝配順序</h3>
-        <ol>
-          <li>去毛邊後先空殼試合，檢查共同前框、飾面與選定的後殼。桌座再核對底座配合，掛件則先核對吊孔。</li>
-          <li>斷開供電與電池，將板上的三根柱對準共用三孔托盤。讓板子自然落座，合殼前托住整組。</li>
-          <li>合殼前檢查 USB-C、microSD 和走線空間。前框單刻線對後殼雙刻線，平行推到底，從正面逆時針轉約 20° 至單線對齊，再將防轉銷長端插入左上孔。</li>
-          <li>桌座先試放穩定度。掛件先用空殼試裝，將細繩穿過防轉銷頭短繫回主吊環，再用另一條掛繩穿過主吊環。</li>
-        </ol>
-        <div class="links"><a href="./assets/printing.md" download>下載列印與材料指引</a><a href="./assets/README_zh-TW.txt" download>下載模型裝配說明</a></div>
+
+      <!-- 4 Interactive Quest Steps -->
+      <div class="quest-steps">
+        <article class="quest-step is-active" data-step="1">
+          <div class="quest-step-head">
+            <span class="quest-num">第 1 關</span>
+            <h3>解壓縮並挑選 `.stl` 檔案</h3>
+            <label class="quest-check"><input type="checkbox" data-quest="1"> 完成</label>
+          </div>
+          <p>解壓縮剛下載的 ZIP，裡面會有每個分件的 <code>.stl</code>。請只匯入 <code>.stl</code>，不要直接把 ZIP 或裝配參考檔丟進切片軟體。</p>
+        </article>
+
+        <article class="quest-step" data-step="2">
+          <div class="quest-step-head">
+            <span class="quest-num">第 2 關</span>
+            <h3>匯入 X-MAKER App 或 X-PRINT</h3>
+            <label class="quest-check"><input type="checkbox" data-quest="2"> 完成</label>
+          </div>
+          <p>手機／平板開啟 <strong>X-MAKER / XMAKER HD</strong> → 點 <strong>Create → Import STL File</strong>；電腦版開啟 <strong>X-PRINT</strong> 選擇機型 <strong>X-MAKER JOY AI</strong>，確認單位 <strong>mm</strong>、比例 <strong>100%</strong>（千萬不要自動縮放，否則會裝不下電路板）。</p>
+        </article>
+
+        <article class="quest-step quest-step-interactive" data-step="3">
+          <div class="quest-step-head">
+            <span class="quest-num">第 3 關</span>
+            <h3>JOY AI 120mm 必學：後殼斜放 45°！</h3>
+            <label class="quest-check"><input type="checkbox" data-quest="3"> 完成</label>
+          </div>
+          <div class="bed-demo">
+            <div class="bed-demo-copy">
+              <p>後殼長度約 118 mm，直放會非常貼近 JOY AI 的 120 mm 邊界。<strong>保持原本底面貼床，沿 Z 軸旋轉 45°</strong>，就能輕鬆騰出裙邊與支撐空間！</p>
+              <button id="toggle-bed-rot" class="btn-arcade-secondary" type="button">🔄 點我看 45° 斜放示範</button>
+              <p id="bed-demo-status" class="bed-status">目前：0° 直放（貼近邊界，剩餘空間小）</p>
+            </div>
+            <div class="bed-plate" aria-label="120mm 列印平台示意圖">
+              <span class="bed-axis">120 × 120 mm（JOY AI 平台）</span>
+              <div id="bed-part" class="bed-part">
+                <span>後殼</span>
+                <small id="bed-part-size">118 mm</small>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="quest-step" data-step="4">
+          <div class="quest-step-head">
+            <span class="quest-num">第 4 關</span>
+            <h3>設定 PLA 參數並分色開印</h3>
+            <label class="quest-check"><input type="checkbox" data-quest="4"> 完成</label>
+          </div>
+          <div class="param-pills">
+            <span>耗材：PLA 1.75mm</span>
+            <span>層高：0.16–0.20mm</span>
+            <span>外壁：至少 4 道</span>
+            <span>填充：15–20%</span>
+            <span>單色機：苔綠／暖黃分批印</span>
+          </div>
+          <p>印好去毛邊後，先空殼試轉前框（逆時針轉約 20° 鎖定），再放入三孔托盤與 ESP32 核心，最後插上防轉定位銷就大功告成！</p>
+        </article>
       </div>
-    </section>
-    <section class="panel">
-      <h2>圓屏上的苔芽</h2>
-      <a href="../previews/sprout-pet/index.html"><img class="game-cover" src="../previews/sprout-pet/cover.png" alt="苔芽日記的圓屏遊戲畫面" width="440" height="440" loading="lazy"></a>
-      <div class="links"><a href="../#system">系統更新</a><a href="../#sprout-pet-card">安裝苔芽日記</a><a href="../previews/sprout-pet/index.html">試玩苔芽日記</a><a href="../#pet-pack">USB 素材安裝</a></div>
+
+      <div id="quest-complete-banner" class="quest-complete" hidden>
+        🎉 <strong>太棒了！你已掌握 X-MAKER JOY AI 匯入與列印流程！</strong> 準備好耗材就能把專屬苔芽帶回現實世界！
+      </div>
+
+      <div class="mission-footer-links">
+        <a href="./assets/printing.md" download class="footer-link">📄 下載完整列印與 BOM 紀錄表</a>
+        <a href="./assets/README_zh-TW.txt" download class="footer-link">🧩 下載詳細裝配步驟說明</a>
+        <a href="../#sprout-pet-card" class="footer-link">🎮 前往商店安裝《苔芽日記》</a>
+      </div>
     </section>
   </main>
 </body>

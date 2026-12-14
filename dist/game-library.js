@@ -1,4 +1,4 @@
-import { storeGames } from "./store-games.js?v=2.15.0";
+import { storeGames } from "./store-games.js?v=2.20.0";
 
 const connectButton = document.querySelector("#game-connect");
 const petInstallButtons = document.querySelectorAll("[data-pet-theme]");
@@ -365,7 +365,8 @@ function filterStore() {
   let visible = 0;
   for (const { game, card } of cards) {
     const type = game.package ? "download" : "builtin";
-    card.hidden = (category !== "all" && category !== type) ||
+    const matchCategory = category === "all" || category === type || category === game.category;
+    card.hidden = !matchCategory ||
       ![game.title, game.genre, game.summary].join(" ").toLocaleLowerCase("zh-Hant").includes(query);
     if (!card.hidden) visible++;
   }
