@@ -1,0 +1,75 @@
+{
+  "desk": {
+    "bundle": {
+      "url": "./assets/sprout_print_bundle.zip",
+      "label": "整組 ZIP"
+    },
+    "files": [
+      {
+        "url": "./assets/tray_three_socket_v1.stl",
+        "label": "共用三孔托盤 STL"
+      },
+      {
+        "url": "./assets/sprout_desktop_rear.stl",
+        "label": "桌座後殼 STL"
+      },
+      {
+        "url": "./assets/sprout_desktop_pedestal.stl",
+        "label": "桌座底座 STL"
+      },
+      {
+        "url": "./assets/sprout_common_front.stl",
+        "label": "共用前框 STL"
+      },
+      {
+        "url": "./assets/sprout_common_face.stl",
+        "label": "共用飾面 STL"
+      },
+      {
+        "url": "./assets/sprout_safety_key.stl",
+        "label": "防轉定位件 STL"
+      }
+    ],
+    "preview": [
+      "./assets/sprout_desktop_rear_assembly.stl",
+      "./assets/sprout_desktop_pedestal_assembly.stl",
+      "./assets/sprout_common_front_assembly.stl",
+      "./assets/sprout_common_face_assembly.stl",
+      "./assets/sprout_safety_key_assembly.stl"
+    ]
+  },
+  "bag": {
+    "bundle": {
+      "url": "./assets/sprout_print_bundle.zip",
+      "label": "整組 ZIP"
+    },
+    "files": [
+      {
+        "url": "./assets/tray_three_socket_v1.stl",
+        "label": "共用三孔托盤 STL"
+      },
+      {
+        "url": "./assets/sprout_pendant_rear.stl",
+        "label": "掛件後殼 STL"
+      },
+      {
+        "url": "./assets/sprout_common_front.stl",
+        "label": "共用前框 STL"
+      },
+      {
+        "url": "./assets/sprout_common_face.stl",
+        "label": "共用飾面 STL"
+      },
+      {
+        "url": "./assets/sprout_safety_key.stl",
+        "label": "防轉定位件 STL"
+      }
+    ],
+    "preview": [
+      "./assets/sprout_pendant_rear_assembly.stl",
+      "./assets/sprout_common_front_assembly.stl",
+      "./assets/sprout_common_face_assembly.stl",
+      "./assets/sprout_safety_key_assembly.stl"
+    ]
+  }
+}

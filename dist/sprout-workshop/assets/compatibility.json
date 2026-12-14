@@ -1,0 +1,16 @@
+{
+  "interface": "TRAY_INTERFACE_V1",
+  "approved_three_pin_usb_open": "User previously confirmed usable; new sprout shell physical fit NOT tested",
+  "three_socket_v1": "Same exterior mating datum, changed internal post seats only; CAD verified, physical fit NOT tested",
+  "external_difference_outside_mount_seats_mm3": 0,
+  "board_datum_changed": false,
+  "usb": "22 x 15 mm rounded side clearance; tray lower USB rim open",
+  "screen_opening_mm": 48,
+  "switch": "8 mm side access at CAD33.3deg; real hardware reach not tested",
+  "pendant": "8mm thick integral eye; 6mm bore; provisional rigid anti-rotation key; no load/drop certification",
+  "source_hashes": {
+    "TRAY_INTERFACE_V1.json": "19809ad5bdd992e779dca07061655b359907ed9ccc49dce07b08789ae89dfdd9",
+    "Three_Socket_Tray_V1\\01_three_socket_tray_assembly.stl": "02b75a3add0cacb6905137090c0e9741a2933d9502c2787a90aea1e428b0d2a7",
+    "Three_Pin_Tray_USB_Open\\01_three_pin_tray_USB_open_assembly.stl": "162ce8252ff34e660c812756c9b0c67b7adaf44955ac54a3d1d04f47b7468ad8"
+  }
+}

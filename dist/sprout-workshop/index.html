@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>苔芽換裝工房</title>
+  <link rel="stylesheet" href="./workshop.css">
+  <script type="module" src="./workshop.js"></script>
+</head>
+<body>
+  <header class="bar"><a href="../">圓屏遊戲商店</a><a href="#print">列印與裝配</a></header>
+  <main>
+    <h1>苔芽換裝工房</h1>
+    <p class="intro">幫苔芽挑一個桌座，或預覽掛上包包的樣子。適用板型為 Waveshare ESP32-S3-Touch-AMOLED-1.75-G，原型待實體試裝。</p>
+    <section class="workbench" aria-label="選搭與預覽">
+      <figure class="stage">
+        <canvas id="preview" width="720" height="540" role="img" aria-label="苔芽換裝概念預覽"></canvas>
+        <figcaption id="preview-status" role="status">概念預覽 · 等待 STL</figcaption>
+        <button id="rotate" type="button" disabled>旋轉模型</button>
+      </figure>
+      <div class="options">
+        <fieldset>
+          <legend>選配件</legend>
+          <label><input type="radio" name="mount" value="desk" checked>桌座</label>
+          <label><input type="radio" name="mount" value="bag">包包掛件</label>
+        </fieldset>
+        <fieldset>
+          <legend>選配色</legend>
+          <label><input type="radio" name="color" value="moss" checked><span class="swatch moss"></span>苔綠</label>
+          <label><input type="radio" name="color" value="honey"><span class="swatch honey"></span>暖黃</label>
+        </fieldset>
+        <h2 id="selection">桌座 · 苔綠</h2>
+        <p id="selection-description"></p>
+        <figure class="device-face">
+          <canvas id="face-preview" width="160" height="160" role="img" aria-label="苔綠圓屏表情"></canvas>
+          <figcaption>裝置首頁示意 <span id="face-color"></span></figcaption>
+        </figure>
+        <div id="downloads" aria-label="列印檔案"></div>
+        <button id="install-color" type="button">透過 USB 安裝選定配色</button>
+        <p id="usb-status" role="status">接上 USB、插入 FAT32 microSD，並回到圓屏主選單。</p>
+      </div>
+    </section>
+    <section id="print" class="panel">
+      <h2>列印與裝配</h2>
+      <div id="printing">
+        <h3>XMAKER 匯入與切片</h3>
+        <ol>
+          <li>下載所選配件的 STL。手機或平板在 X-MAKER／XMAKER HD 的 <span lang="en">Create → Import STL File</span> 匯入。Windows 也可用 X-PRINT。</li>
+          <li>選對印表機，確認單位為 mm、比例為 100%。用 PLA 先檢查切片預覽，留意薄壁、卡榫、三孔座及 USB-C 開口。</li>
+          <li>STL 本身沒有配色。可用苔綠印主殼、前框和底座，暖黃印飾面，分件換料。</li>
+        </ol>
+        <p><strong>使用 JOY</strong>時，後殼沿 Z 軸斜放 45°，一次只切一件，並確認裙邊與底筏都在可列印區。桌座後殼約 112.50 × 112.50 mm，掛件後殼約 105.47 × 105.47 mm。尺寸來自模型外框計算，實際 X-PRINT 切片待驗證。</p>
+        <h3>裝配順序</h3>
+        <ol>
+          <li>去毛邊後先空殼試合，檢查共同前框、飾面與選定的後殼。桌座再核對底座配合，掛件則先核對吊孔。</li>
+          <li>斷開供電與電池，將板上的三根柱對準共用三孔托盤。讓板子自然落座，合殼前托住整組。</li>
+          <li>合殼前檢查 USB-C、microSD 和走線空間。前框單刻線對後殼雙刻線，平行推到底，從正面逆時針轉約 20° 至單線對齊，再將防轉銷長端插入左上孔。</li>
+          <li>桌座先試放穩定度。掛件先用空殼試裝，將細繩穿過防轉銷頭短繫回主吊環，再用另一條掛繩穿過主吊環。</li>
+        </ol>
+        <div class="links"><a href="./assets/printing.md" download>下載列印與材料指引</a><a href="./assets/README_zh-TW.txt" download>下載模型裝配說明</a></div>
+      </div>
+    </section>
+    <section class="panel">
+      <h2>圓屏上的苔芽</h2>
+      <a href="../previews/sprout-pet/index.html"><img class="game-cover" src="../previews/sprout-pet/cover.png" alt="苔芽日記的圓屏遊戲畫面" width="440" height="440" loading="lazy"></a>
+      <div class="links"><a href="../#system">系統更新</a><a href="../#sprout-pet-card">安裝苔芽日記</a><a href="../previews/sprout-pet/index.html">試玩苔芽日記</a><a href="../#pet-pack">USB 素材安裝</a></div>
+    </section>
+  </main>
+</body>
+</html>
