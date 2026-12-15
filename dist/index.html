@@ -3,70 +3,54 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="圓屏遊戲商店：高彩觸控圓屏口袋寵物機專屬基地！一鍵切換布丁電鼠、兔兔、六角恐龍等互動寵物，加裝小遊戲與下載 X-MAKER JOY AI 3D 列印外殼。">
-  <meta name="theme-color" content="#F7F6FF">
-  <title>圓屏遊戲商店 · 口袋寵物與 3D 外殼基地</title>
+  <meta name="description" content="圓屏遊戲商店：高彩觸控圓屏口袋寵物機專屬平台。接上 USB-C 一鍵更換互動寵物、加裝小遊戲，並下載 X-MAKER JOY AI 3D 列印外殼。">
+  <meta name="theme-color" content="#F7F8FC">
+  <title>圓屏遊戲商店 · 你的隨身圓屏寵物機</title>
   <link rel="icon" href="./icon.png">
-  <link rel="stylesheet" href="./style.css?v=2.22.0">
+  <link rel="stylesheet" href="./style.css?v=2.23.0">
   <script type="module" src="./app.js?v=2.19.0"></script>
   <script type="module" src="./pet-preview.js"></script>
   <script type="module" src="./game-library.js?v=2.20.0"></script>
 </head>
 <body>
-  <div class="ambient" aria-hidden="true">
-    <span class="orb orb-1"></span>
-    <span class="orb orb-2"></span>
-    <span class="orb orb-3"></span>
-  </div>
-
   <a class="skip" href="#main">跳至主內容</a>
 
   <header class="topbar">
     <div class="shell header">
       <a class="brand" href="./">
-        <img src="./icon.png" width="38" height="38" alt="">
-        <span>圓屏遊戲<span class="brand-accent">商店</span></span>
+        <img src="./icon.png" width="34" height="34" alt="">
+        <span>圓屏遊戲商店</span>
       </a>
       <nav aria-label="主要導覽">
-        <a href="#library">🎮 遊戲與 APP</a>
-        <a href="#pet-pack">✨ 首頁寵物</a>
-        <a href="#shell-studio" class="nav-highlight">🧊 3D 外殼列印</a>
-        <a href="#my-games">📦 我的裝置</a>
-        <a href="#system">⚡ 系統更新</a>
+        <a href="#library">遊戲與 APP</a>
+        <a href="#pet-pack">首頁寵物</a>
+        <a href="#shell-studio">3D 外殼</a>
+        <a href="#my-games">我的裝置</a>
+        <a href="#system">系統更新</a>
       </nav>
       <span class="support" id="support" role="status">檢查瀏覽器</span>
     </div>
   </header>
 
   <main class="shell" id="main">
-    <!-- Hero: Universal Cute-Tech Pocket Hub -->
+    <!-- Hero: Clean, Focused, Iconic Hardware -->
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <div class="hero-chips">
-          <span class="chip chip-live"><span class="pulse-dot"></span>口袋寵物機 × 互動遊戲 × 3D 列印</span>
-          <span class="chip chip-hw">1.75" 高彩觸控圓屏</span>
-        </div>
-        <h1 id="hero-title">把可愛寵物與遊戲<span class="text-glow">裝進你的圓屏！</span></h1>
-        <p class="intro">專為圓屏口袋主機打造的萬用遊樂基地！接上 USB-C 就能在瀏覽器一鍵刷系統、自由切換布丁電鼠、兔兔、六角恐龍、極光等互動寵物，加裝小遊戲與實用工具，還能下載 3D 外殼印出來帶出門。</p>
+        <p class="eyebrow">POCKET PET ARCADE · 口袋圓屏寵物機</p>
+        <h1 id="hero-title">你的隨身圓屏寵物機</h1>
+        <p class="intro">接上 USB-C，一鍵更換互動寵物、加裝小遊戲，並下載專屬 3D 列印外殼。</p>
         <div class="hero-actions">
-          <a class="button primary" href="#library">🎮 探索遊戲與 APP</a>
-          <a class="button accent" href="#pet-pack">✨ 切換首頁寵物</a>
-          <a class="button secondary" href="#shell-studio">🧊 3D 列印外殼</a>
-          <a class="button ghost" href="#system">⚡ 首次刷系統</a>
+          <a class="button primary" href="#library">探索遊戲與寵物</a>
+          <a class="button secondary" href="#shell-studio">3D 外殼列印</a>
         </div>
       </div>
 
       <div class="hero-art">
-        <div class="hardware-stage">
-          <div class="mascot-ring">
-            <button class="robot" type="button" id="mascot" data-expression="calm" aria-label="看看小寵物的表情">
-              <canvas class="robot-screen" id="mascot-screen" width="466" height="466" aria-hidden="true"></canvas>
-              <span class="robot-hint">👆 點我換表情</span>
-            </button>
-          </div>
-          <span class="hw-badge hw-badge-1" aria-hidden="true">✨ 466×466 AMOLED</span>
-          <span class="hw-badge hw-badge-2" aria-hidden="true">🔌 USB-C 一鍵換裝</span>
-          <span class="hw-badge hw-badge-3" aria-hidden="true">🧊 3D 列印換殼</span>
+        <div class="mascot-ring">
+          <button class="robot" type="button" id="mascot" data-expression="calm" aria-label="看看小寵物的表情">
+            <canvas class="robot-screen" id="mascot-screen" width="466" height="466" aria-hidden="true"></canvas>
+            <span class="robot-hint">點我換表情</span>
+          </button>
         </div>
         <span class="visually-hidden" id="mascot-status" role="status"></span>
       </div>
@@ -74,20 +58,20 @@
 
     <!-- 3-Step Quick Onboarding Strip -->
     <section class="quickstart" aria-label="三步驟快速開始">
-      <a class="quick-card quick-card-1" href="#system">
-        <span class="quick-step">STEP 1</span>
+      <a class="quick-card" href="#system">
+        <span class="quick-step">01</span>
         <strong>首次拿到主機？先刷系統</strong>
         <p>用 Chrome / Edge 接 USB-C，一鍵刷入 2.19.0 圓屏遊戲系統（支援保留存檔）。</p>
       </a>
-      <a class="quick-card quick-card-2" href="#library">
-        <span class="quick-step">STEP 2</span>
+      <a class="quick-card" href="#library">
+        <span class="quick-step">02</span>
         <strong>裝遊戲與實用小工具</strong>
-        <p>挑喜歡的養成遊戲、反應益智遊戲或家庭留言工具，點一下就傳進主機，拔線也能玩。</p>
+        <p>挑選養成遊戲、反應益智遊戲或家庭留言工具，點一下就傳進主機，拔線也能玩。</p>
       </a>
-      <a class="quick-card quick-card-3" href="#shell-studio">
-        <span class="quick-step">STEP 3</span>
+      <a class="quick-card" href="#shell-studio">
+        <span class="quick-step">03</span>
         <strong>換寵物與印 3D 外殼</strong>
-        <p>自由切換 9+ 種首頁發光寵物臉，還能下載桌座或包包掛件 STL 直接 3D 列印！</p>
+        <p>自由切換 9 種以上首頁發光寵物臉，還能下載桌座或包包掛件 STL 直接 3D 列印。</p>
       </a>
     </section>
 
@@ -95,23 +79,23 @@
     <section id="library" class="section" aria-labelledby="library-title">
       <div class="section-head">
         <div>
-          <span class="section-kicker">APP STORE · 裝置軟體庫</span>
-          <h2 id="library-title">🎮 探索遊戲與實用 APP</h2>
-          <p>所有項目皆已依類型歸類，點擊卡片可看詳細玩法、網頁試玩或直接用 USB 一鍵安裝。</p>
+          <span class="section-kicker">APP STORE</span>
+          <h2 id="library-title">探索遊戲與實用 APP</h2>
+          <p>點擊卡片可查看詳細玩法、網頁試玩，或透過 USB-C 一鍵安裝至圓屏口袋主機。</p>
         </div>
         <label class="search">
           <span class="visually-hidden">搜尋遊戲或工具</span>
-          <input id="game-search" type="search" placeholder="🔍 搜尋寵物、配對、留言、工具…">
+          <input id="game-search" type="search" placeholder="搜尋寵物、配對、留言、工具…">
         </label>
       </div>
 
       <div class="store-filters" aria-label="依分類篩選">
         <button type="button" data-category="all" aria-pressed="true">全部項目</button>
-        <button type="button" data-category="pet" aria-pressed="false">🌱 寵物養成</button>
-        <button type="button" data-category="game" aria-pressed="false">🎮 益智／反應遊戲</button>
-        <button type="button" data-category="tool" aria-pressed="false">🧰 親子／生活工具</button>
-        <button type="button" data-category="download" aria-pressed="false">⬇️ 可加裝</button>
-        <button type="button" data-category="builtin" aria-pressed="false">⚡ 系統內建</button>
+        <button type="button" data-category="pet" aria-pressed="false">寵物養成</button>
+        <button type="button" data-category="game" aria-pressed="false">益智／反應遊戲</button>
+        <button type="button" data-category="tool" aria-pressed="false">親子／生活工具</button>
+        <button type="button" data-category="download" aria-pressed="false">可加裝</button>
+        <button type="button" data-category="builtin" aria-pressed="false">系統內建</button>
       </div>
 
       <div class="connection-bar">
@@ -122,90 +106,90 @@
             <span id="game-count"></span>
           </div>
         </div>
-        <button class="button primary" id="game-connect" type="button" disabled>🔌 連線裝置</button>
+        <button class="button primary" id="game-connect" type="button" disabled>連線裝置</button>
       </div>
 
       <div class="store-grid" id="store-grid"></div>
-      <p class="empty-state" id="store-empty" role="status" hidden>找不到符合條件的項目，換個關鍵字或分類看看！</p>
+      <p class="empty-state" id="store-empty" role="status" hidden>找不到符合條件的項目，換個關鍵字或分類看看。</p>
     </section>
 
     <!-- Section: Home Screen Pet Themes -->
     <section class="section" id="pet-pack" aria-labelledby="pet-title">
       <div class="section-head">
         <div>
-          <span class="section-kicker">HOME SCREEN PETS · 待機首頁造型館</span>
-          <h2 id="pet-title">✨ 切換首頁互動寵物</h2>
-          <p>更換開機待機畫面與 APP 選單上方的小寵物臉。插著 FAT32 microSD 卡，透過 USB 一鍵安裝立即生效！也能搭配下方<a href="#shell-studio" class="text-link">3D 外殼列印</a>印出專屬外殼。</p>
+          <span class="section-kicker">HOME SCREEN PETS</span>
+          <h2 id="pet-title">切換首頁互動寵物</h2>
+          <p>更換開機待機畫面與 APP 選單上方的小寵物臉。插著 FAT32 microSD 卡，透過 USB 一鍵安裝立即生效。</p>
         </div>
       </div>
 
       <div class="theme-grid">
         <article class="theme-card theme-card-featured" id="pudding">
-          <span class="featured-pill">⭐ 人氣推薦</span>
+          <span class="featured-pill">人氣推薦</span>
           <div class="theme-preview pudding">
             <img src="./previews/pudding-play.png" width="466" height="466" alt="滿版金黃色的大眼笑臉，兩側有橘色閃電臉頰">
           </div>
-          <h3>⚡ 布丁電鼠</h3>
-          <p>輕點會笑、連點兩下冒愛心、左右滑跟著看！輕晃冒小火花，大力搖晃會皺眉並從兩頰放電。</p>
+          <h3>布丁電鼠</h3>
+          <p>輕點會笑、連點兩下冒愛心、左右滑跟著看；輕晃冒小火花，大力搖晃會皺眉並從兩頰放電。</p>
           <details class="pudding-reaction">
-            <summary>看生氣放電預覽</summary>
+            <summary>查看生氣放電預覽</summary>
             <img src="./previews/pudding-shock.png" width="466" height="466" loading="lazy" alt="布丁電鼠皺眉，兩邊臉頰同時冒出閃電">
           </details>
-          <button class="button accent" data-pet-theme="pudding" data-pet-version="7" type="button" aria-label="一鍵安裝布丁電鼠" disabled>一鍵安裝</button>
+          <button class="button primary" data-pet-theme="pudding" data-pet-version="7" type="button" aria-label="一鍵安裝布丁電鼠" disabled>一鍵安裝</button>
         </article>
 
         <article class="theme-card" id="ember-orb">
           <div class="theme-preview ember-orb" aria-hidden="true"><i></i><i></i><b></b></div>
-          <h3>🔥 赤曜球</h3>
+          <h3>赤曜球</h3>
           <p>暖金色眼睛旁有赤紅光弧，中央的曜石會輕輕跳動。</p>
           <button class="button secondary" data-pet-theme="ember-orb" data-pet-version="3" type="button" aria-label="一鍵安裝赤曜球" disabled>一鍵安裝</button>
         </article>
 
         <article class="theme-card">
           <div class="theme-preview rabbit" aria-hidden="true"><i></i><i></i><b></b></div>
-          <h3>🐰 棉花糖兔兔</h3>
+          <h3>棉花糖兔兔</h3>
           <p>可愛長耳朵會左右輕晃。</p>
           <button class="button secondary" data-pet-theme="rabbit" data-pet-version="2" type="button" aria-label="一鍵安裝棉花糖兔兔" disabled>一鍵安裝</button>
         </article>
 
         <article class="theme-card">
           <div class="theme-preview axolotl" aria-hidden="true"><i></i><i></i><b></b></div>
-          <h3>🫧 泡泡六角恐龍</h3>
+          <h3>泡泡六角恐龍</h3>
           <p>兩側粉色外鰓會輕輕擺動。</p>
           <button class="button secondary" data-pet-theme="axolotl" data-pet-version="2" type="button" aria-label="一鍵安裝泡泡六角恐龍" disabled>一鍵安裝</button>
         </article>
 
         <article class="theme-card">
           <div class="theme-preview ghost" aria-hidden="true"><i></i><i></i><b></b></div>
-          <h3>👻 月光小幽靈</h3>
+          <h3>月光小幽靈</h3>
           <p>圓圓的發光身體會慢慢漂浮。</p>
           <button class="button secondary" data-pet-theme="ghost" data-pet-version="2" type="button" aria-label="一鍵安裝月光小幽靈" disabled>一鍵安裝</button>
         </article>
 
         <article class="theme-card">
           <div class="theme-preview cat" aria-hidden="true"><i></i><i></i><b></b><em></em></div>
-          <h3>🐱 蜜桃貓咪</h3>
+          <h3>蜜桃貓咪</h3>
           <p>蜜桃色眼睛、尖耳和細鬍鬚。</p>
           <button class="button secondary" data-pet-theme="cat" type="button" aria-label="一鍵安裝蜜桃貓咪" disabled>一鍵安裝</button>
         </article>
 
         <article class="theme-card">
           <div class="theme-preview dog" aria-hidden="true"><i></i><i></i><b></b><em></em></div>
-          <h3>🐶 奶油狗狗</h3>
+          <h3>奶油狗狗</h3>
           <p>可愛垂耳，開心時會吐舌頭。</p>
           <button class="button secondary" data-pet-theme="dog" type="button" aria-label="一鍵安裝奶油狗狗" disabled>一鍵安裝</button>
         </article>
 
         <article class="theme-card">
           <div class="theme-preview aurora" aria-hidden="true"><i></i><i></i><b></b><em></em></div>
-          <h3>🌌 極光星光</h3>
+          <h3>極光星光</h3>
           <p>薄荷色眼睛旁有閃爍星光。</p>
           <button class="button secondary" data-pet-theme="aurora" type="button" aria-label="一鍵安裝極光星光" disabled>一鍵安裝</button>
         </article>
 
         <article class="theme-card">
           <div class="theme-preview classic" aria-hidden="true"><i></i><i></i></div>
-          <h3>🤖 經典機器人</h3>
+          <h3>經典機器人</h3>
           <p>極簡黑底上兩隻清澈發光眼睛。</p>
           <button class="button secondary" data-pet-theme="robot" type="button" aria-label="切回經典機器人" disabled>切回經典</button>
         </article>
@@ -215,59 +199,50 @@
     </section>
 
     <!-- Section: Integrated 3D Shell Printing & X-MAKER JOY AI Guide -->
-    <section class="section shell-studio" id="shell-studio" aria-labelledby="shell-studio-title">
+    <section class="section" id="shell-studio" aria-labelledby="shell-studio-title">
       <div class="section-head">
         <div>
-          <span class="section-kicker">3D PRINT SHELLS · 免螺絲快拆外殼</span>
-          <h2 id="shell-studio-title">🧊 3D 外殼列印與 X-MAKER JOY AI 教學</h2>
-          <p>專為圓屏口袋主機設計的免螺絲快拆 3D 外殼，全面相容 <strong>X-MAKER JOY AI（120×120×120 mm）</strong> 列印平台，單色分件就能輕鬆印出專屬配色！</p>
+          <span class="section-kicker">3D PRINT SHELLS</span>
+          <h2 id="shell-studio-title">3D 外殼列印與 X-MAKER JOY AI 教學</h2>
+          <p>專為圓屏口袋主機設計的免螺絲快拆 3D 外殼，全面相容 <strong>X-MAKER JOY AI（120×120×120 mm）</strong> 列印平台，單色分件即可輕鬆列印。</p>
         </div>
-        <a class="button secondary" href="./sprout-workshop/index.html">🧊 開啟 3D 預覽與互動模擬器</a>
+        <a class="button secondary" href="./sprout-workshop/index.html">開啟 3D 預覽與互動模擬器</a>
       </div>
 
       <div class="shell-grid">
         <article class="shell-card">
-          <div class="shell-card-top">
-            <span class="shell-emoji" aria-hidden="true">🪴</span>
-            <span class="shell-badge">6 件 STL · 穩固站立</span>
-          </div>
+          <span class="shell-badge">6 件 STL · 穩固站立</span>
           <h3>桌座外殼（6 件 STL）</h3>
           <p>適合放在書桌、床頭或辦公桌，旋轉前框即可免螺絲鎖定圓屏主機，充電線從底部順暢走線。</p>
           <ul class="shell-specs">
             <li>相容機型：X-MAKER JOY AI（120×120×120 mm）</li>
             <li>斜放 45° 佔床約 112.5 × 112.5 mm，免縮小</li>
           </ul>
-          <a class="button primary" href="./sprout-workshop/assets/sprout-desktop-print.zip" download>⬇️ 下載桌座外殼 ZIP (6 件 STL)</a>
+          <a class="button primary" href="./sprout-workshop/assets/sprout-desktop-print.zip" download>下載桌座外殼 ZIP</a>
         </article>
 
         <article class="shell-card">
-          <div class="shell-card-top">
-            <span class="shell-emoji" aria-hidden="true">🎒</span>
-            <span class="shell-badge shell-badge-coral">5 件 STL · 隨身出門</span>
-          </div>
+          <span class="shell-badge">5 件 STL · 隨身掛件</span>
           <h3>包包掛件外殼（5 件 STL）</h3>
           <p>一體成形吊環設計，搭配登山扣或掛繩就能掛在書包與提袋上，帶著口袋寵物機隨時互動。</p>
           <ul class="shell-specs">
             <li>相容機型：X-MAKER JOY AI（120×120×120 mm）</li>
             <li>斜放 45° 佔床約 105.5 × 105.5 mm，免縮小</li>
           </ul>
-          <a class="button accent" href="./sprout-workshop/assets/sprout-bag-print.zip" download>⬇️ 下載包包掛件 ZIP (5 件 STL)</a>
+          <a class="button primary" href="./sprout-workshop/assets/sprout-bag-print.zip" download>下載包包掛件 ZIP</a>
         </article>
 
         <article class="shell-card shell-guide-card">
-          <div class="shell-card-top">
-            <span class="shell-emoji" aria-hidden="true">📐</span>
-            <span class="shell-badge shell-badge-gold">JOY AI 必看指南</span>
-          </div>
-          <h3>X-MAKER JOY AI 匯入與 45° 斜放教學</h3>
+          <span class="shell-badge">JOY AI 列印指南</span>
+          <h3>匯入與 45° 斜放教學</h3>
           <ol class="shell-guide-steps">
             <li><strong>解壓縮匯入 STL：</strong>打開 X-MAKER App（Create → Import STL）或 X-PRINT，只匯入 <code>.stl</code> 分件，確認單位 <strong>mm</strong>、比例 <strong>100% 勿縮放</strong>。</li>
-            <li><strong>後殼沿 Z 軸旋轉 45°：</strong>後殼長度約 118 mm，保持原本底面貼床並旋轉 <strong>45° 斜放</strong>，即可在 120 mm 平台內安全留出裙邊空間！</li>
-            <li><strong>建議 PLA 參數：</strong>耗材 PLA 1.75 mm、層高 0.16–0.20 mm、外壁至少 4 道、填充 15–20%；印好去毛邊後逆時針轉約 20° 鎖定前框。</li>
+            <li><strong>後殼沿 Z 軸旋轉 45°：</strong>後殼長度約 118 mm，保持原本底面貼床並旋轉 <strong>45° 斜放</strong>，即可在 120 mm 平台內留出裙邊空間。</li>
+            <li><strong>建議 PLA 參數：</strong>PLA 1.75 mm、層高 0.16–0.20 mm、外壁至少 4 道、填充 15–20%；印好去毛邊後逆時針轉約 20° 鎖定前框。</li>
           </ol>
           <div class="shell-guide-links">
-            <a class="text-link" href="./sprout-workshop/assets/README_zh-TW.txt" download>🧩 下載裝配說明</a>
-            <a class="text-link" href="./sprout-workshop/assets/printing.md" download>📄 列印參數表</a>
+            <a class="text-link" href="./sprout-workshop/assets/README_zh-TW.txt" download>下載裝配說明</a>
+            <a class="text-link" href="./sprout-workshop/assets/printing.md" download>列印參數表</a>
           </div>
         </article>
       </div>
@@ -276,27 +251,27 @@
     <!-- Lower: Device Management & Firmware Flashing -->
     <div class="lower">
       <section class="panel" id="my-games" aria-labelledby="my-games-title">
-        <span class="section-kicker">DEVICE STORAGE · 裝置管理</span>
-        <h2 id="my-games-title">📦 我的裝置遊戲</h2>
+        <span class="section-kicker">DEVICE STORAGE</span>
+        <h2 id="my-games-title">我的裝置遊戲</h2>
         <p id="library-state">連線後就能查看與移除裝置上已加裝的遊戲包。</p>
         <ul id="game-installed" aria-label="裝置上已加裝的遊戲"></ul>
         <label class="file-picker">
-          <span class="button secondary">📂 匯入本機遊戲包 (.arcade.json)</span>
+          <span class="button secondary">匯入本機遊戲包 (.arcade.json)</span>
           <input id="game-package" type="file" accept=".arcade.json,.json,application/json" aria-describedby="game-status" disabled>
         </label>
       </section>
 
       <section class="panel" id="system" aria-labelledby="system-title">
-        <span class="section-kicker">FIRMWARE 2.21.0 · 系統核心</span>
-        <h2 id="system-title" tabindex="-1">⚡ 安裝或更新系統</h2>
-        <p>適用於高彩觸控圓屏口袋主機（1.75 吋圓形 AMOLED）。升級至 <strong>2.21.0</strong> 即可體驗強化版<strong>雙麥克風互動主介面寵物</strong>（高靈敏左右聽聲辨位、大喊驚嚇閃電、吹氣飄葉、拍手喚醒、雙層霓虹聲波光環）與<a href="#pudding" class="text-link">布丁電鼠</a>生氣放電！</p>
+        <span class="section-kicker">FIRMWARE 2.19.0</span>
+        <h2 id="system-title" tabindex="-1">安裝或更新系統</h2>
+        <p>適用於高彩觸控圓屏口袋主機（1.75 吋圓形 AMOLED）。升級至 <strong>2.19.0</strong> 即可體驗<a href="#pudding" class="text-link">布丁電鼠</a>生氣放電與完整遊戲商店功能。</p>
         <div class="setup-actions">
           <div id="system-activation"></div>
         </div>
         <ol class="setup-steps" aria-label="線上安裝步驟">
           <li>使用電腦版 Chrome 或 Edge 開啟本頁，用 USB-C 資料線接上圓屏口袋主機。</li>
           <li>按「安裝或更新系統」選擇序列埠。要保留既有存檔，請保持「清除裝置資料」<strong>未勾選</strong>。</li>
-          <li>完成後關閉視窗，就能回到上方挑選遊戲或首頁寵物一鍵安裝！</li>
+          <li>完成後關閉視窗，就能回到上方挑選遊戲或首頁寵物一鍵安裝。</li>
         </ol>
         <details class="extra-details">
           <summary>查看裝置的 APP 選單預覽</summary>
@@ -319,7 +294,7 @@
   </main>
 
   <footer class="shell footer">
-    <span>✨ 圓屏遊戲商店 · Pocket Pet &amp; Arcade Studio</span>
+    <span>圓屏遊戲商店 · Pocket Pet &amp; Arcade Studio</span>
     <span>適用於高彩觸控圓屏口袋主機 · X-MAKER JOY AI 3D 列印標準</span>
   </footer>
 </body>
