@@ -489,6 +489,44 @@ body {
   background: var(--oled-black);
 }
 .game-art img { width: 100%; height: 100%; object-fit: cover; }
+.game-art.ai-buddy { background: radial-gradient(circle at 35% 30%, #818cf8, #312e81 62%, #0f1029); }
+.ai-buddy-art { font-size: 2rem; color: #e0f2fe; text-shadow: 0 0 14px #38bdf8; }
+.game-art.bubble-pop { background: radial-gradient(circle at 35% 30%, #38bdf8, #1d4ed8 62%, #0c1428); }
+.bubble-pop-art {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid #fde047;
+  background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.9), rgba(56, 189, 248, 0.35) 55%, rgba(244, 114, 182, 0.45));
+  box-shadow: 0 0 12px rgba(253, 224, 71, 0.65);
+}
+.game-art.orbit-rhythm { background: radial-gradient(circle, #1e1b4b, #090b16); }
+.orbit-rhythm-art {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 3px solid #38bdf8;
+  box-shadow: 0 0 0 6px rgba(129, 140, 248, 0.35), inset 0 0 0 6px rgba(244, 114, 182, 0.6);
+}
+.game-art.lucky-dice { background: radial-gradient(circle, #312e81, #111827); }
+.lucky-dice-art {
+  width: 38px;
+  height: 38px;
+  padding: 6px;
+  border-radius: 10px;
+  background: #ffffff;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  place-items: center;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+}
+.lucky-dice-art i { width: 6px; height: 6px; border-radius: 50%; background: #4f46e5; display: block; }
+.lucky-dice-art i:nth-child(1) { grid-area: 1 / 1; }
+.lucky-dice-art i:nth-child(2) { grid-area: 1 / 3; }
+.lucky-dice-art i:nth-child(3) { grid-area: 2 / 2; }
+.lucky-dice-art i:nth-child(4) { grid-area: 3 / 1; }
+.lucky-dice-art i:nth-child(5) { grid-area: 3 / 3; }
 .game-art.family-mail { background: linear-gradient(135deg, #4f46e5, #6366f1); }
 .family-mail-art { font-size: 1.9rem; color: #ffffff; }
 .game-art.starlight { background: radial-gradient(circle, #2a2460, #0d0c24); }
@@ -578,6 +616,67 @@ body {
 }
 .theme-preview img { width: 100%; height: 100%; object-fit: cover; }
 .theme-preview i { display: block; width: 19px; height: 25px; border-radius: 999px; background: #5df2d6; box-shadow: 0 0 12px #5df2d6; }
+.theme-preview.berry-mochi {
+  background: radial-gradient(circle at 50% 42%, #ffd1e6, #f472b6 76%, #db2777);
+  box-shadow: 0 0 0 1px #fbcfe8, 0 8px 20px rgba(15, 23, 42, 0.12);
+}
+.theme-preview.berry-mochi i {
+  width: 17px;
+  height: 22px;
+  background: #1f1629;
+  box-shadow: inset 4px 4px 0 #ffffff, 0 2px 0 rgba(255, 255, 255, 0.45);
+}
+.theme-preview.berry-mochi b {
+  position: absolute;
+  bottom: 24px;
+  width: 14px;
+  height: 8px;
+  border-bottom: 3px solid #be185d;
+  border-radius: 0 0 999px 999px;
+}
+.theme-preview.cyber-bot {
+  background:
+    linear-gradient(rgba(56, 189, 248, 0.16) 1px, transparent 1px) 0 0 / 16px 16px,
+    linear-gradient(90deg, rgba(56, 189, 248, 0.16) 1px, transparent 1px) 0 0 / 16px 16px,
+    radial-gradient(circle, #1e1b4b, #090d1f);
+}
+.theme-preview.cyber-bot i {
+  width: 24px;
+  height: 11px;
+  border-radius: 4px;
+  background: #38bdf8;
+  box-shadow: 0 0 14px #38bdf8;
+}
+.theme-preview.cyber-bot b {
+  position: absolute;
+  bottom: 22px;
+  width: 34px;
+  height: 5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #818cf8, #38bdf8, #818cf8);
+  box-shadow: 0 0 10px #38bdf8;
+}
+.theme-preview.cloud-capy {
+  background: radial-gradient(circle at 50% 62%, #fef3c7 0 36%, #7dd3fc 37%, #38bdf8 100%);
+  box-shadow: 0 0 0 1px #bae6fd, 0 8px 20px rgba(15, 23, 42, 0.12);
+}
+.theme-preview.cloud-capy i {
+  width: 15px;
+  height: 6px;
+  margin-top: 14px;
+  border-radius: 999px;
+  background: #451a03;
+  box-shadow: none;
+}
+.theme-preview.cloud-capy b {
+  position: absolute;
+  top: 16px;
+  width: 20px;
+  height: 18px;
+  border-radius: 50%;
+  background: #f97316;
+  box-shadow: 0 -4px 0 -2px #22c55e;
+}
 .theme-preview.ember-orb i { background: #ffd166; box-shadow: 0 0 12px #ff6b4a; }
 .theme-preview.rabbit i { background: #fff0f6; box-shadow: 0 0 12px #ff9ec4; }
 .theme-preview.axolotl i { background: #ff9ec4; box-shadow: 0 0 12px #ff7a99; }
