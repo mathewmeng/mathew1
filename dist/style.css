@@ -423,21 +423,114 @@ body {
 .quick-card strong { font-size: 1.06rem; color: var(--ink-main); }
 .quick-card p { margin: 0; font-size: 0.89rem; color: var(--ink-muted); }
 
-/* Sprout Spotlight — One Distinct Character Showcase Card inside the Universal Platform */
-.spotlight {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(240px, 0.75fr);
-  gap: 1.7rem;
-  align-items: center;
-  padding: 1.85rem;
-  margin-bottom: 2.2rem;
-  border-radius: var(--radius-xl);
-  background: linear-gradient(135deg, rgba(236, 253, 245, 0.86) 0%, rgba(255, 255, 255, 0.84) 52%, rgba(240, 249, 255, 0.86) 100%);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1.5px solid rgba(52, 211, 153, 0.42);
-  box-shadow: 0 18px 42px rgba(16, 185, 129, 0.11), 0 4px 14px rgba(30, 27, 58, 0.04);
+/* Integrated 3D Shell Studio */
+.shell-studio {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.84) 0%, rgba(234, 226, 255, 0.56) 52%, rgba(220, 243, 255, 0.68) 100%);
 }
+.shell-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.05rem;
+}
+.shell-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 1.3rem 1.2rem;
+  border-radius: var(--radius-lg);
+  background: var(--glass-bg-strong);
+  border: 1.5px solid #ffffff;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.shell-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(108, 99, 255, 0.36);
+  box-shadow: 0 16px 34px rgba(108, 99, 255, 0.15);
+}
+.shell-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.shell-emoji {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-size: 1.45rem;
+  background: linear-gradient(135deg, rgba(108, 99, 255, 0.12), rgba(56, 189, 248, 0.16));
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+}
+.shell-badge {
+  padding: 0.22rem 0.68rem;
+  border-radius: 999px;
+  background: rgba(108, 99, 255, 0.12);
+  color: #4b42d6;
+  font-size: 0.75rem;
+  font-weight: 900;
+}
+.shell-badge-coral {
+  background: rgba(255, 107, 157, 0.15);
+  color: #d64579;
+}
+.shell-badge-gold {
+  background: rgba(255, 183, 3, 0.2);
+  color: #b45309;
+}
+.shell-card h3 {
+  margin: 0;
+  font-size: 1.12rem;
+  color: var(--ink-main);
+}
+.shell-card p {
+  margin: 0;
+  font-size: 0.89rem;
+  color: var(--ink-muted);
+}
+.shell-specs {
+  margin: 0.1rem 0 0.35rem;
+  padding-left: 1.15rem;
+  font-size: 0.83rem;
+  color: var(--ink-muted);
+  display: grid;
+  gap: 0.25rem;
+}
+.shell-card .button {
+  width: 100%;
+  margin-top: auto;
+}
+.shell-guide-card {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.94), rgba(255, 248, 232, 0.86));
+  border-color: rgba(255, 183, 3, 0.4);
+}
+.shell-guide-steps {
+  margin: 0;
+  padding-left: 1.15rem;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+  display: grid;
+  gap: 0.45rem;
+}
+.shell-guide-steps strong { color: var(--ink-main); }
+.shell-guide-steps code {
+  padding: 0.08rem 0.35rem;
+  border-radius: 6px;
+  background: rgba(108, 99, 255, 0.1);
+  color: #4b42d6;
+  font-weight: 800;
+}
+.shell-guide-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  margin-top: auto;
+  padding-top: 0.35rem;
+  font-size: 0.86rem;
+}
+
 .section-kicker {
   display: inline-block;
   font-size: 0.75rem;
@@ -446,65 +539,12 @@ body {
   color: var(--indigo);
   margin-bottom: 0.25rem;
 }
-.spotlight-kicker { color: #059669; }
-.spotlight h2,
 .section-head h2,
 .panel h2 {
   margin: 0 0 0.45rem;
   font-size: clamp(1.45rem, 2.8vw, 2rem);
   line-height: 1.2;
   color: var(--ink-main);
-}
-.spotlight-desc { margin: 0 0 1rem; color: var(--ink-muted); }
-.spotlight-pillars {
-  display: grid;
-  gap: 0.7rem;
-  margin-bottom: 1.25rem;
-}
-.pillar {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.7rem;
-  padding: 0.78rem 0.98rem;
-  border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.82);
-  border: 1.5px solid rgba(16, 185, 129, 0.18);
-  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.06);
-}
-.pillar-num { font-size: 1.15rem; color: #059669; font-weight: 900; line-height: 1.3; }
-.pillar strong { display: block; font-size: 0.96rem; margin-bottom: 0.1rem; color: var(--ink-main); }
-.pillar p { margin: 0; font-size: 0.87rem; color: var(--ink-muted); }
-.spotlight-actions { display: flex; flex-wrap: wrap; gap: 0.65rem; }
-.spotlight-visual {
-  position: relative;
-  display: grid;
-  place-items: center;
-}
-.spotlight-bezel {
-  padding: 10px;
-  border-radius: 50%;
-  background: linear-gradient(145deg, #ffffff, #d1fae5);
-  border: 2px solid #ffffff;
-  box-shadow: 0 18px 38px rgba(16, 185, 129, 0.2);
-}
-.spotlight-visual img {
-  display: block;
-  width: min(244px, 100%);
-  height: auto;
-  border-radius: 50%;
-  border: 6px solid #0b1115;
-  background: var(--oled-black);
-}
-.spotlight-tag {
-  margin-top: 0.85rem;
-  padding: 0.34rem 0.92rem;
-  border-radius: 999px;
-  background: #ffffff;
-  border: 1.5px solid rgba(16, 185, 129, 0.42);
-  color: #047857;
-  font-size: 0.8rem;
-  font-weight: 900;
-  box-shadow: 0 6px 16px rgba(16, 185, 129, 0.12);
 }
 
 /* Main Frosted Glass Sections */
@@ -897,7 +937,7 @@ dialog::backdrop {
 @media (max-width: 900px) {
   .hero,
   .quickstart,
-  .spotlight,
+  .shell-grid,
   .lower {
     grid-template-columns: 1fr;
   }

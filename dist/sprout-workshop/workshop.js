@@ -743,7 +743,7 @@ if (!window.isSecureContext || !navigator.serial) {
 installBtn.addEventListener("click", async () => {
   const colorKey = document.querySelector('[name="color"]:checked').value;
   installBtn.disabled = true;
-  usbStatus.textContent = "正在連接 ESP32 裝置…";
+  usbStatus.textContent = "正在連接圓屏口袋主機…";
   try {
     await installColor(colorKey);
     usbStatus.textContent = colors[colorKey].label + "已寫入！裝置設定會顯示「極光」，回首頁就能看到新配色。";
