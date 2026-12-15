@@ -315,6 +315,54 @@
       text-underline-offset: 0.2em;
     }
 
+    .wifi-rows {
+      display: grid;
+      gap: 0.7rem;
+      margin-bottom: 1rem;
+    }
+    .wifi-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+      gap: 0.55rem;
+      align-items: center;
+    }
+    .wifi-row input {
+      width: 100%;
+      padding: 0.62rem 0.85rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.92rem;
+    }
+    .wifi-row input:focus {
+      outline: 2px solid var(--brand);
+      outline-offset: 1px;
+      background: var(--surface);
+    }
+    .row-remove {
+      padding: 0.56rem 0.78rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-subtle);
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .row-remove:hover {
+      border-color: var(--danger-border);
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+    @media (max-width: 640px) {
+      .wifi-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
     .footer {
       display: flex;
       flex-wrap: wrap;
@@ -400,12 +448,27 @@
           <span class="step-num">03</span>
           <h2 id="step3-title">步驟 3｜插上 USB-C 一鍵寫入圓屏主機</h2>
         </div>
-        <p class="step-desc">請使用電腦版 Chrome 或 Edge，用可傳輸資料的 USB-C 線接上圓屏口袋主機，並確認主機停留在主畫面或 AI 夥伴畫面。</p>
+        <p class="step-desc">請使用電腦版 Chrome 或 Edge，用可傳輸資料的 USB-C 線接上圓屏口袋主機，並確認主機停留在主畫面或 AI 夥伴畫面。若主機已插入 microSD 卡，按下寫入時也會自動將 Wi-Fi 備份到記憶卡中。</p>
         <div class="actions-row">
           <button class="button primary" id="save-usb-btn" type="button">連接 USB 並寫入主機</button>
           <button class="button secondary" id="clear-usb-btn" type="button">清除主機配對資料</button>
         </div>
         <div class="status-box" id="usb-status" role="status">填寫上方欄位後，點選「連接 USB 並寫入主機」即可開始配對。</div>
+      </section>
+
+      <!-- Advanced: SD Card wifi.txt Export -->
+      <section class="step-card" aria-labelledby="sd-wifi-title">
+        <div class="step-head">
+          <span class="step-num">SD</span>
+          <h2 id="sd-wifi-title">進階／多地點備份｜匯出 Wi-Fi 設定檔到 SD 卡</h2>
+        </div>
+        <p class="step-desc">家長或老師可一次將多組常用網路（例如：家裡 Wi-Fi、教室 Wi-Fi、手機熱點）存成一份 <code>wifi.txt</code>，放進 microSD 卡的 <code>/arcade/wifi.txt</code>（或根目錄 <code>/wifi.txt</code>），之後就能直接在圓屏口袋主機的 <strong>設定 → Wi-Fi 網路</strong> 自由切換，不需重接電腦。</p>
+        <div class="wifi-rows" id="sd-wifi-rows"></div>
+        <div class="actions-row">
+          <button class="button primary" id="download-wifi-btn" type="button">下載 wifi.txt（存入 SD 卡）</button>
+          <button class="button secondary" id="add-wifi-row-btn" type="button">＋ 新增一組 Wi-Fi</button>
+        </div>
+        <div class="status-box" id="sd-wifi-status" role="status" hidden></div>
       </section>
     </div>
   </main>
@@ -463,7 +526,7 @@
       node.textContent = text + " ";
       const a = document.createElement("a");
       a.href = "./index.html#system";
-      a.textContent = "前往系統更新 (2.40.0)";
+      a.textContent = "前往系統更新 (2.50.0)";
       node.append(a);
     }
 
@@ -650,6 +713,112 @@
       } finally {
         setUsbBusy(false);
       }
+    });
+
+    // Advanced: SD Card wifi.txt Multi-Network Export (1–4 rows)
+    const sdWifiRows = document.querySelector("#sd-wifi-rows");
+    const addWifiRowBtn = document.querySelector("#add-wifi-row-btn");
+    const downloadWifiBtn = document.querySelector("#download-wifi-btn");
+    const sdWifiStatus = document.querySelector("#sd-wifi-status");
+    const MAX_WIFI_ROWS = 4;
+    let row1Touched = false;
+
+    function updateAddRowBtn() {
+      addWifiRowBtn.disabled = sdWifiRows.children.length >= MAX_WIFI_ROWS;
+    }
+
+    function createWifiRow(ssid = "", pass = "", isFirst = false) {
+      const row = document.createElement("div");
+      row.className = "wifi-row";
+
+      const ssidEl = document.createElement("input");
+      ssidEl.type = "text";
+      ssidEl.autocomplete = "off";
+      ssidEl.spellcheck = false;
+      ssidEl.placeholder = isFirst ? "Wi-Fi 名稱 1（例如：家裡 Wi-Fi）" : "Wi-Fi 名稱（例如：教室 Wi-Fi／手機熱點）";
+      ssidEl.value = ssid;
+      ssidEl.setAttribute("aria-label", "Wi-Fi 名稱");
+
+      const passEl = document.createElement("input");
+      passEl.type = "text";
+      passEl.autocomplete = "off";
+      passEl.spellcheck = false;
+      passEl.placeholder = "Wi-Fi 密碼";
+      passEl.value = pass;
+      passEl.setAttribute("aria-label", "Wi-Fi 密碼");
+
+      if (isFirst) {
+        ssidEl.addEventListener("input", () => { row1Touched = true; });
+        passEl.addEventListener("input", () => { row1Touched = true; });
+      }
+
+      row.append(ssidEl, passEl);
+
+      if (!isFirst) {
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "row-remove";
+        removeBtn.textContent = "移除";
+        removeBtn.addEventListener("click", () => {
+          row.remove();
+          updateAddRowBtn();
+        });
+        row.append(removeBtn);
+      } else {
+        const spacer = document.createElement("span");
+        spacer.setAttribute("aria-hidden", "true");
+        row.append(spacer);
+      }
+
+      sdWifiRows.append(row);
+      updateAddRowBtn();
+    }
+
+    // Initialize with Row 1 synced from Step 2 until user edits Row 1 directly
+    createWifiRow(ssidInput.value.trim(), passInput.value, true);
+
+    function syncRow1FromStep2() {
+      if (row1Touched) return;
+      const firstRow = sdWifiRows.firstElementChild;
+      if (!firstRow) return;
+      const [s, p] = firstRow.querySelectorAll("input");
+      if (s) s.value = ssidInput.value.trim();
+      if (p) p.value = passInput.value;
+    }
+    ssidInput.addEventListener("input", syncRow1FromStep2);
+    passInput.addEventListener("input", syncRow1FromStep2);
+
+    addWifiRowBtn.addEventListener("click", () => {
+      if (sdWifiRows.children.length >= MAX_WIFI_ROWS) return;
+      createWifiRow("", "", false);
+    });
+
+    downloadWifiBtn.addEventListener("click", () => {
+      const lines = [];
+      for (const row of sdWifiRows.children) {
+        const [sEl, pEl] = row.querySelectorAll("input");
+        const s = (sEl?.value || "").trim().replace(/[\r\n]/g, "");
+        const p = (pEl?.value || "").replace(/[\r\n]/g, "");
+        if (s) lines.push(`${s}=${p}`);
+      }
+      if (!lines.length && ssidInput.value.trim()) {
+        lines.push(`${ssidInput.value.trim()}=${passInput.value}`);
+      }
+      if (!lines.length) {
+        setBox(sdWifiStatus, "請至少填寫一組 Wi-Fi 名稱再下載 wifi.txt。", "error");
+        return;
+      }
+      const content = lines.join("\n") + "\n";
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "wifi.txt";
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setBox(sdWifiStatus, `✓ 已下載 wifi.txt（共 ${lines.length} 組 Wi-Fi）！請將檔案複製到 microSD 卡的 /arcade/wifi.txt 或根目錄 /wifi.txt。`, "ok");
     });
   </script>
 </body>
