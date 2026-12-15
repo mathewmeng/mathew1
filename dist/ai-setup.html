@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="1 分鐘幫孩子開啟免費 AI 語音夥伴：使用 Google 官方免費額度，三步驟透過 USB-C 完成圓屏口袋主機配對。">
+  <meta name="theme-color" content="#F7F8FC">
+  <title>AI 語音夥伴配對 · 圓屏遊戲商店</title>
+  <link rel="icon" href="./icon.png">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f7f8fc;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #e5e7eb;
+      --border-strong: #d1d5db;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --ink-subtle: #64748b;
+      --brand: #4f46e5;
+      --brand-hover: #4338ca;
+      --brand-soft: #eef2ff;
+      --brand-border: #c7d2fe;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --success-border: #a7f3d0;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
+      font: 16px/1.6 system-ui, -apple-system, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--bg);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .shell {
+      width: min(860px, calc(100% - 32px));
+      margin-inline: auto;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-block: 0.85rem;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.94rem;
+      padding: 0.35rem 0.65rem;
+      border-radius: 999px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .back-link:hover {
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+    .support {
+      padding: 0.32rem 0.78rem;
+      border-radius: 999px;
+      font-size: 0.79rem;
+      font-weight: 700;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--ink-subtle);
+    }
+    .support[data-ready="true"] {
+      background: var(--brand-soft);
+      border-color: var(--brand-border);
+      color: var(--brand);
+    }
+
+    .hero {
+      padding: 2.8rem 0 2rem;
+    }
+    .eyebrow {
+      margin: 0 0 0.55rem;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--brand);
+    }
+    .hero h1 {
+      margin: 0 0 0.7rem;
+      font-size: clamp(1.85rem, 4vw, 2.65rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.18;
+      color: var(--ink);
+    }
+    .hero p {
+      margin: 0;
+      color: var(--ink-muted);
+      font-size: 1.02rem;
+      max-width: 58ch;
+    }
+
+    .steps {
+      display: grid;
+      gap: 1.25rem;
+      padding-bottom: 3rem;
+    }
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 1.75rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .step-head {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.9rem;
+    }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-size: 0.86rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .step-card h2 {
+      margin: 0;
+      font-size: 1.24rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+    .step-desc {
+      margin: 0 0 1.1rem;
+      color: var(--ink-muted);
+      font-size: 0.94rem;
+    }
+
+    .guide-list {
+      margin: 1rem 0 0;
+      padding-left: 1.25rem;
+      color: var(--ink-muted);
+      display: grid;
+      gap: 0.45rem;
+      font-size: 0.94rem;
+    }
+    .guide-list strong { color: var(--ink); }
+    .guide-list code {
+      padding: 0.08rem 0.36rem;
+      border-radius: 6px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.72rem 1.35rem;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      font: inherit;
+      font-size: 0.94rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+    }
+    .button:disabled { opacity: 0.45; cursor: default; transform: none !important; }
+    .button.primary {
+      background: var(--brand);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.22);
+    }
+    .button.primary:hover:not(:disabled) {
+      background: var(--brand-hover);
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.28);
+    }
+    .button.primary:active:not(:disabled) { transform: translateY(1px); }
+    .button.secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+    .button.secondary:hover:not(:disabled) {
+      background: var(--surface-subtle);
+      border-color: var(--brand-border);
+      color: var(--brand);
+    }
+    .button.secondary:active:not(:disabled) { transform: translateY(1px); }
+
+    .form-grid {
+      display: grid;
+      gap: 1rem;
+      margin-bottom: 1.15rem;
+    }
+    .field {
+      display: grid;
+      gap: 0.35rem;
+    }
+    .field label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .input-wrap {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .field input {
+      width: 100%;
+      padding: 0.7rem 0.95rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.95rem;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .field input:focus {
+      outline: 2px solid var(--brand);
+      outline-offset: 1px;
+      background: var(--surface);
+    }
+    .toggle-btn {
+      flex-shrink: 0;
+      padding: 0.65rem 0.9rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .toggle-btn:hover {
+      border-color: var(--brand-border);
+      color: var(--brand);
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .privacy-note {
+      margin: 1rem 0 0;
+      font-size: 0.84rem;
+      color: var(--ink-subtle);
+    }
+
+    .status-box {
+      margin-top: 1rem;
+      padding: 0.85rem 1.05rem;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+    .status-box[data-tone="ok"] {
+      background: var(--success-soft);
+      border-color: var(--success-border);
+      color: var(--success);
+    }
+    .status-box[data-tone="error"] {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+    .status-box a {
+      color: inherit;
+      font-weight: 800;
+      text-underline-offset: 0.2em;
+    }
+
+    .footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.6rem;
+      padding: 1.4rem 0 2.4rem;
+      border-top: 1px solid var(--border);
+      color: var(--ink-subtle);
+      font-size: 0.84rem;
+    }
+
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell header">
+      <a class="back-link" href="./index.html">← 回到圓屏遊戲商店</a>
+      <span class="support" id="support" role="status">檢查瀏覽器</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero" aria-labelledby="setup-title">
+      <p class="eyebrow">FREE CLOUD AI SETUP</p>
+      <h1 id="setup-title">1 分鐘幫孩子開啟免費 AI 語音夥伴</h1>
+      <p>使用 Google 官方免費額度（免綁信用卡），只要三步驟就能讓圓屏口袋主機聽懂孩子說話並用繁體中文親切回答。</p>
+    </section>
+
+    <div class="steps">
+      <!-- Step 1 -->
+      <section class="step-card" aria-labelledby="step1-title">
+        <div class="step-head">
+          <span class="step-num">01</span>
+          <h2 id="step1-title">步驟 1｜免費領取 Google AI 鑰匙（免信用卡）</h2>
+        </div>
+        <a class="button primary" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">前往 Google AI Studio 領取免費鑰匙 ↗</a>
+        <ol class="guide-list">
+          <li>用家長的 Google 帳號登入。</li>
+          <li>點擊右上角 <strong>「Create API key」</strong>（建立金鑰）。</li>
+          <li>複製出現的那串 <code>AIza...</code> 文字，貼到下方欄位即可（個人免費額度每天可使用數百次，無需輸入信用卡）。</li>
+        </ol>
+      </section>
+
+      <!-- Step 2 -->
+      <section class="step-card" aria-labelledby="step2-title">
+        <div class="step-head">
+          <span class="step-num">02</span>
+          <h2 id="step2-title">步驟 2｜填寫家裡 Wi-Fi 與 AI 鑰匙（可先免費測試）</h2>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="ai-ssid">家裡 Wi-Fi 名稱 (僅支援 2.4GHz)</label>
+            <input id="ai-ssid" type="text" autocomplete="off" spellcheck="false" placeholder="例如：Home_WiFi_2.4G">
+          </div>
+          <div class="field">
+            <label for="ai-pass">Wi-Fi 密碼</label>
+            <div class="input-wrap">
+              <input id="ai-pass" type="password" autocomplete="off" spellcheck="false" placeholder="請輸入家裡 Wi-Fi 密碼">
+              <button class="toggle-btn" type="button" data-toggle="ai-pass" aria-pressed="false">顯示</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="ai-key">Google AI 鑰匙 (AIza...)</label>
+            <div class="input-wrap">
+              <input id="ai-key" type="password" autocomplete="off" spellcheck="false" placeholder="貼上剛剛複製的 AIza... 鑰匙">
+              <button class="toggle-btn" type="button" data-toggle="ai-key" aria-pressed="false">顯示</button>
+            </div>
+          </div>
+        </div>
+        <div class="actions-row">
+          <button class="button secondary" id="test-key-btn" type="button">先測試 AI 鑰匙是否有效</button>
+        </div>
+        <div class="status-box" id="test-status" role="status" hidden></div>
+        <p class="privacy-note">隱私保護：您的 Wi-Fi 與 AI 鑰匙只會直接傳送給 Google 驗證或透過 USB-C 寫入圓屏口袋主機，絕不經過或儲存於任何第三方伺服器。</p>
+      </section>
+
+      <!-- Step 3 -->
+      <section class="step-card" aria-labelledby="step3-title">
+        <div class="step-head">
+          <span class="step-num">03</span>
+          <h2 id="step3-title">步驟 3｜插上 USB-C 一鍵寫入圓屏主機</h2>
+        </div>
+        <p class="step-desc">請使用電腦版 Chrome 或 Edge，用可傳輸資料的 USB-C 線接上圓屏口袋主機，並確認主機停留在主畫面或 AI 夥伴畫面。</p>
+        <div class="actions-row">
+          <button class="button primary" id="save-usb-btn" type="button">連接 USB 並寫入主機</button>
+          <button class="button secondary" id="clear-usb-btn" type="button">清除主機配對資料</button>
+        </div>
+        <div class="status-box" id="usb-status" role="status">填寫上方欄位後，點選「連接 USB 並寫入主機」即可開始配對。</div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="shell footer">
+    <span>圓屏遊戲商店 · AI 語音夥伴配對工具</span>
+    <span>僅於本機瀏覽器執行，安全不留存個人金鑰</span>
+  </footer>
+
+  <script type="module">
+    const supportEl = document.querySelector("#support");
+    const ssidInput = document.querySelector("#ai-ssid");
+    const passInput = document.querySelector("#ai-pass");
+    const keyInput = document.querySelector("#ai-key");
+    const testKeyBtn = document.querySelector("#test-key-btn");
+    const testStatus = document.querySelector("#test-status");
+    const saveUsbBtn = document.querySelector("#save-usb-btn");
+    const clearUsbBtn = document.querySelector("#clear-usb-btn");
+    const usbStatus = document.querySelector("#usb-status");
+
+    const PREFIX = "ARCADE/1 ";
+    const encoder = new TextEncoder();
+    const serialSupported = window.isSecureContext && "serial" in navigator;
+
+    if (serialSupported) {
+      supportEl.textContent = "可使用 USB";
+      supportEl.dataset.ready = "true";
+    } else {
+      supportEl.textContent = "需電腦版 Chrome / Edge";
+      saveUsbBtn.disabled = true;
+      clearUsbBtn.disabled = true;
+      setBox(usbStatus, "請改用電腦版 Chrome 或 Edge 開啟此頁，才能透過 USB-C 寫入圓屏口袋主機。", "error");
+    }
+
+    // Show / Hide password toggles
+    for (const btn of document.querySelectorAll("[data-toggle]")) {
+      btn.addEventListener("click", () => {
+        const input = document.getElementById(btn.dataset.toggle);
+        const showing = input.type === "text";
+        input.type = showing ? "password" : "text";
+        btn.textContent = showing ? "顯示" : "隱藏";
+        btn.setAttribute("aria-pressed", String(!showing));
+      });
+    }
+
+    function setBox(node, text, tone = "") {
+      node.hidden = false;
+      node.dataset.tone = tone;
+      node.textContent = text;
+    }
+
+    function setBoxWithUpdateLink(node, text) {
+      node.hidden = false;
+      node.dataset.tone = "error";
+      node.textContent = text + " ";
+      const a = document.createElement("a");
+      a.href = "./index.html#system";
+      a.textContent = "前往系統更新 (2.40.0)";
+      node.append(a);
+    }
+
+    function toHex(str) {
+      return Array.from(encoder.encode(str), b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    // Step 2: Direct browser test against Gemini 2.5 Flash
+    testKeyBtn.addEventListener("click", async () => {
+      const key = keyInput.value.trim();
+      if (!key) {
+        setBox(testStatus, "請先貼上 Google AI 鑰匙 (AIza...) 再進行測試。", "error");
+        keyInput.focus();
+        return;
+      }
+      testKeyBtn.disabled = true;
+      setBox(testStatus, "正在向 Google 免費驗證這把鑰匙…");
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: "請用繁體中文說你好" }] }],
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const msg = data?.error?.message || "";
+          if (res.status === 400 || res.status === 403 || msg.toLowerCase().includes("api key")) {
+            setBox(testStatus, "這把鑰匙似乎不正確或尚未啟用，請回到 Google AI Studio 重新複製整串 AIza... 文字。", "error");
+          } else if (res.status === 429) {
+            setBox(testStatus, "目前免費額度請求太頻繁，請稍等一分鐘後再試。", "error");
+          } else {
+            setBox(testStatus, "驗證未通過：" + (msg || `HTTP ${res.status}`), "error");
+          }
+          return;
+        }
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "你好！";
+        setBox(testStatus, `✓ 鑰匙有效！AI 回覆：「${reply}」`, "ok");
+      } catch {
+        setBox(testStatus, "無法連線到 Google 伺服器，請確認電腦目前有連上網際網路。", "error");
+      } finally {
+        testKeyBtn.disabled = false;
+      }
+    });
+
+    // Minimal Web Serial helper for ARCADE/1 protocol
+    async function withArcadeSerial(task) {
+      const port = await navigator.serial.requestPort({ filters: [{ usbVendorId: 0x303a }] });
+      await port.open({ baudRate: 115200 });
+      const reader = port.readable.getReader();
+      const writer = port.writable.getWriter();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let closed = false;
+
+      async function sendCommand(verb, payload = "", timeoutMs = 4000) {
+        const line = "\n" + PREFIX + verb + (payload ? " " + payload : "") + "\n";
+        await writer.write(encoder.encode(line));
+
+        const deadline = Date.now() + timeoutMs;
+        while (!closed) {
+          const remaining = deadline - Date.now();
+          if (remaining <= 0) throw new Error("TIMEOUT");
+
+          const chunk = await Promise.race([
+            reader.read(),
+            new Promise((_, reject) => setTimeout(() => reject(new Error("TIMEOUT")), remaining)),
+          ]);
+          if (chunk.done) throw new Error("CONNECTION");
+          buffer += decoder.decode(chunk.value, { stream: true });
+
+          let pos;
+          while ((pos = buffer.indexOf("\n")) !== -1) {
+            const raw = buffer.slice(0, pos).trimEnd();
+            buffer = buffer.slice(pos + 1);
+            if (!raw.startsWith(PREFIX)) continue;
+            const data = raw.slice(PREFIX.length);
+            if (data.startsWith("ERR ")) {
+              throw new Error(data.slice(4).trim());
+            }
+            const words = data.split(" ");
+            if (words[0] === "OK") {
+              const targetVerb = verb.split(" ")[0];
+              if (words[1] === targetVerb) {
+                return words.slice(2);
+              }
+            }
+          }
+        }
+        throw new Error("CONNECTION");
+      }
+
+      try {
+        return await task(sendCommand);
+      } finally {
+        closed = true;
+        try { await reader.cancel(); } catch {}
+        try { reader.releaseLock(); } catch {}
+        try { writer.releaseLock(); } catch {}
+        try { await port.close(); } catch {}
+      }
+    }
+
+    function setUsbBusy(busy) {
+      saveUsbBtn.disabled = busy || !serialSupported;
+      clearUsbBtn.disabled = busy || !serialSupported;
+    }
+
+    // Step 3: Save Wi-Fi & Gemini Key over USB-C
+    saveUsbBtn.addEventListener("click", async () => {
+      const ssid = ssidInput.value.trim();
+      const pass = passInput.value;
+      const key = keyInput.value.trim();
+
+      if (!ssid) {
+        setBox(usbStatus, "請先填寫「家裡 Wi-Fi 名稱 (2.4GHz)」。", "error");
+        ssidInput.focus();
+        return;
+      }
+      if (!pass) {
+        setBox(usbStatus, "請先填寫「Wi-Fi 密碼」。", "error");
+        passInput.focus();
+        return;
+      }
+      if (!key) {
+        setBox(usbStatus, "請先貼上「Google AI 鑰匙 (AIza...)」。", "error");
+        keyInput.focus();
+        return;
+      }
+
+      setUsbBusy(true);
+      setBox(usbStatus, "請在瀏覽器彈出視窗中選擇圓屏口袋主機序列埠…");
+      try {
+        await withArcadeSerial(async send => {
+          setBox(usbStatus, "正在確認圓屏主機系統版本…");
+          const formats = await send("FORMATS");
+          if (!formats.includes("arcade-ai-gemini-1")) {
+            throw new Error("NEED_UPDATE");
+          }
+          setBox(usbStatus, "正在安全寫入 Wi-Fi 與 AI 鑰匙…");
+          const payload = `${toHex(ssid)} ${toHex(pass)} ${toHex(key)}`;
+          await send("AI SAVE", payload, 6000);
+        });
+        setBox(usbStatus, "配對完成！現在可以拔掉 USB 線，在圓屏開啟「AI 夥伴」開始聊天囉！", "ok");
+      } catch (err) {
+        if (err.name === "NotFoundError") {
+          setBox(usbStatus, "尚未選擇主機。若清單沒出現裝置，請重新插拔 USB-C 資料線後再試一次。", "error");
+        } else if (err.message === "NEED_UPDATE" || err.message === "COMMAND") {
+          setBoxWithUpdateLink(usbStatus, "這台圓屏口袋主機需要先更新至 2.40.0 系統才能使用 AI 語音夥伴。");
+        } else if (err.message === "TIMEOUT") {
+          setBox(usbStatus, "主機沒有回應。請確認主機已開機並停留在主畫面，且沒有其他分頁占用 USB 連線。", "error");
+        } else {
+          setBox(usbStatus, "寫入未完成（" + (err.message || "USB 連線異常") + "），請重新插拔資料線後再試。", "error");
+        }
+      } finally {
+        setUsbBusy(false);
+      }
+    });
+
+    // Clear saved pairing data on device
+    clearUsbBtn.addEventListener("click", async () => {
+      if (!window.confirm("確定要清除圓屏口袋主機上已儲存的 Wi-Fi 與 AI 鑰匙嗎？")) return;
+      setUsbBusy(true);
+      setBox(usbStatus, "請選擇圓屏口袋主機序列埠以清除配對資料…");
+      try {
+        await withArcadeSerial(async send => {
+          const formats = await send("FORMATS");
+          if (!formats.includes("arcade-ai-gemini-1")) {
+            throw new Error("NEED_UPDATE");
+          }
+          await send("AI CLEAR", "", 5000);
+        });
+        setBox(usbStatus, "已清除主機上的 Wi-Fi 與 AI 配對資料。", "ok");
+      } catch (err) {
+        if (err.name === "NotFoundError") {
+          setBox(usbStatus, "已取消操作。", "");
+        } else if (err.message === "NEED_UPDATE" || err.message === "COMMAND") {
+          setBoxWithUpdateLink(usbStatus, "這台圓屏口袋主機尚未升級至 2.40.0 系統。");
+        } else {
+          setBox(usbStatus, "清除未完成，請確認主機已接妥並停留在主畫面後再試。", "error");
+        }
+      } finally {
+        setUsbBusy(false);
+      }
+    });
+  </script>
+</body>
+</html>

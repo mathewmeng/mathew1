@@ -1,12 +1,13 @@
 export const storeGames = [
   {
     id: "ai-buddy",
-    title: "星語 AI 夥伴",
-    genre: "離線 AI",
+    title: "AI 語音夥伴 (Gemini)",
+    genre: "雲端 AI",
     category: "pet",
-    summary: "免費免 API！對圓屏說話就能占卜問答、心情陪伴，還有 288 種 STEAM 3D 創作靈感。",
-    details: "100% 離線免連網、免 API 費用！支援「問答占卜」「心情陪伴」「3D 創作靈感」三種模式。點選水晶球或直接開口說話，會透過內建雙麥克風顯示即時聲波並給出專屬回應。隨 2.30.0 系統內建。",
-    minimum: "2.30.0",
+    summary: "對圓屏開口提問，透過 Google Gemini 免費額度用繁體中文親切回覆！未配對時會引導至網頁 1 分鐘完成設定。",
+    details: "使用 Google Gemini 官方免費額度（免綁信用卡），只要在網頁 1 分鐘完成家裡 Wi-Fi 與 AI 鑰匙配對，就能讓圓屏口袋主機聽懂孩子說話，並以清晰的 24×24 繁體中文字體親切回覆！隨 2.40.0 系統內建。",
+    minimum: "2.40.0",
+    setup: "./ai-setup.html",
     color: "ai-buddy",
   },
   {

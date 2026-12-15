@@ -1,4 +1,4 @@
-import { storeGames } from "./store-games.js?v=2.30.0";
+import { storeGames } from "./store-games.js?v=2.40.0";
 
 const connectButton = document.querySelector("#game-connect");
 const petInstallButtons = document.querySelectorAll("[data-pet-theme]");
@@ -324,7 +324,7 @@ function openDetails(game) {
   detailStatus.textContent = "";
   action.replaceChildren(gameAction(game, detailStatus));
   if (game.setup) {
-    const setup = el("a", "button secondary", "設定 Discord");
+    const setup = el("a", "button secondary", game.id === "ai-buddy" ? "前往 AI 雲端配對" : "設定 Discord");
     setup.href = game.setup;
     setup.addEventListener("click", async event => {
       event.preventDefault();
