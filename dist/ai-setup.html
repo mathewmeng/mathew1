@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="1 分鐘幫孩子開啟免費 AI 語音夥伴：使用 Google 官方免費額度，三步驟透過 USB-C 完成圓屏口袋主機配對。">
+  <meta name="description" content="1 分鐘幫孩子開啟免費 AI 語音夥伴：領取 Google 官方免費 AI 鑰匙，一鍵寫入圓屏口袋主機。">
   <meta name="theme-color" content="#F7F8FC">
   <title>AI 語音夥伴配對 · 圓屏遊戲商店</title>
   <link rel="icon" href="./icon.png">
@@ -67,6 +67,12 @@
       gap: 0.75rem;
       padding-block: 0.85rem;
     }
+    .header-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
     .back-link {
       display: inline-flex;
       align-items: center;
@@ -74,14 +80,18 @@
       color: var(--ink);
       text-decoration: none;
       font-weight: 700;
-      font-size: 0.94rem;
-      padding: 0.35rem 0.65rem;
+      font-size: 0.92rem;
+      padding: 0.36rem 0.72rem;
       border-radius: 999px;
       transition: background 0.15s ease, color 0.15s ease;
     }
     .back-link:hover {
       background: var(--brand-soft);
       color: var(--brand);
+    }
+    .nav-link-accent {
+      color: var(--brand);
+      background: var(--brand-soft);
     }
     .support {
       padding: 0.32rem 0.78rem;
@@ -315,54 +325,6 @@
       text-underline-offset: 0.2em;
     }
 
-    .wifi-rows {
-      display: grid;
-      gap: 0.7rem;
-      margin-bottom: 1rem;
-    }
-    .wifi-row {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
-      gap: 0.55rem;
-      align-items: center;
-    }
-    .wifi-row input {
-      width: 100%;
-      padding: 0.62rem 0.85rem;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border-strong);
-      background: var(--surface-subtle);
-      color: var(--ink);
-      font: inherit;
-      font-size: 0.92rem;
-    }
-    .wifi-row input:focus {
-      outline: 2px solid var(--brand);
-      outline-offset: 1px;
-      background: var(--surface);
-    }
-    .row-remove {
-      padding: 0.56rem 0.78rem;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border-strong);
-      background: var(--surface);
-      color: var(--ink-subtle);
-      font: inherit;
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .row-remove:hover {
-      border-color: var(--danger-border);
-      color: var(--danger);
-      background: var(--danger-soft);
-    }
-    @media (max-width: 640px) {
-      .wifi-row {
-        grid-template-columns: 1fr;
-      }
-    }
-
     .footer {
       display: flex;
       flex-wrap: wrap;
@@ -380,7 +342,10 @@
 <body>
   <header class="topbar">
     <div class="shell header">
-      <a class="back-link" href="./index.html">← 回到圓屏遊戲商店</a>
+      <div class="header-links">
+        <a class="back-link" href="./index.html">← 回到圓屏遊戲商店</a>
+        <a class="back-link nav-link-accent" href="./wifi-setup.html">Wi-Fi 設定中心</a>
+      </div>
       <span class="support" id="support" role="status">檢查瀏覽器</span>
     </div>
   </header>
@@ -393,11 +358,21 @@
     </section>
 
     <div class="steps">
-      <!-- Step 1 -->
+      <!-- Step 1: Wi-Fi Prerequisite -->
       <section class="step-card" aria-labelledby="step1-title">
         <div class="step-head">
           <span class="step-num">01</span>
-          <h2 id="step1-title">步驟 1｜免費領取 Google AI 鑰匙（免信用卡）</h2>
+          <h2 id="step1-title">步驟 1｜先設定好主機 Wi-Fi 網路</h2>
+        </div>
+        <p class="step-desc">如果圓屏口袋主機已經在 Wi-Fi 設定中心或圓屏「設定 → Wi-Fi 網路」連好網路，這一步可直接跳過。</p>
+        <a class="button secondary" href="./wifi-setup.html">前往 Wi-Fi 設定中心 ↗</a>
+      </section>
+
+      <!-- Step 2: Google AI Studio Key -->
+      <section class="step-card" aria-labelledby="step2-title">
+        <div class="step-head">
+          <span class="step-num">02</span>
+          <h2 id="step2-title">步驟 2｜免費領取 Google AI 鑰匙（免信用卡）</h2>
         </div>
         <a class="button primary" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">前往 Google AI Studio 領取免費鑰匙 ↗</a>
         <ol class="guide-list">
@@ -405,28 +380,17 @@
           <li>點擊右上角 <strong>「Create API key」</strong>（建立金鑰），會跳出 <strong>Create a new key</strong> 視窗。</li>
           <li><strong>Name your key（幫鑰匙命名）</strong>：可以隨意取一個好記的英文名稱（例如 <code>my-pet</code>），或直接沿用預設的 <code>Gemini API Key</code>。</li>
           <li><strong>Choose an imported project（選擇專案）</strong>：點開下方下拉選單，選一個現有專案；如果顯示 <code>No Cloud Projects Available</code> 且右下角按鈕是灰色的，請點選單裡的 <strong>Create project</strong> 免費建立一個新專案（不需綁定信用卡），右下角 <strong>Create key</strong> 就會亮起。</li>
-          <li>按下 <strong>Create key</strong> 後，複製出現的那串 <code>AIza...</code> 文字，貼到下方步驟 2 即可（個人免費額度每天可使用數百次）。</li>
+          <li>按下 <strong>Create key</strong> 後，複製出現的那串 <code>AIza...</code> 文字，貼到下方步驟 3 即可（個人免費額度每天可使用數百次）。</li>
         </ol>
       </section>
 
-      <!-- Step 2 -->
-      <section class="step-card" aria-labelledby="step2-title">
+      <!-- Step 3: Test & Write AI Key to Device -->
+      <section class="step-card" aria-labelledby="step3-title">
         <div class="step-head">
-          <span class="step-num">02</span>
-          <h2 id="step2-title">步驟 2｜填寫家裡 Wi-Fi 與 AI 鑰匙（可先免費測試）</h2>
+          <span class="step-num">03</span>
+          <h2 id="step3-title">步驟 3｜測試並一鍵寫入 AI 鑰匙到圓屏主機</h2>
         </div>
         <div class="form-grid">
-          <div class="field">
-            <label for="ai-ssid">家裡 Wi-Fi 名稱 (僅支援 2.4GHz)</label>
-            <input id="ai-ssid" type="text" autocomplete="off" spellcheck="false" placeholder="例如：Home_WiFi_2.4G">
-          </div>
-          <div class="field">
-            <label for="ai-pass">Wi-Fi 密碼</label>
-            <div class="input-wrap">
-              <input id="ai-pass" type="password" autocomplete="off" spellcheck="false" placeholder="請輸入家裡 Wi-Fi 密碼">
-              <button class="toggle-btn" type="button" data-toggle="ai-pass" aria-pressed="false">顯示</button>
-            </div>
-          </div>
           <div class="field">
             <label for="ai-key">Google AI 鑰匙 (AIza...)</label>
             <div class="input-wrap">
@@ -437,38 +401,12 @@
         </div>
         <div class="actions-row">
           <button class="button secondary" id="test-key-btn" type="button">先測試 AI 鑰匙是否有效</button>
+          <button class="button primary" id="save-usb-btn" type="button">連接 USB 並寫入 AI 鑰匙</button>
+          <button class="button secondary" id="clear-usb-btn" type="button">清除 AI 金鑰</button>
         </div>
         <div class="status-box" id="test-status" role="status" hidden></div>
-        <p class="privacy-note">隱私保護：您的 Wi-Fi 與 AI 鑰匙只會直接傳送給 Google 驗證或透過 USB-C 寫入圓屏口袋主機，絕不經過或儲存於任何第三方伺服器。</p>
-      </section>
-
-      <!-- Step 3 -->
-      <section class="step-card" aria-labelledby="step3-title">
-        <div class="step-head">
-          <span class="step-num">03</span>
-          <h2 id="step3-title">步驟 3｜插上 USB-C 一鍵寫入圓屏主機</h2>
-        </div>
-        <p class="step-desc">請使用電腦版 Chrome 或 Edge，用可傳輸資料的 USB-C 線接上圓屏口袋主機，並確認主機停留在主畫面或 AI 夥伴畫面。若主機已插入 microSD 卡，按下寫入時也會自動將 Wi-Fi 備份到記憶卡中。</p>
-        <div class="actions-row">
-          <button class="button primary" id="save-usb-btn" type="button">連接 USB 並寫入主機</button>
-          <button class="button secondary" id="clear-usb-btn" type="button">清除主機配對資料</button>
-        </div>
-        <div class="status-box" id="usb-status" role="status">填寫上方欄位後，點選「連接 USB 並寫入主機」即可開始配對。</div>
-      </section>
-
-      <!-- Advanced: SD Card wifi.txt Export -->
-      <section class="step-card" aria-labelledby="sd-wifi-title">
-        <div class="step-head">
-          <span class="step-num">SD</span>
-          <h2 id="sd-wifi-title">進階／多地點備份｜匯出 Wi-Fi 設定檔到 SD 卡</h2>
-        </div>
-        <p class="step-desc">家長或老師可一次將多組常用網路（例如：家裡 Wi-Fi、教室 Wi-Fi、手機熱點）存成一份 <code>wifi.txt</code>，放進 microSD 卡的 <code>/arcade/wifi.txt</code>（或根目錄 <code>/wifi.txt</code>），之後就能直接在圓屏口袋主機的 <strong>設定 → Wi-Fi 網路</strong> 自由切換，不需重接電腦。</p>
-        <div class="wifi-rows" id="sd-wifi-rows"></div>
-        <div class="actions-row">
-          <button class="button primary" id="download-wifi-btn" type="button">下載 wifi.txt（存入 SD 卡）</button>
-          <button class="button secondary" id="add-wifi-row-btn" type="button">＋ 新增一組 Wi-Fi</button>
-        </div>
-        <div class="status-box" id="sd-wifi-status" role="status" hidden></div>
+        <div class="status-box" id="usb-status" role="status">貼上 AI 鑰匙後可先測試，再插上 USB-C 寫入圓屏口袋主機（不會更動原本已設定好的 Wi-Fi）。</div>
+        <p class="privacy-note">隱私保護：您的 AI 鑰匙只會直接傳送給 Google 驗證或透過 USB-C 寫入圓屏口袋主機，絕不經過或儲存於任何第三方伺服器。</p>
       </section>
     </div>
   </main>
@@ -480,8 +418,6 @@
 
   <script type="module">
     const supportEl = document.querySelector("#support");
-    const ssidInput = document.querySelector("#ai-ssid");
-    const passInput = document.querySelector("#ai-pass");
     const keyInput = document.querySelector("#ai-key");
     const testKeyBtn = document.querySelector("#test-key-btn");
     const testStatus = document.querySelector("#test-status");
@@ -503,7 +439,6 @@
       setBox(usbStatus, "請改用電腦版 Chrome 或 Edge 開啟此頁，才能透過 USB-C 寫入圓屏口袋主機。", "error");
     }
 
-    // Show / Hide password toggles
     for (const btn of document.querySelectorAll("[data-toggle]")) {
       btn.addEventListener("click", () => {
         const input = document.getElementById(btn.dataset.toggle);
@@ -534,7 +469,7 @@
       return Array.from(encoder.encode(str), b => b.toString(16).padStart(2, "0")).join("");
     }
 
-    // Step 2: Direct browser test against Gemini 2.5 Flash
+    // Direct browser test against Gemini 3.5 Flash Lite
     testKeyBtn.addEventListener("click", async () => {
       const key = keyInput.value.trim();
       if (!key) {
@@ -588,6 +523,7 @@
         const line = "\n" + PREFIX + verb + (payload ? " " + payload : "") + "\n";
         await writer.write(encoder.encode(line));
 
+        const expectedWords = verb.split(" ");
         const deadline = Date.now() + timeoutMs;
         while (!closed) {
           const remaining = deadline - Date.now();
@@ -610,11 +546,8 @@
               throw new Error(data.slice(4).trim());
             }
             const words = data.split(" ");
-            if (words[0] === "OK") {
-              const targetVerb = verb.split(" ")[0];
-              if (words[1] === targetVerb) {
-                return words.slice(2);
-              }
+            if (words[0] === "OK" && expectedWords.every((w, idx) => words[idx + 1] === w)) {
+              return words.slice(1 + expectedWords.length);
             }
           }
         }
@@ -637,22 +570,9 @@
       clearUsbBtn.disabled = busy || !serialSupported;
     }
 
-    // Step 3: Save Wi-Fi & Gemini Key over USB-C
+    // Write ONLY Gemini Key over USB-C (preserves saved Wi-Fi!)
     saveUsbBtn.addEventListener("click", async () => {
-      const ssid = ssidInput.value.trim();
-      const pass = passInput.value;
       const key = keyInput.value.trim();
-
-      if (!ssid) {
-        setBox(usbStatus, "請先填寫「家裡 Wi-Fi 名稱 (2.4GHz)」。", "error");
-        ssidInput.focus();
-        return;
-      }
-      if (!pass) {
-        setBox(usbStatus, "請先填寫「Wi-Fi 密碼」。", "error");
-        passInput.focus();
-        return;
-      }
       if (!key) {
         setBox(usbStatus, "請先貼上「Google AI 鑰匙 (AIza...)」。", "error");
         keyInput.focus();
@@ -668,16 +588,15 @@
           if (!formats.includes("arcade-ai-gemini-1")) {
             throw new Error("NEED_UPDATE");
           }
-          setBox(usbStatus, "正在安全寫入 Wi-Fi 與 AI 鑰匙…");
-          const payload = `${toHex(ssid)} ${toHex(pass)} ${toHex(key)}`;
-          await send("AI SAVE", payload, 6000);
+          setBox(usbStatus, "正在安全寫入 AI 鑰匙（保留原有 Wi-Fi 設定）…");
+          await send("AI KEY", toHex(key), 6000);
         });
-        setBox(usbStatus, "配對完成！現在可以拔掉 USB 線，在圓屏開啟「AI 夥伴」開始聊天囉！", "ok");
+        setBox(usbStatus, "✓ AI 鑰匙已寫入！現在可以拔掉 USB 線，在圓屏開啟「AI 夥伴」開始聊天囉！", "ok");
       } catch (err) {
         if (err.name === "NotFoundError") {
           setBox(usbStatus, "尚未選擇主機。若清單沒出現裝置，請重新插拔 USB-C 資料線後再試一次。", "error");
         } else if (err.message === "NEED_UPDATE" || err.message === "COMMAND") {
-          setBoxWithUpdateLink(usbStatus, "這台圓屏口袋主機需要先更新至 2.40.0 系統才能使用 AI 語音夥伴。");
+          setBoxWithUpdateLink(usbStatus, "這台圓屏口袋主機需要先更新至 2.50.0 系統才能獨立寫入 AI 鑰匙。");
         } else if (err.message === "TIMEOUT") {
           setBox(usbStatus, "主機沒有回應。請確認主機已開機並停留在主畫面，且沒有其他分頁占用 USB 連線。", "error");
         } else {
@@ -688,11 +607,11 @@
       }
     });
 
-    // Clear saved pairing data on device
+    // Clear saved AI key on device
     clearUsbBtn.addEventListener("click", async () => {
-      if (!window.confirm("確定要清除圓屏口袋主機上已儲存的 Wi-Fi 與 AI 鑰匙嗎？")) return;
+      if (!window.confirm("確定要清除圓屏口袋主機上已儲存的 AI 金鑰嗎？")) return;
       setUsbBusy(true);
-      setBox(usbStatus, "請選擇圓屏口袋主機序列埠以清除配對資料…");
+      setBox(usbStatus, "請選擇圓屏口袋主機序列埠以清除 AI 金鑰…");
       try {
         await withArcadeSerial(async send => {
           const formats = await send("FORMATS");
@@ -701,124 +620,18 @@
           }
           await send("AI CLEAR", "", 5000);
         });
-        setBox(usbStatus, "已清除主機上的 Wi-Fi 與 AI 配對資料。", "ok");
+        setBox(usbStatus, "已清除主機上的 AI 金鑰。", "ok");
       } catch (err) {
         if (err.name === "NotFoundError") {
           setBox(usbStatus, "已取消操作。", "");
         } else if (err.message === "NEED_UPDATE" || err.message === "COMMAND") {
-          setBoxWithUpdateLink(usbStatus, "這台圓屏口袋主機尚未升級至 2.40.0 系統。");
+          setBoxWithUpdateLink(usbStatus, "這台圓屏口袋主機尚未升級至 2.50.0 系統。");
         } else {
           setBox(usbStatus, "清除未完成，請確認主機已接妥並停留在主畫面後再試。", "error");
         }
       } finally {
         setUsbBusy(false);
       }
-    });
-
-    // Advanced: SD Card wifi.txt Multi-Network Export (1–4 rows)
-    const sdWifiRows = document.querySelector("#sd-wifi-rows");
-    const addWifiRowBtn = document.querySelector("#add-wifi-row-btn");
-    const downloadWifiBtn = document.querySelector("#download-wifi-btn");
-    const sdWifiStatus = document.querySelector("#sd-wifi-status");
-    const MAX_WIFI_ROWS = 4;
-    let row1Touched = false;
-
-    function updateAddRowBtn() {
-      addWifiRowBtn.disabled = sdWifiRows.children.length >= MAX_WIFI_ROWS;
-    }
-
-    function createWifiRow(ssid = "", pass = "", isFirst = false) {
-      const row = document.createElement("div");
-      row.className = "wifi-row";
-
-      const ssidEl = document.createElement("input");
-      ssidEl.type = "text";
-      ssidEl.autocomplete = "off";
-      ssidEl.spellcheck = false;
-      ssidEl.placeholder = isFirst ? "Wi-Fi 名稱 1（例如：家裡 Wi-Fi）" : "Wi-Fi 名稱（例如：教室 Wi-Fi／手機熱點）";
-      ssidEl.value = ssid;
-      ssidEl.setAttribute("aria-label", "Wi-Fi 名稱");
-
-      const passEl = document.createElement("input");
-      passEl.type = "text";
-      passEl.autocomplete = "off";
-      passEl.spellcheck = false;
-      passEl.placeholder = "Wi-Fi 密碼";
-      passEl.value = pass;
-      passEl.setAttribute("aria-label", "Wi-Fi 密碼");
-
-      if (isFirst) {
-        ssidEl.addEventListener("input", () => { row1Touched = true; });
-        passEl.addEventListener("input", () => { row1Touched = true; });
-      }
-
-      row.append(ssidEl, passEl);
-
-      if (!isFirst) {
-        const removeBtn = document.createElement("button");
-        removeBtn.type = "button";
-        removeBtn.className = "row-remove";
-        removeBtn.textContent = "移除";
-        removeBtn.addEventListener("click", () => {
-          row.remove();
-          updateAddRowBtn();
-        });
-        row.append(removeBtn);
-      } else {
-        const spacer = document.createElement("span");
-        spacer.setAttribute("aria-hidden", "true");
-        row.append(spacer);
-      }
-
-      sdWifiRows.append(row);
-      updateAddRowBtn();
-    }
-
-    // Initialize with Row 1 synced from Step 2 until user edits Row 1 directly
-    createWifiRow(ssidInput.value.trim(), passInput.value, true);
-
-    function syncRow1FromStep2() {
-      if (row1Touched) return;
-      const firstRow = sdWifiRows.firstElementChild;
-      if (!firstRow) return;
-      const [s, p] = firstRow.querySelectorAll("input");
-      if (s) s.value = ssidInput.value.trim();
-      if (p) p.value = passInput.value;
-    }
-    ssidInput.addEventListener("input", syncRow1FromStep2);
-    passInput.addEventListener("input", syncRow1FromStep2);
-
-    addWifiRowBtn.addEventListener("click", () => {
-      if (sdWifiRows.children.length >= MAX_WIFI_ROWS) return;
-      createWifiRow("", "", false);
-    });
-
-    downloadWifiBtn.addEventListener("click", () => {
-      const lines = [];
-      for (const row of sdWifiRows.children) {
-        const [sEl, pEl] = row.querySelectorAll("input");
-        const s = (sEl?.value || "").trim().replace(/[\r\n]/g, "");
-        const p = (pEl?.value || "").replace(/[\r\n]/g, "");
-        if (s) lines.push(`${s}=${p}`);
-      }
-      if (!lines.length && ssidInput.value.trim()) {
-        lines.push(`${ssidInput.value.trim()}=${passInput.value}`);
-      }
-      if (!lines.length) {
-        setBox(sdWifiStatus, "請至少填寫一組 Wi-Fi 名稱再下載 wifi.txt。", "error");
-        return;
-      }
-      const content = lines.join("\n") + "\n";
-      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "wifi.txt";
-      document.body.append(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setBox(sdWifiStatus, `✓ 已下載 wifi.txt（共 ${lines.length} 組 Wi-Fi）！請將檔案複製到 microSD 卡的 /arcade/wifi.txt 或根目錄 /wifi.txt。`, "ok");
     });
   </script>
 </body>

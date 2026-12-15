@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="圓屏主機 Wi-Fi 網路設定中心：透過 USB-C 一鍵寫入 Wi-Fi，或匯出多地點 wifi.txt 存入 microSD 記憶卡。">
+  <meta name="theme-color" content="#F7F8FC">
+  <title>Wi-Fi 網路設定中心 · 圓屏遊戲商店</title>
+  <link rel="icon" href="./icon.png">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f7f8fc;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #e5e7eb;
+      --border-strong: #d1d5db;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --ink-subtle: #64748b;
+      --brand: #4f46e5;
+      --brand-hover: #4338ca;
+      --brand-soft: #eef2ff;
+      --brand-border: #c7d2fe;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --success-border: #a7f3d0;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
+      font: 16px/1.6 system-ui, -apple-system, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--bg);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .shell {
+      width: min(860px, calc(100% - 32px));
+      margin-inline: auto;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-block: 0.85rem;
+    }
+    .header-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 0.36rem 0.72rem;
+      border-radius: 999px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .nav-link:hover {
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+    .nav-link-accent {
+      color: var(--brand);
+      background: var(--brand-soft);
+    }
+    .support {
+      padding: 0.32rem 0.78rem;
+      border-radius: 999px;
+      font-size: 0.79rem;
+      font-weight: 700;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--ink-subtle);
+    }
+    .support[data-ready="true"] {
+      background: var(--brand-soft);
+      border-color: var(--brand-border);
+      color: var(--brand);
+    }
+
+    .hero {
+      padding: 2.8rem 0 2rem;
+    }
+    .eyebrow {
+      margin: 0 0 0.55rem;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--brand);
+    }
+    .hero h1 {
+      margin: 0 0 0.7rem;
+      font-size: clamp(1.85rem, 4vw, 2.65rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.18;
+      color: var(--ink);
+    }
+    .hero p {
+      margin: 0;
+      color: var(--ink-muted);
+      font-size: 1.02rem;
+      max-width: 60ch;
+    }
+
+    .steps {
+      display: grid;
+      gap: 1.25rem;
+      padding-bottom: 3rem;
+    }
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 1.75rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .step-head {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.9rem;
+    }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-size: 0.86rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .step-card h2 {
+      margin: 0;
+      font-size: 1.22rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+    .step-desc {
+      margin: 0 0 1.1rem;
+      color: var(--ink-muted);
+      font-size: 0.94rem;
+    }
+    .step-desc code,
+    .guide-list code {
+      padding: 0.08rem 0.36rem;
+      border-radius: 6px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .guide-list {
+      margin: 0 0 1.15rem;
+      padding-left: 1.25rem;
+      color: var(--ink-muted);
+      display: grid;
+      gap: 0.4rem;
+      font-size: 0.93rem;
+    }
+    .guide-list strong { color: var(--ink); }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.72rem 1.35rem;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      font: inherit;
+      font-size: 0.94rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+    }
+    .button:disabled { opacity: 0.45; cursor: default; transform: none !important; }
+    .button.primary {
+      background: var(--brand);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.22);
+    }
+    .button.primary:hover:not(:disabled) {
+      background: var(--brand-hover);
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.28);
+    }
+    .button.primary:active:not(:disabled) { transform: translateY(1px); }
+    .button.secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+    .button.secondary:hover:not(:disabled) {
+      background: var(--surface-subtle);
+      border-color: var(--brand-border);
+      color: var(--brand);
+    }
+    .button.secondary:active:not(:disabled) { transform: translateY(1px); }
+
+    .form-grid {
+      display: grid;
+      gap: 1rem;
+      margin-bottom: 1.15rem;
+    }
+    .field {
+      display: grid;
+      gap: 0.35rem;
+    }
+    .field label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .input-wrap {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .field input {
+      width: 100%;
+      padding: 0.7rem 0.95rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.95rem;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .field input:focus {
+      outline: 2px solid var(--brand);
+      outline-offset: 1px;
+      background: var(--surface);
+    }
+    .toggle-btn {
+      flex-shrink: 0;
+      padding: 0.65rem 0.9rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .toggle-btn:hover {
+      border-color: var(--brand-border);
+      color: var(--brand);
+    }
+
+    .wifi-rows {
+      display: grid;
+      gap: 0.7rem;
+      margin-bottom: 1.1rem;
+    }
+    .wifi-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+      gap: 0.55rem;
+      align-items: center;
+    }
+    .wifi-row input {
+      width: 100%;
+      padding: 0.62rem 0.85rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.92rem;
+    }
+    .wifi-row input:focus {
+      outline: 2px solid var(--brand);
+      outline-offset: 1px;
+      background: var(--surface);
+    }
+    .row-remove {
+      padding: 0.56rem 0.78rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-subtle);
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .row-remove:hover {
+      border-color: var(--danger-border);
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .note {
+      margin: 0.9rem 0 0;
+      font-size: 0.85rem;
+      color: var(--ink-subtle);
+    }
+
+    .status-box {
+      margin-top: 1rem;
+      padding: 0.85rem 1.05rem;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+    .status-box[data-tone="ok"] {
+      background: var(--success-soft);
+      border-color: var(--success-border);
+      color: var(--success);
+    }
+    .status-box[data-tone="error"] {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+    .status-box a {
+      color: inherit;
+      font-weight: 800;
+      text-underline-offset: 0.2em;
+    }
+
+    .footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.6rem;
+      padding: 1.4rem 0 2.4rem;
+      border-top: 1px solid var(--border);
+      color: var(--ink-subtle);
+      font-size: 0.84rem;
+    }
+
+    [hidden] { display: none !important; }
+
+    @media (max-width: 640px) {
+      .wifi-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell header">
+      <div class="header-links">
+        <a class="nav-link" href="./index.html">← 回到圓屏遊戲商店</a>
+        <a class="nav-link nav-link-accent" href="./ai-setup.html">前往 AI 配對 →</a>
+      </div>
+      <span class="support" id="support" role="status">檢查瀏覽器</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero" aria-labelledby="wifi-title">
+      <p class="eyebrow">WI-FI NETWORK CENTER</p>
+      <h1 id="wifi-title">圓屏主機 Wi-Fi 網路設定中心</h1>
+      <p>支援兩種免煩惱設定方式：用電腦 USB-C 一鍵寫入主機，或匯出多組 Wi-Fi 設定檔存入記憶卡（家裡、教室隨時一鍵切換）。</p>
+    </section>
+
+    <div class="steps">
+      <!-- Card 1: USB-C One-Click Wi-Fi Write -->
+      <section class="step-card" aria-labelledby="card1-title">
+        <div class="step-head">
+          <span class="step-num">01</span>
+          <h2 id="card1-title">方式一：透過 USB-C 一鍵寫入主機（同步備份至記憶卡）</h2>
+        </div>
+        <p class="step-desc">使用電腦版 Chrome 或 Edge 接上 USB-C 資料線，填寫家裡或教室的 2.4GHz Wi-Fi 即可一鍵寫入；若已插入 microSD 卡也會自動同步備份。</p>
+        <div class="form-grid">
+          <div class="field">
+            <label for="wifi-ssid">Wi-Fi 名稱 (僅支援 2.4GHz)</label>
+            <input id="wifi-ssid" type="text" autocomplete="off" spellcheck="false" placeholder="例如：Home_WiFi_2.4G">
+          </div>
+          <div class="field">
+            <label for="wifi-pass">Wi-Fi 密碼（若為無密碼網路可留白）</label>
+            <div class="input-wrap">
+              <input id="wifi-pass" type="password" autocomplete="off" spellcheck="false" placeholder="請輸入 Wi-Fi 密碼">
+              <button class="toggle-btn" type="button" data-toggle="wifi-pass" aria-pressed="false">顯示</button>
+            </div>
+          </div>
+        </div>
+        <div class="actions-row">
+          <button class="button primary" id="save-wifi-usb" type="button">連接 USB 並寫入 Wi-Fi</button>
+        </div>
+        <div class="status-box" id="usb-status" role="status">填寫 Wi-Fi 資訊後，點選「連接 USB 並寫入 Wi-Fi」即可開始。</div>
+        <p class="note">此操作僅會更新 Wi-Fi 網路，不會覆蓋或清除主機原本已配對的 AI 鑰匙。</p>
+      </section>
+
+      <!-- Card 2: SD Card wifi.txt Multi-Network Export -->
+      <section class="step-card" aria-labelledby="card2-title">
+        <div class="step-head">
+          <span class="step-num">02</span>
+          <h2 id="card2-title">方式二：匯出 wifi.txt 存入記憶卡（支援多地點切換）</h2>
+        </div>
+        <ol class="guide-list">
+          <li>在下方填寫 1–4 組常用 Wi-Fi（家裡／教室／手機熱點），點選 <strong>下載 wifi.txt</strong>。</li>
+          <li>把 <code>wifi.txt</code> 放進記憶卡的 <code>/arcade/wifi.txt</code>（或根目錄 <code>/wifi.txt</code>），插回主機後到 <strong>設定 → Wi-Fi 網路</strong> 即可一鍵切換連線！</li>
+        </ol>
+        <div class="wifi-rows" id="sd-wifi-rows"></div>
+        <div class="actions-row">
+          <button class="button primary" id="download-wifi-btn" type="button">下載 wifi.txt（存入 SD 卡）</button>
+          <button class="button secondary" id="add-wifi-row-btn" type="button">＋ 新增一組 Wi-Fi</button>
+        </div>
+        <div class="status-box" id="sd-wifi-status" role="status" hidden></div>
+      </section>
+
+      <!-- Card 3: On-device Wi-Fi Setup -->
+      <section class="step-card" aria-labelledby="card3-title">
+        <div class="step-head">
+          <span class="step-num">03</span>
+          <h2 id="card3-title">也可以直接在圓屏主機上設定</h2>
+        </div>
+        <p class="step-desc" style="margin-bottom: 0;">沒帶電腦時，也能直接在圓屏口袋主機開啟 <strong>設定 → Wi-Fi 網路 → 掃描附近</strong>，用圓屏鍵盤輸入密碼連線。</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="shell footer">
+    <span>圓屏遊戲商店 · Wi-Fi 網路設定中心</span>
+    <span>僅於本機瀏覽器執行，不會上傳您的 Wi-Fi 密碼</span>
+  </footer>
+
+  <script type="module">
+    const supportEl = document.querySelector("#support");
+    const ssidInput = document.querySelector("#wifi-ssid");
+    const passInput = document.querySelector("#wifi-pass");
+    const saveUsbBtn = document.querySelector("#save-wifi-usb");
+    const usbStatus = document.querySelector("#usb-status");
+    const sdWifiRows = document.querySelector("#sd-wifi-rows");
+    const addWifiRowBtn = document.querySelector("#add-wifi-row-btn");
+    const downloadWifiBtn = document.querySelector("#download-wifi-btn");
+    const sdWifiStatus = document.querySelector("#sd-wifi-status");
+
+    const PREFIX = "ARCADE/1 ";
+    const encoder = new TextEncoder();
+    const serialSupported = window.isSecureContext && "serial" in navigator;
+
+    if (serialSupported) {
+      supportEl.textContent = "可使用 USB";
+      supportEl.dataset.ready = "true";
+    } else {
+      supportEl.textContent = "需電腦版 Chrome / Edge";
+      saveUsbBtn.disabled = true;
+      setBox(usbStatus, "請改用電腦版 Chrome 或 Edge 透過 USB-C 寫入，或直接使用下方「方式二」下載 wifi.txt。", "error");
+    }
+
+    for (const btn of document.querySelectorAll("[data-toggle]")) {
+      btn.addEventListener("click", () => {
+        const input = document.getElementById(btn.dataset.toggle);
+        const showing = input.type === "text";
+        input.type = showing ? "password" : "text";
+        btn.textContent = showing ? "顯示" : "隱藏";
+        btn.setAttribute("aria-pressed", String(!showing));
+      });
+    }
+
+    function setBox(node, text, tone = "") {
+      node.hidden = false;
+      node.dataset.tone = tone;
+      node.textContent = text;
+    }
+
+    function setBoxWithUpdateLink(node, text) {
+      node.hidden = false;
+      node.dataset.tone = "error";
+      node.textContent = text + " ";
+      const a = document.createElement("a");
+      a.href = "./index.html#system";
+      a.textContent = "前往系統更新 (2.50.0)";
+      node.append(a);
+    }
+
+    function toHex(str) {
+      return Array.from(encoder.encode(str), b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function withArcadeSerial(task) {
+      const port = await navigator.serial.requestPort({ filters: [{ usbVendorId: 0x303a }] });
+      await port.open({ baudRate: 115200 });
+      const reader = port.readable.getReader();
+      const writer = port.writable.getWriter();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let closed = false;
+
+      async function sendCommand(verb, payload = "", timeoutMs = 4000) {
+        const line = "\n" + PREFIX + verb + (payload ? " " + payload : "") + "\n";
+        await writer.write(encoder.encode(line));
+
+        const expectedWords = verb.split(" ");
+        const deadline = Date.now() + timeoutMs;
+        while (!closed) {
+          const remaining = deadline - Date.now();
+          if (remaining <= 0) throw new Error("TIMEOUT");
+
+          const chunk = await Promise.race([
+            reader.read(),
+            new Promise((_, reject) => setTimeout(() => reject(new Error("TIMEOUT")), remaining)),
+          ]);
+          if (chunk.done) throw new Error("CONNECTION");
+          buffer += decoder.decode(chunk.value, { stream: true });
+
+          let pos;
+          while ((pos = buffer.indexOf("\n")) !== -1) {
+            const raw = buffer.slice(0, pos).trimEnd();
+            buffer = buffer.slice(pos + 1);
+            if (!raw.startsWith(PREFIX)) continue;
+            const data = raw.slice(PREFIX.length);
+            if (data.startsWith("ERR ")) {
+              throw new Error(data.slice(4).trim());
+            }
+            const words = data.split(" ");
+            if (words[0] === "OK" && expectedWords.every((w, idx) => words[idx + 1] === w)) {
+              return words.slice(1 + expectedWords.length);
+            }
+          }
+        }
+        throw new Error("CONNECTION");
+      }
+
+      try {
+        return await task(sendCommand);
+      } finally {
+        closed = true;
+        try { await reader.cancel(); } catch {}
+        try { reader.releaseLock(); } catch {}
+        try { writer.releaseLock(); } catch {}
+        try { await port.close(); } catch {}
+      }
+    }
+
+    // Card 1: USB-C WIFI SAVE
+    saveUsbBtn.addEventListener("click", async () => {
+      const ssid = ssidInput.value.trim();
+      const pass = passInput.value;
+
+      if (!ssid) {
+        setBox(usbStatus, "請先填寫「Wi-Fi 名稱 (2.4GHz)」。", "error");
+        ssidInput.focus();
+        return;
+      }
+
+      saveUsbBtn.disabled = true;
+      setBox(usbStatus, "請在瀏覽器彈出視窗中選擇圓屏口袋主機序列埠…");
+      try {
+        await withArcadeSerial(async send => {
+          setBox(usbStatus, "正在確認圓屏主機系統版本…");
+          const formats = await send("FORMATS");
+          if (!formats.includes("arcade-ai-gemini-1")) {
+            throw new Error("NEED_UPDATE");
+          }
+          setBox(usbStatus, "正在寫入 Wi-Fi 網路設定…");
+          const passToken = pass ? toHex(pass) : "-";
+          await send("WIFI SAVE", `${toHex(ssid)} ${passToken}`, 6000);
+        });
+        setBox(usbStatus, "✓ Wi-Fi 已寫入圓屏口袋主機（若有記憶卡也已同步備份）！現在可以拔掉 USB 線，或繼續前往 AI 配對。", "ok");
+      } catch (err) {
+        if (err.name === "NotFoundError") {
+          setBox(usbStatus, "尚未選擇主機。若清單沒出現裝置，請重新插拔 USB-C 資料線後再試一次。", "error");
+        } else if (err.message === "NEED_UPDATE" || err.message === "COMMAND") {
+          setBoxWithUpdateLink(usbStatus, "這台圓屏口袋主機需要先更新至 2.50.0 系統才能使用獨立 Wi-Fi 寫入功能。");
+        } else if (err.message === "TIMEOUT") {
+          setBox(usbStatus, "主機沒有回應。請確認主機已開機並停留在主畫面，且沒有其他分頁占用 USB 連線。", "error");
+        } else {
+          setBox(usbStatus, "寫入未完成（" + (err.message || "USB 連線異常") + "），請重新插拔資料線後再試。", "error");
+        }
+      } finally {
+        saveUsbBtn.disabled = !serialSupported;
+      }
+    });
+
+    // Card 2: SD Card wifi.txt Export (1–4 rows)
+    const MAX_WIFI_ROWS = 4;
+    let row1Touched = false;
+
+    function updateAddRowBtn() {
+      addWifiRowBtn.disabled = sdWifiRows.children.length >= MAX_WIFI_ROWS;
+    }
+
+    function createWifiRow(ssid = "", pass = "", isFirst = false) {
+      const row = document.createElement("div");
+      row.className = "wifi-row";
+
+      const ssidEl = document.createElement("input");
+      ssidEl.type = "text";
+      ssidEl.autocomplete = "off";
+      ssidEl.spellcheck = false;
+      ssidEl.placeholder = isFirst ? "Wi-Fi 名稱 1（例如：家裡 Wi-Fi）" : "Wi-Fi 名稱（例如：教室 Wi-Fi／手機熱點）";
+      ssidEl.value = ssid;
+      ssidEl.setAttribute("aria-label", "Wi-Fi 名稱");
+
+      const passEl = document.createElement("input");
+      passEl.type = "text";
+      passEl.autocomplete = "off";
+      passEl.spellcheck = false;
+      passEl.placeholder = "Wi-Fi 密碼";
+      passEl.value = pass;
+      passEl.setAttribute("aria-label", "Wi-Fi 密碼");
+
+      if (isFirst) {
+        ssidEl.addEventListener("input", () => { row1Touched = true; });
+        passEl.addEventListener("input", () => { row1Touched = true; });
+      }
+
+      row.append(ssidEl, passEl);
+
+      if (!isFirst) {
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "row-remove";
+        removeBtn.textContent = "移除";
+        removeBtn.addEventListener("click", () => {
+          row.remove();
+          updateAddRowBtn();
+        });
+        row.append(removeBtn);
+      } else {
+        const spacer = document.createElement("span");
+        spacer.setAttribute("aria-hidden", "true");
+        row.append(spacer);
+      }
+
+      sdWifiRows.append(row);
+      updateAddRowBtn();
+    }
+
+    createWifiRow("", "", true);
+
+    function syncRow1() {
+      if (row1Touched) return;
+      const first = sdWifiRows.firstElementChild;
+      if (!first) return;
+      const [s, p] = first.querySelectorAll("input");
+      if (s) s.value = ssidInput.value.trim();
+      if (p) p.value = passInput.value;
+    }
+    ssidInput.addEventListener("input", syncRow1);
+    passInput.addEventListener("input", syncRow1);
+
+    addWifiRowBtn.addEventListener("click", () => {
+      if (sdWifiRows.children.length >= MAX_WIFI_ROWS) return;
+      createWifiRow("", "", false);
+    });
+
+    downloadWifiBtn.addEventListener("click", () => {
+      const lines = [];
+      for (const row of sdWifiRows.children) {
+        const [sEl, pEl] = row.querySelectorAll("input");
+        const s = (sEl?.value || "").trim().replace(/[\r\n]/g, "");
+        const p = (pEl?.value || "").replace(/[\r\n]/g, "");
+        if (s) lines.push(`${s}=${p}`);
+      }
+      if (!lines.length && ssidInput.value.trim()) {
+        lines.push(`${ssidInput.value.trim()}=${passInput.value}`);
+      }
+      if (!lines.length) {
+        setBox(sdWifiStatus, "請至少填寫一組 Wi-Fi 名稱再下載 wifi.txt。", "error");
+        return;
+      }
+      const content = lines.join("\n") + "\n";
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "wifi.txt";
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setBox(sdWifiStatus, `✓ 已下載 wifi.txt（共 ${lines.length} 組 Wi-Fi）！請複製到記憶卡的 /arcade/wifi.txt 或根目錄 /wifi.txt。`, "ok");
+    });
+  </script>
+</body>
+</html>
