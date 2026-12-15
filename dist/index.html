@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="圓屏遊戲商店：幫 Waveshare ESP32-S3 圓形螢幕換上互動寵物、加裝小遊戲與《苔芽日記》，並下載 X-MAKER JOY AI 專用 3D 列印外殼。">
-  <meta name="theme-color" content="#101918">
+  <meta name="description" content="圓屏遊戲商店：為 Waveshare ESP32-S3 圓形 AMOLED 打造口袋寵物與小遊戲基地！一鍵切換布丁電鼠、兔兔、六角恐龍、苔芽等互動寵物，加裝小遊戲與下載 3D 列印外殼。">
+  <meta name="theme-color" content="#F7F6FF">
   <title>圓屏遊戲商店 · 口袋寵物與 3D 換裝基地</title>
   <link rel="icon" href="./icon.png">
-  <link rel="stylesheet" href="./style.css?v=2.20.0">
+  <link rel="stylesheet" href="./style.css?v=2.21.0">
   <script type="module" src="./app.js?v=2.19.0"></script>
   <script type="module" src="./pet-preview.js"></script>
   <script type="module" src="./game-library.js?v=2.20.0"></script>
@@ -28,9 +28,9 @@
         <span>圓屏遊戲<span class="brand-accent">商店</span></span>
       </a>
       <nav aria-label="主要導覽">
-        <a href="#sprout-spotlight">🌱 苔芽專區</a>
         <a href="#library">🎮 遊戲與 APP</a>
         <a href="#pet-pack">✨ 首頁寵物</a>
+        <a href="#sprout-spotlight">🌱 苔芽專區</a>
         <a href="./sprout-workshop/index.html" class="nav-highlight">🧊 3D 換裝基地</a>
         <a href="#my-games">📦 我的裝置</a>
         <a href="#system">⚡ 系統更新</a>
@@ -40,28 +40,34 @@
   </header>
 
   <main class="shell" id="main">
-    <!-- Hero: 3-second clarity -->
+    <!-- Hero: Universal Cute-Tech Pocket Hub -->
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
         <div class="hero-chips">
-          <span class="chip chip-live"><span class="pulse-dot"></span>STEAM × 3D 列印 × 電子寵物</span>
-          <span class="chip chip-hw">ESP32-S3 1.75" 圓屏專用</span>
+          <span class="chip chip-live"><span class="pulse-dot"></span>口袋圓屏 × 互動寵物 × 3D 列印</span>
+          <span class="chip chip-hw">ESP32-S3 1.75" AMOLED</span>
         </div>
         <h1 id="hero-title">把可愛寵物與遊戲<span class="text-glow">裝進你的圓屏！</span></h1>
-        <p class="intro">接上 USB-C 資料線，就能直接在瀏覽器幫裝置刷系統、換上會眨眼互動的寵物造型、加裝小遊戲與《苔芽日記》，還能下載 3D 外殼印出來帶出門。</p>
+        <p class="intro">專為圓形 AMOLED 打造的萬用口袋遊樂基地！接上 USB-C 就能在瀏覽器一鍵刷系統、自由切換布丁電鼠、兔兔、六角恐龍、極光、苔芽等互動寵物，加裝小遊戲與實用工具，還能下載 3D 外殼印出來帶出門。</p>
         <div class="hero-actions">
           <a class="button primary" href="#library">🎮 挑選遊戲與 APP</a>
-          <a class="button accent" href="./sprout-workshop/index.html">🧊 幫苔芽換裝＆印外殼</a>
-          <a class="button ghost" href="#system">⚡ 首次刷入系統</a>
+          <a class="button accent" href="#pet-pack">✨ 挑選互動寵物</a>
+          <a class="button secondary" href="./sprout-workshop/index.html">🧊 3D 換裝基地</a>
+          <a class="button ghost" href="#system">⚡ 首次刷系統</a>
         </div>
       </div>
 
       <div class="hero-art">
-        <div class="mascot-ring">
-          <button class="robot" type="button" id="mascot" data-expression="calm" aria-label="看看小寵物的表情">
-            <canvas class="robot-screen" id="mascot-screen" width="466" height="466" aria-hidden="true"></canvas>
-            <span class="robot-hint">👆 點我換表情</span>
-          </button>
+        <div class="hardware-stage">
+          <div class="mascot-ring">
+            <button class="robot" type="button" id="mascot" data-expression="calm" aria-label="看看小寵物的表情">
+              <canvas class="robot-screen" id="mascot-screen" width="466" height="466" aria-hidden="true"></canvas>
+              <span class="robot-hint">👆 點我換表情</span>
+            </button>
+          </div>
+          <span class="hw-badge hw-badge-1" aria-hidden="true">✨ 466×466 AMOLED</span>
+          <span class="hw-badge hw-badge-2" aria-hidden="true">🔌 USB-C 一鍵換裝</span>
+          <span class="hw-badge hw-badge-3" aria-hidden="true">🧊 3D 列印換殼</span>
         </div>
         <span class="visually-hidden" id="mascot-status" role="status"></span>
       </div>
@@ -69,29 +75,29 @@
 
     <!-- 3-Step Quick Onboarding Strip -->
     <section class="quickstart" aria-label="三步驟快速開始">
-      <a class="quick-card" href="#system">
+      <a class="quick-card quick-card-1" href="#system">
         <span class="quick-step">STEP 1</span>
-        <strong>首次拿到板子？先裝系統</strong>
+        <strong>首次拿到板子？先刷系統</strong>
         <p>用 Chrome / Edge 接 USB-C，一鍵刷入 2.19.0 圓屏遊戲系統（支援保留存檔）。</p>
       </a>
-      <a class="quick-card" href="#library">
+      <a class="quick-card quick-card-2" href="#library">
         <span class="quick-step">STEP 2</span>
-        <strong>加裝小遊戲與《苔芽日記》</strong>
-        <p>挑喜歡的養成遊戲、益智遊戲或家庭留言，點一下就傳進裝置，拔線也能玩。</p>
+        <strong>裝遊戲與實用小工具</strong>
+        <p>挑喜歡的養成遊戲、反應益智遊戲或家庭留言工具，點一下就傳進裝置，拔線也能玩。</p>
       </a>
-      <a class="quick-card quick-card-sprout" href="./sprout-workshop/index.html">
+      <a class="quick-card quick-card-3" href="./sprout-workshop/index.html">
         <span class="quick-step">STEP 3</span>
-        <strong>換首頁造型＋3D 列印外殼</strong>
-        <p>挑選喜歡的首頁寵物臉，還能進「苔芽換裝基地」下載 X-MAKER JOY AI 外殼！</p>
+        <strong>換寵物與印 3D 外殼</strong>
+        <p>自由切換 9+ 種首頁發光寵物臉，還能進入 3D 換裝基地印出專屬桌座與掛件！</p>
       </a>
     </section>
 
-    <!-- Sprout Universe Spotlight (Makes Sprout's role 100% obvious!) -->
+    <!-- Sprout Universe Spotlight (Distinct Character Showcase Card inside Universal Platform) -->
     <section id="sprout-spotlight" class="spotlight" aria-labelledby="spotlight-title">
       <div class="spotlight-copy">
-        <span class="section-kicker">FEATURED SERIES · 本站原創軟硬整合主角</span>
-        <h2 id="spotlight-title">🌱 什麼是「苔芽」系列？一次看懂三種玩法！</h2>
-        <p class="spotlight-desc">「苔芽（Sprout）」是專為這塊圓屏設計的原創電子寵物企劃，把<strong>裝置養成遊戲</strong>、<strong>首頁待機表情</strong>與<strong>3D 列印實體外殼</strong>串在一起：</p>
+        <span class="section-kicker spotlight-kicker">CHARACTER SHOWCASE · 本站原創軟硬整合主角</span>
+        <h2 id="spotlight-title">🌱 苔芽系列專區：養成 × 造型 × 3D 外殼</h2>
+        <p class="spotlight-desc">「苔芽（Sprout）」是圓屏平台上的原創電子寵物企劃之一，把<strong>裝置養成遊戲</strong>、<strong>首頁待機表情</strong>與<strong>3D 列印實體外殼</strong>串成完整體驗：</p>
         <div class="spotlight-pillars">
           <div class="pillar">
             <span class="pillar-num">①</span>
@@ -116,14 +122,16 @@
           </div>
         </div>
         <div class="spotlight-actions">
-          <a class="button primary" href="./sprout-workshop/index.html">🧊 進入苔芽 3D 換裝基地</a>
+          <a class="button sprout-btn" href="./sprout-workshop/index.html">🧊 進入苔芽 3D 換裝基地</a>
           <a class="button secondary" href="./previews/sprout-pet/index.html" target="_blank" rel="noopener">🌱 先在網頁試玩《苔芽日記》</a>
           <a class="button ghost" href="#sprout-pet-card">⬇️ 直接安裝到圓屏</a>
         </div>
       </div>
       <div class="spotlight-visual">
-        <img src="./previews/sprout-pet/cover.png" width="440" height="440" alt="苔芽日記圓屏遊戲畫面">
-        <span class="spotlight-tag">原創養成 × 3D 列印</span>
+        <div class="spotlight-bezel">
+          <img src="./previews/sprout-pet/cover.png" width="440" height="440" alt="苔芽日記圓屏遊戲畫面">
+        </div>
+        <span class="spotlight-tag">🌱 原創養成 × 3D 列印</span>
       </div>
     </section>
 
@@ -133,7 +141,7 @@
         <div>
           <span class="section-kicker">APP STORE · 裝置軟體庫</span>
           <h2 id="library-title">🎮 探索遊戲與實用 APP</h2>
-          <p>所有項目皆已依類型歸類，點擊卡片可看詳細玩法、網頁試玩或直接用 USB 安裝。</p>
+          <p>所有項目皆已依類型歸類，點擊卡片可看詳細玩法、網頁試玩或直接用 USB 一鍵安裝。</p>
         </div>
         <label class="search">
           <span class="visually-hidden">搜尋遊戲或工具</span>
@@ -158,7 +166,7 @@
             <span id="game-count"></span>
           </div>
         </div>
-        <button class="button secondary" id="game-connect" type="button" disabled>🔌 連線裝置</button>
+        <button class="button primary" id="game-connect" type="button" disabled>🔌 連線裝置</button>
       </div>
 
       <div class="store-grid" id="store-grid"></div>
@@ -171,12 +179,13 @@
         <div>
           <span class="section-kicker">HOME SCREEN PETS · 待機首頁造型館</span>
           <h2 id="pet-title">✨ 切換首頁互動寵物</h2>
-          <p>更換開機待機畫面與 APP 選單上方的小寵物臉。插著 FAT32 microSD 卡，透過 USB 一鍵安裝立即生效！想搭配苔芽 3D 外殼配色請到<a href="./sprout-workshop/index.html" class="text-link">苔芽換裝基地</a>。</p>
+          <p>更換開機待機畫面與 APP 選單上方的小寵物臉。插著 FAT32 microSD 卡，透過 USB 一鍵安裝立即生效！想搭配苔芽 3D 外殼配色也可前往<a href="./sprout-workshop/index.html" class="text-link">3D 換裝基地</a>。</p>
         </div>
       </div>
 
       <div class="theme-grid">
         <article class="theme-card theme-card-featured" id="pudding">
+          <span class="featured-pill">⭐ 人氣推薦</span>
           <div class="theme-preview pudding">
             <img src="./previews/pudding-play.png" width="466" height="466" alt="滿版金黃色的大眼笑臉，兩側有橘色閃電臉頰">
           </div>
@@ -186,7 +195,7 @@
             <summary>看生氣放電預覽</summary>
             <img src="./previews/pudding-shock.png" width="466" height="466" loading="lazy" alt="布丁電鼠皺眉，兩邊臉頰同時冒出閃電">
           </details>
-          <button class="button primary" data-pet-theme="pudding" data-pet-version="7" type="button" aria-label="一鍵安裝布丁電鼠" disabled>一鍵安裝</button>
+          <button class="button accent" data-pet-theme="pudding" data-pet-version="7" type="button" aria-label="一鍵安裝布丁電鼠" disabled>一鍵安裝</button>
         </article>
 
         <article class="theme-card" id="ember-orb">
@@ -299,7 +308,7 @@
   </main>
 
   <footer class="shell footer">
-    <span>🌱 圓屏遊戲商店 · Sprout & Arcade Studio</span>
+    <span>✨ 圓屏遊戲商店 · Pocket Pet &amp; Arcade Studio</span>
     <span>適用於 Waveshare ESP32-S3-Touch-AMOLED-1.75 · X-MAKER JOY AI 3D 列印標準</span>
   </footer>
 </body>
