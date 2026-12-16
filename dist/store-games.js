@@ -45,7 +45,7 @@ export const storeGames = [
     title: "苔芽日記",
     genre: "寵物養成",
     category: "pet",
-    summary: "每天照顧小苔芽，陪牠從種子慢慢發芽、長葉到開花（可搭配 3D 苔芽外殼）。",
+    summary: "每天照顧小幼苗，陪牠從種子慢慢發芽、長葉到開花（可搭配 3D 外殼）。",
     details: "《苔芽日記》是本專案原創的養成 APP！每天可做兩項不同照顧（餵食／玩耍／休息）。把飽足、心情和精神維持在 50 以上，隔天就能獲得成長葉；收集 2 枚發芽、5 枚開花，裝置會自動記住進度。",
     revision: 1,
     package: "./game-packs/sprout-pet.arcade.json",

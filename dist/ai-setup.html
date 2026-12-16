@@ -134,6 +134,44 @@
       max-width: 58ch;
     }
 
+    .ai-highlights {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.9rem;
+      margin: 0 0 1.4rem;
+    }
+    .ai-highlight-card {
+      background: var(--surface);
+      border: 1px solid var(--brand-border);
+      border-radius: var(--radius-lg);
+      padding: 1.1rem 1.15rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .ai-highlight-tag {
+      display: inline-flex;
+      padding: 0.14rem 0.54rem;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-size: 0.72rem;
+      font-weight: 800;
+      margin-bottom: 0.45rem;
+    }
+    .ai-highlight-card strong {
+      display: block;
+      font-size: 0.95rem;
+      color: var(--ink);
+      margin-bottom: 0.3rem;
+    }
+    .ai-highlight-card p {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+    @media (max-width: 760px) {
+      .ai-highlights { grid-template-columns: 1fr; }
+    }
+
     .steps {
       display: grid;
       gap: 1.25rem;
@@ -355,6 +393,24 @@
       <p class="eyebrow">FREE CLOUD AI SETUP</p>
       <h1 id="setup-title">1 分鐘幫孩子開啟免費 AI 語音夥伴</h1>
       <p>使用 Google 官方免費額度（免綁信用卡），只要三步驟就能讓圓屏口袋主機聽懂孩子說話並用繁體中文親切回答。</p>
+    </section>
+
+    <section class="ai-highlights" aria-label="旗艦 AI 寵物亮點">
+      <article class="ai-highlight-card">
+        <span class="ai-highlight-tag">一鍵直聊</span>
+        <strong>主畫面長按寵物 0.6 秒直接語音對話</strong>
+        <p>不必翻找選單，在首頁長按螢幕上的小寵物 0.6 秒即可立刻開口說話、即時收聽繁中回覆。</p>
+      </article>
+      <article class="ai-highlight-card">
+        <span class="ai-highlight-tag">智慧續航</span>
+        <strong>30 秒無操作自動關閉 Wi-Fi 超省電</strong>
+        <p>對話結束放下後 30 秒自動關閉 Wi-Fi 射頻，兼顧雲端 AI 互動與隨身全天長效續航。</p>
+      </article>
+      <article class="ai-highlight-card">
+        <span class="ai-highlight-tag">清晰繁中</span>
+        <strong>完整 5,400+ 繁體中文字庫</strong>
+        <p>內建清晰 24×24 點陣字體與完整 5,400+ 繁體常用字庫，AI 回覆字幕清楚好讀、不缺字。</p>
+      </article>
     </section>
 
     <div class="steps">
@@ -591,7 +647,7 @@
           setBox(usbStatus, "正在安全寫入 AI 鑰匙（保留原有 Wi-Fi 設定）…");
           await send("AI KEY", toHex(key), 6000);
         });
-        setBox(usbStatus, "✓ AI 鑰匙已寫入！現在可以拔掉 USB 線，在圓屏開啟「AI 夥伴」開始聊天囉！", "ok");
+        setBox(usbStatus, "✓ AI 鑰匙已寫入！現在可以拔掉 USB 線，在主畫面長按寵物 0.6 秒就能直接語音對話囉！", "ok");
       } catch (err) {
         if (err.name === "NotFoundError") {
           setBox(usbStatus, "尚未選擇主機。若清單沒出現裝置，請重新插拔 USB-C 資料線後再試一次。", "error");

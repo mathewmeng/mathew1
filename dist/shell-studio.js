@@ -1,0 +1,623 @@
+// Universal 3D Shell & Pet Studio (Zero-dependency Canvas 3D renderer)
+// Supports drag-to-rotate, shell color switching, pet screen switching, and Desktop vs Bag Charm toggle.
+
+const SHELL_COLORS = {
+  white: {
+    name: "霧面白",
+    base: "#eef2f7",
+    light: "#ffffff",
+    mid: "#dce3ee",
+    dark: "#94a3b8",
+    rim: "#cbd5e1",
+    accent: "#4f46e5",
+    standDark: "#cbd5e1",
+  },
+  indigo: {
+    name: "靛藍",
+    base: "#4f46e5",
+    light: "#818cf8",
+    mid: "#4338ca",
+    dark: "#1e1b4b",
+    rim: "#a5b4fc",
+    accent: "#e0e7ff",
+    standDark: "#312e81",
+  },
+  peach: {
+    name: "蜜桃粉",
+    base: "#fda4af",
+    light: "#ffe4e6",
+    mid: "#fb7185",
+    dark: "#9f1239",
+    rim: "#fecdd3",
+    accent: "#fff1f2",
+    standDark: "#e11d48",
+  },
+  obsidian: {
+    name: "曜石黑",
+    base: "#1e293b",
+    light: "#475569",
+    mid: "#0f172a",
+    dark: "#020617",
+    rim: "#64748b",
+    accent: "#818cf8",
+    standDark: "#0f172a",
+  },
+};
+
+const PET_THEMES = {
+  pudding: { label: "布丁電鼠" },
+  "berry-mochi": { label: "草莓麻糬貓" },
+  "cyber-bot": { label: "霓虹賽博機" },
+  "cloud-capy": { label: "雲朵小水豚" },
+  robot: { label: "經典機器人" },
+};
+
+function clamp(v, min, max) {
+  return Math.max(min, Math.min(max, v));
+}
+
+function drawPetScreen(ctx, r, petId, t) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.clip();
+
+  const blinkCycle = t % 3.8;
+  const isBlinking = blinkCycle > 3.62 && blinkCycle < 3.76;
+  const eyeScaleY = isBlinking ? 0.14 : 1;
+  const bob = Math.sin(t * 2.4) * (r * 0.03);
+
+  if (petId === "pudding") {
+    const bg = ctx.createRadialGradient(0, -r * 0.25, r * 0.1, 0, 0, r);
+    bg.addColorStop(0, "#fef08a");
+    bg.addColorStop(0.7, "#facc15");
+    bg.addColorStop(1, "#eab308");
+    ctx.fillStyle = bg;
+    ctx.fillRect(-r, -r, r * 2, r * 2);
+
+    // Cheeks
+    ctx.fillStyle = "#f97316";
+    ctx.beginPath();
+    ctx.arc(-r * 0.56, r * 0.14 + bob, r * 0.17, 0, Math.PI * 2);
+    ctx.arc(r * 0.56, r * 0.14 + bob, r * 0.17, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Eyes
+    ctx.fillStyle = "#1c1917";
+    for (const sx of [-1, 1]) {
+      ctx.save();
+      ctx.translate(sx * r * 0.34, -r * 0.08 + bob);
+      ctx.scale(1, eyeScaleY);
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.15, 0, Math.PI * 2);
+      ctx.fill();
+      if (!isBlinking) {
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(-r * 0.04, -r * 0.05, r * 0.055, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#1c1917";
+      }
+      ctx.restore();
+    }
+
+    // Smile
+    ctx.strokeStyle = "#422006";
+    ctx.lineWidth = r * 0.055;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.arc(-r * 0.09, r * 0.12 + bob, r * 0.09, 0.15, Math.PI - 0.15);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(r * 0.09, r * 0.12 + bob, r * 0.09, 0.15, Math.PI - 0.15);
+    ctx.stroke();
+  } else if (petId === "berry-mochi") {
+    const bg = ctx.createRadialGradient(0, -r * 0.2, r * 0.1, 0, 0, r);
+    bg.addColorStop(0, "#ffe4f0");
+    bg.addColorStop(0.68, "#f9a8d4");
+    bg.addColorStop(1, "#ec4899");
+    ctx.fillStyle = bg;
+    ctx.fillRect(-r, -r, r * 2, r * 2);
+
+    // Cute inner cat ears at top
+    ctx.fillStyle = "#db2777";
+    for (const sx of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(sx * r * 0.28, -r * 0.62 + bob);
+      ctx.lineTo(sx * r * 0.62, -r * 0.85 + bob);
+      ctx.lineTo(sx * r * 0.64, -r * 0.44 + bob);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Rosy cheeks
+    ctx.fillStyle = "rgba(244, 63, 94, 0.35)";
+    ctx.beginPath();
+    ctx.ellipse(-r * 0.48, r * 0.16 + bob, r * 0.16, r * 0.1, 0, 0, Math.PI * 2);
+    ctx.ellipse(r * 0.48, r * 0.16 + bob, r * 0.16, r * 0.1, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Eyes
+    ctx.fillStyle = "#1f1629";
+    for (const sx of [-1, 1]) {
+      ctx.save();
+      ctx.translate(sx * r * 0.32, -r * 0.04 + bob);
+      ctx.scale(1, eyeScaleY);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, r * 0.13, r * 0.16, 0, 0, Math.PI * 2);
+      ctx.fill();
+      if (!isBlinking) {
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(-r * 0.035, -r * 0.055, r * 0.05, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#1f1629";
+      }
+      ctx.restore();
+    }
+
+    // Cat mouth
+    ctx.strokeStyle = "#9d174d";
+    ctx.lineWidth = r * 0.05;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.arc(0, r * 0.16 + bob, r * 0.11, 0.2, Math.PI - 0.2);
+    ctx.stroke();
+  } else if (petId === "cyber-bot") {
+    const bg = ctx.createRadialGradient(0, 0, r * 0.1, 0, 0, r);
+    bg.addColorStop(0, "#1e1b4b");
+    bg.addColorStop(1, "#090d1f");
+    ctx.fillStyle = bg;
+    ctx.fillRect(-r, -r, r * 2, r * 2);
+
+    // Subtle neon grid
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.14)";
+    ctx.lineWidth = 1;
+    const step = r * 0.26;
+    for (let x = -r; x <= r; x += step) {
+      ctx.beginPath();
+      ctx.moveTo(x, -r);
+      ctx.lineTo(x, r);
+      ctx.stroke();
+    }
+    for (let y = -r; y <= r; y += step) {
+      ctx.beginPath();
+      ctx.moveTo(-r, y);
+      ctx.lineTo(r, y);
+      ctx.stroke();
+    }
+
+    // Visor eyes
+    ctx.shadowColor = "#38bdf8";
+    ctx.shadowBlur = 12;
+    ctx.fillStyle = "#38bdf8";
+    const h = isBlinking ? r * 0.04 : r * 0.15;
+    for (const sx of [-1, 1]) {
+      ctx.beginPath();
+      ctx.roundRect(sx * r * 0.34 - r * 0.16, -r * 0.12 - h / 2 + bob, r * 0.32, h, r * 0.05);
+      ctx.fill();
+    }
+
+    // Animated voice equalizer bars
+    ctx.shadowBlur = 6;
+    const bars = 7;
+    const bw = r * 0.06;
+    const gap = r * 0.095;
+    const startX = -((bars - 1) * gap) / 2;
+    for (let i = 0; i < bars; i++) {
+      const amp = 0.08 + 0.12 * Math.abs(Math.sin(t * 4.5 + i * 0.85));
+      const bh = r * amp;
+      ctx.fillStyle = i % 2 === 0 ? "#818cf8" : "#38bdf8";
+      ctx.beginPath();
+      ctx.roundRect(startX + i * gap - bw / 2, r * 0.32 - bh / 2, bw, bh, bw / 2);
+      ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+  } else if (petId === "cloud-capy") {
+    // Sky background
+    const bg = ctx.createLinearGradient(0, -r, 0, r);
+    bg.addColorStop(0, "#7dd3fc");
+    bg.addColorStop(1, "#38bdf8");
+    ctx.fillStyle = bg;
+    ctx.fillRect(-r, -r, r * 2, r * 2);
+
+    // Cream capybara head
+    ctx.fillStyle = "#fef3c7";
+    ctx.beginPath();
+    ctx.ellipse(0, r * 0.32 + bob * 0.6, r * 0.72, r * 0.58, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Snout
+    ctx.fillStyle = "#fde68a";
+    ctx.beginPath();
+    ctx.ellipse(0, r * 0.34 + bob * 0.6, r * 0.34, r * 0.22, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Calm flat eyes
+    ctx.strokeStyle = "#451a03";
+    ctx.lineWidth = r * 0.06;
+    ctx.lineCap = "round";
+    for (const sx of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(sx * r * 0.26 - r * 0.1, r * 0.12 + bob * 0.6);
+      ctx.lineTo(sx * r * 0.26 + r * 0.1, r * 0.12 + bob * 0.6);
+      ctx.stroke();
+    }
+
+    // Bobbing tangerine on head
+    const orangeBob = Math.sin(t * 3.2) * (r * 0.045);
+    ctx.fillStyle = "#f97316";
+    ctx.beginPath();
+    ctx.arc(0, -r * 0.36 + orangeBob, r * 0.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#22c55e";
+    ctx.beginPath();
+    ctx.ellipse(r * 0.05, -r * 0.58 + orangeBob, r * 0.09, r * 0.045, -0.35, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    // Classic Robot (true-black OLED)
+    ctx.fillStyle = "#070910";
+    ctx.fillRect(-r, -r, r * 2, r * 2);
+
+    ctx.shadowColor = "#38bdf8";
+    ctx.shadowBlur = 16;
+    ctx.fillStyle = "#8cecff";
+    for (const sx of [-1, 1]) {
+      ctx.save();
+      ctx.translate(sx * r * 0.3, -r * 0.02 + bob);
+      ctx.scale(1, eyeScaleY);
+      ctx.beginPath();
+      ctx.roundRect(-r * 0.14, -r * 0.21, r * 0.28, r * 0.42, r * 0.14);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.shadowBlur = 0;
+  }
+
+  // Subtle curved AMOLED glass reflection
+  const glass = ctx.createLinearGradient(-r * 0.7, -r * 0.85, r * 0.5, r * 0.4);
+  glass.addColorStop(0, "rgba(255, 255, 255, 0.22)");
+  glass.addColorStop(0.35, "rgba(255, 255, 255, 0.04)");
+  glass.addColorStop(1, "rgba(255, 255, 255, 0)");
+  ctx.fillStyle = glass;
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+export function initShellStudio() {
+  const canvas = document.getElementById("shell-3d-canvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const state = {
+    mode: "desktop", // "desktop" | "bag"
+    color: "white",
+    pet: "pudding",
+    yaw: -0.32, // radians
+    pitch: 0.16,
+    targetYaw: -0.32,
+    targetPitch: 0.16,
+    dragging: false,
+    lastX: 0,
+    lastY: 0,
+    autoIdleTime: 0,
+  };
+
+  const modeButtons = document.querySelectorAll("[data-shell-mode]");
+  const colorButtons = document.querySelectorAll("[data-shell-color]");
+  const petButtons = document.querySelectorAll("[data-shell-pet]");
+  const resetBtn = document.getElementById("shell-reset-view");
+  const specLabel = document.getElementById("shell-live-spec");
+
+  function updateSpecText() {
+    if (!specLabel) return;
+    const colorName = SHELL_COLORS[state.color]?.name || "霧面白";
+    const petName = PET_THEMES[state.pet]?.label || "布丁電鼠";
+    const modeName = state.mode === "desktop"
+      ? "桌座外殼（6 件 STL · 45° 斜放 112.5 mm）"
+      : "包包掛件（5 件 STL · 45° 斜放 105.5 mm）";
+    specLabel.textContent = `${modeName} · ${colorName} · ${petName}`;
+  }
+
+  function syncPressed(buttons, attr, activeValue) {
+    buttons.forEach(btn => {
+      const isMatch = btn.dataset[attr] === activeValue;
+      btn.setAttribute("aria-pressed", String(isMatch));
+    });
+  }
+
+  modeButtons.forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.mode = btn.dataset.shellMode;
+      syncPressed(modeButtons, "shellMode", state.mode);
+      updateSpecText();
+    });
+  });
+
+  colorButtons.forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.color = btn.dataset.shellColor;
+      syncPressed(colorButtons, "shellColor", state.color);
+      updateSpecText();
+    });
+  });
+
+  petButtons.forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.pet = btn.dataset.shellPet;
+      syncPressed(petButtons, "shellPet", state.pet);
+      updateSpecText();
+    });
+  });
+
+  if (resetBtn) {
+    resetBtn.addEventListener("click", () => {
+      state.targetYaw = -0.32;
+      state.targetPitch = 0.16;
+    });
+  }
+
+  // Pointer drag-to-rotate
+  canvas.addEventListener("pointerdown", e => {
+    state.dragging = true;
+    state.lastX = e.clientX;
+    state.lastY = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+  });
+
+  canvas.addEventListener("pointermove", e => {
+    if (!state.dragging) return;
+    const dx = e.clientX - state.lastX;
+    const dy = e.clientY - state.lastY;
+    state.lastX = e.clientX;
+    state.lastY = e.clientY;
+    state.targetYaw = clamp(state.targetYaw + dx * 0.0085, -0.92, 0.92);
+    state.targetPitch = clamp(state.targetPitch + dy * 0.0075, -0.58, 0.58);
+  });
+
+  function stopDrag(e) {
+    if (!state.dragging) return;
+    state.dragging = false;
+    try { canvas.releasePointerCapture(e.pointerId); } catch {}
+  }
+  canvas.addEventListener("pointerup", stopDrag);
+  canvas.addEventListener("pointercancel", stopDrag);
+
+  function render(nowMs) {
+    const t = nowMs * 0.001;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvas.getBoundingClientRect();
+    const cssW = Math.max(260, Math.round(rect.width));
+    const cssH = Math.max(260, Math.round(rect.height));
+
+    if (canvas.width !== cssW * dpr || canvas.height !== cssH * dpr) {
+      canvas.width = cssW * dpr;
+      canvas.height = cssH * dpr;
+    }
+
+    // Smooth inertia
+    state.yaw += (state.targetYaw - state.yaw) * 0.12;
+    state.pitch += (state.targetPitch - state.pitch) * 0.12;
+
+    const palette = SHELL_COLORS[state.color] || SHELL_COLORS.white;
+
+    ctx.save();
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, cssW, cssH);
+
+    // Soft studio radial backdrop
+    const bgGrad = ctx.createRadialGradient(cssW * 0.5, cssH * 0.44, 24, cssW * 0.5, cssH * 0.5, cssW * 0.65);
+    bgGrad.addColorStop(0, "#ffffff");
+    bgGrad.addColorStop(1, "#eef2ff");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, cssW, cssH);
+
+    // Subtle 120x120mm build plate grid hint at bottom
+    const cx = cssW * 0.5;
+    const cy = cssH * (state.mode === "desktop" ? 0.46 : 0.52);
+    const radius = Math.min(cssW, cssH) * 0.305;
+    const floatY = Math.sin(t * 1.8) * 3.5;
+
+    const cosY = Math.cos(state.yaw);
+    const sinY = Math.sin(state.yaw);
+    const cosP = Math.cos(state.pitch);
+    const sinP = Math.sin(state.pitch);
+
+    // Contact shadow on desk
+    ctx.save();
+    const shadowY = state.mode === "desktop" ? cy + radius * 1.24 : cy + radius * 1.18;
+    const shadowGrad = ctx.createRadialGradient(cx + sinY * 14, shadowY, 8, cx + sinY * 14, shadowY, radius * 1.1);
+    shadowGrad.addColorStop(0, "rgba(15, 23, 42, 0.16)");
+    shadowGrad.addColorStop(0.65, "rgba(15, 23, 42, 0.05)");
+    shadowGrad.addColorStop(1, "rgba(15, 23, 42, 0)");
+    ctx.fillStyle = shadowGrad;
+    ctx.beginPath();
+    ctx.ellipse(cx + sinY * 14, shadowY, radius * 1.05, radius * 0.24, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Helper: draw an oriented 3D disc at local z offset
+    const depthScale = radius * 0.44;
+    function discCenter(zNorm) {
+      return {
+        x: cx - sinY * zNorm * depthScale,
+        y: cy + floatY + sinP * zNorm * depthScale,
+      };
+    }
+
+    // 1. Desktop Pedestal Stand (behind/below shell)
+    if (state.mode === "desktop") {
+      ctx.save();
+      const basePos = discCenter(-0.28);
+      const standY = basePos.y + radius * 1.04;
+      const standW = radius * 1.12;
+      const standH = radius * 0.32;
+
+      // Pedestal neck
+      ctx.fillStyle = palette.standDark;
+      ctx.beginPath();
+      ctx.roundRect(basePos.x - radius * 0.26, basePos.y + radius * 0.58, radius * 0.52, radius * 0.48, 10);
+      ctx.fill();
+
+      // Pedestal base disc (3D extruded)
+      for (let i = 7; i >= 0; i--) {
+        const yOff = i * 1.8;
+        ctx.fillStyle = i === 0 ? palette.light : i < 3 ? palette.base : palette.dark;
+        ctx.beginPath();
+        ctx.ellipse(basePos.x, standY + yOff, standW * (0.86 + 0.14 * cosY), standH * (0.75 + 0.25 * Math.abs(sinP)), 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.strokeStyle = palette.rim;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.ellipse(basePos.x, standY, standW * (0.86 + 0.14 * cosY), standH * (0.75 + 0.25 * Math.abs(sinP)), 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 2. Bag Charm Integrated Top Loop + Carabiner Ring
+    if (state.mode === "bag") {
+      ctx.save();
+      const topPos = discCenter(-0.18);
+      const loopX = topPos.x;
+      const loopY = topPos.y - radius * 1.04;
+      const loopRx = radius * 0.28 * (0.65 + 0.35 * cosY);
+      const loopRy = radius * 0.24;
+
+      // Metal carabiner ring above the loop
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.ellipse(loopX, loopY - radius * 0.24, radius * 0.16, radius * 0.22, sinY * 0.3, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(loopX - 1, loopY - radius * 0.25, radius * 0.15, radius * 0.21, sinY * 0.3, Math.PI * 0.9, Math.PI * 1.8);
+      ctx.stroke();
+
+      // 3D printed 8mm thick charm ear
+      for (let i = 5; i >= 0; i--) {
+        const shiftX = -sinY * i * 1.6;
+        const shiftY = sinP * i * 1.2;
+        ctx.strokeStyle = i === 0 ? palette.light : i < 3 ? palette.base : palette.dark;
+        ctx.lineWidth = radius * 0.16;
+        ctx.beginPath();
+        ctx.ellipse(loopX + shiftX, loopY + shiftY, loopRx, loopRy, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 3. Main Volumetric Shell Body (layered extruded rounded cylinder)
+    const layers = 18;
+    const scaleX = Math.max(0.35, cosY);
+    const scaleY = Math.max(0.45, cosP);
+
+    for (let i = layers; i >= 0; i--) {
+      const frac = i / layers; // 1 = back, 0 = front
+      const zNorm = 0.5 - frac; // +0.5 front to -0.5 back
+      const pos = discCenter(zNorm);
+      // Slight rounded chamfer at back & front edges
+      const chamfer = frac > 0.85 ? 1 - (frac - 0.85) * 0.45 : frac < 0.1 ? 1 - (0.1 - frac) * 0.2 : 1;
+      const rx = radius * chamfer * scaleX;
+      const ry = radius * chamfer * scaleY;
+
+      const grad = ctx.createLinearGradient(
+        pos.x - rx,
+        pos.y - ry,
+        pos.x + rx,
+        pos.y + ry
+      );
+      if (i === 0) {
+        grad.addColorStop(0, palette.light);
+        grad.addColorStop(0.55, palette.base);
+        grad.addColorStop(1, palette.mid);
+      } else {
+        grad.addColorStop(0, palette.base);
+        grad.addColorStop(0.6, palette.mid);
+        grad.addColorStop(1, palette.dark);
+      }
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.ellipse(pos.x, pos.y, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 4. Side USB-C cutout hint when rotated
+    if (Math.abs(state.yaw) > 0.25) {
+      const sideSign = state.yaw > 0 ? -1 : 1;
+      const sidePos = discCenter(-0.08);
+      ctx.save();
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath();
+      ctx.ellipse(
+        sidePos.x + sideSign * radius * scaleX * 0.94,
+        sidePos.y + radius * 0.08,
+        radius * 0.06,
+        radius * 0.14,
+        0,
+        0,
+        Math.PI * 2
+      );
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 5. Front Faceplate Accent Ring + Safety Key Pin detail
+    const frontPos = discCenter(0.5);
+    ctx.save();
+    ctx.translate(frontPos.x, frontPos.y);
+    ctx.scale(scaleX, scaleY);
+
+    // Outer specular highlight ring
+    ctx.strokeStyle = palette.rim;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(0, 0, radius * 0.96, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Inner recessed decorative bezel
+    const bezelGrad = ctx.createLinearGradient(-radius, -radius, radius, radius);
+    bezelGrad.addColorStop(0, palette.dark);
+    bezelGrad.addColorStop(1, palette.light);
+    ctx.fillStyle = bezelGrad;
+    ctx.beginPath();
+    ctx.arc(0, 0, radius * 0.84, 0, Math.PI * 2);
+    ctx.fill();
+
+    // True-black OLED screen housing rim
+    ctx.fillStyle = "#070910";
+    ctx.beginPath();
+    ctx.arc(0, 0, radius * 0.78, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Live animated round AMOLED pet screen!
+    drawPetScreen(ctx, radius * 0.74, state.pet, t);
+
+    // Subtle safety-key indicator dot at top-left bezel
+    ctx.fillStyle = palette.accent;
+    ctx.beginPath();
+    ctx.arc(-radius * 0.65, -radius * 0.65, radius * 0.055, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+    ctx.restore();
+
+    requestAnimationFrame(render);
+  }
+
+  updateSpecText();
+  requestAnimationFrame(render);
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initShellStudio);
+} else {
+  initShellStudio();
+}

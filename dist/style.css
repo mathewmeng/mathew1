@@ -195,10 +195,39 @@ body {
   color: var(--ink);
 }
 .intro {
-  margin: 0 0 1.75rem;
+  margin: 0 0 1.25rem;
   color: var(--ink-muted);
   font-size: 1.06rem;
-  max-width: 46ch;
+  max-width: 48ch;
+}
+.hero-highlights {
+  list-style: none;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.hero-highlights li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.34rem 0.78rem;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--brand-border);
+  color: var(--brand);
+  font-size: 0.82rem;
+  font-weight: 700;
+  box-shadow: var(--shadow-sm);
+}
+.hero-highlights li::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--brand);
+  flex-shrink: 0;
 }
 .hero-actions {
   display: flex;
@@ -686,86 +715,260 @@ body {
 .theme-preview.aurora i { background: #7bf5c8; box-shadow: 0 0 12px #5df2d6; }
 .theme-preview.classic i { background: #8cecff; box-shadow: 0 0 12px #38bdf8; }
 
-/* Integrated 3D Shell Studio */
-.shell-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
+/* Universal 3D Shell & Pet Studio */
+.joy-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.36rem 0.85rem;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  border: 1px solid var(--brand-border);
+  color: var(--brand);
+  font-size: 0.8rem;
+  font-weight: 800;
+  white-space: nowrap;
 }
-.shell-card {
+.studio-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 1.35rem;
+  align-items: stretch;
+  margin-bottom: 1.35rem;
+}
+.studio-stage {
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
-  padding: 1.35rem 1.25rem;
+}
+.studio-canvas-wrap {
+  position: relative;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: #f8faff;
+  overflow: hidden;
+  min-height: 360px;
+  flex: 1;
+  display: flex;
+}
+#shell-3d-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 360px;
+  cursor: grab;
+  touch-action: none;
+}
+#shell-3d-canvas:active { cursor: grabbing; }
+.studio-drag-hint {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  padding: 0.24rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--border);
+  color: var(--ink-muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+.studio-reset-btn {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  padding: 0.28rem 0.76rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.studio-reset-btn:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+.studio-live-spec {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.studio-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 1.05rem;
+  padding: 1.35rem;
   border-radius: var(--radius-lg);
   background: var(--surface-subtle);
   border: 1px solid var(--border);
-  transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
-.shell-card:hover {
-  border-color: var(--brand-border);
-  box-shadow: var(--shadow-sm);
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
 }
-.shell-badge {
-  display: inline-flex;
-  align-self: flex-start;
-  padding: 0.18rem 0.62rem;
-  border-radius: 999px;
-  background: var(--brand-soft);
-  color: var(--brand);
-  font-size: 0.74rem;
-  font-weight: 700;
-}
-.shell-card h3 {
-  margin: 0;
-  font-size: 1.08rem;
-  font-weight: 700;
+.control-label {
+  font-size: 0.82rem;
+  font-weight: 800;
   color: var(--ink);
+  letter-spacing: 0.01em;
 }
-.shell-card p {
-  margin: 0;
-  font-size: 0.88rem;
-  color: var(--ink-muted);
-}
-.shell-specs {
-  margin: 0.1rem 0 0.35rem;
-  padding-left: 1.15rem;
-  font-size: 0.83rem;
-  color: var(--ink-muted);
+.segmented {
   display: grid;
-  gap: 0.25rem;
-}
-.shell-card .button {
-  width: 100%;
-  margin-top: auto;
-}
-.shell-guide-card {
-  background: var(--surface);
-  border-color: var(--brand-border);
-}
-.shell-guide-steps {
-  margin: 0;
-  padding-left: 1.15rem;
-  font-size: 0.85rem;
-  color: var(--ink-muted);
-  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.45rem;
 }
-.shell-guide-steps strong { color: var(--ink); }
-.shell-guide-steps code {
-  padding: 0.06rem 0.32rem;
+.segmented button {
+  padding: 0.58rem 0.7rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 0.83rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.segmented button:hover {
+  border-color: var(--brand-border);
+  color: var(--brand);
+}
+.segmented button[aria-pressed="true"] {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.22);
+}
+
+.swatch-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.swatch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.44rem 0.78rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.83rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.swatch-btn:hover {
+  border-color: var(--brand-border);
+}
+.swatch-btn[aria-pressed="true"] {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand);
+  box-shadow: 0 0 0 1px var(--brand);
+}
+.swatch-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(15, 23, 42, 0.15);
+  flex-shrink: 0;
+}
+
+.pet-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.pet-chip {
+  padding: 0.4rem 0.76rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.pet-chip:hover {
+  border-color: var(--brand-border);
+  color: var(--brand);
+}
+.pet-chip[aria-pressed="true"] {
+  background: var(--brand-soft);
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+.studio-downloads {
+  margin-top: auto;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+.download-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+.download-actions .button {
+  width: 100%;
+  font-size: 0.84rem;
+  padding: 0.64rem 0.85rem;
+}
+.download-meta-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.1rem;
+  font-size: 0.83rem;
+}
+
+.quest-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+.quest-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+  padding: 1.1rem 1.05rem;
+  border-radius: var(--radius-lg);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+}
+.quest-card h3 {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+.quest-card p {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+}
+.quest-card strong { color: var(--ink); }
+.quest-card code {
+  padding: 0.05rem 0.3rem;
   border-radius: 6px;
   background: var(--brand-soft);
   color: var(--brand);
   font-weight: 700;
-}
-.shell-guide-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.9rem;
-  margin-top: auto;
-  padding-top: 0.35rem;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
 }
 
 /* Lower Panels */
@@ -863,7 +1066,9 @@ dialog::backdrop {
 @media (max-width: 900px) {
   .hero,
   .quickstart,
-  .shell-grid,
+  .studio-layout,
+  .quest-grid,
+  .download-actions,
   .lower {
     grid-template-columns: 1fr;
   }
