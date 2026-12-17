@@ -1,4 +1,4 @@
-import { storeGames } from "./store-games.js?v=2.50.0";
+import { storeGames } from "./store-games.js?v=2.51.0";
 
 const connectButton = document.querySelector("#game-connect");
 const petInstallButtons = document.querySelectorAll("[data-pet-theme]");
@@ -30,7 +30,6 @@ const errors = {
   PACKAGE: "裝置無法讀取這個遊戲包。請確認遊戲包格式。",
   VERSION: "裝置上已有相同或更新的版本。",
   FORMAT: "這款遊戲需要圓屏遊戲系統 2.5.0 或更新版本。請中斷連線後更新系統。",
-  FAMILY_FORMAT: "家庭留言需要圓屏遊戲系統 2.12.0 或更新版本。更新後即可與其他 APP 共存。",
   LIGHTHOUSE_FORMAT: "潮汐燈塔需要圓屏遊戲系統 2.13.0 或更新版本。",
   FULL: "額外遊戲已達上限。請先移除一款遊戲。",
   COMMAND: "裝置不支援這項操作。請確認使用相容的圓屏遊戲系統。",
@@ -40,7 +39,7 @@ const errors = {
   USB_PICKER: "尚未選擇裝置。若清單沒有裝置，請重新插拔 USB-C 資料線，再按一次安裝。",
   USB_OPEN: "無法開啟序列埠。請關閉其他刷寫視窗，再按一次安裝。",
 };
-const updateErrors = new Set(["PET_UPDATE", "PET_UPDATE_NEW", "PET_UPDATE_EMBER", "PET_UPDATE_PUDDING", "PET_UPDATE_V230", "FORMAT", "FAMILY_FORMAT", "LIGHTHOUSE_FORMAT", "COMMAND", "PET_CONFLICT", "TIMEOUT"]);
+const updateErrors = new Set(["PET_UPDATE", "PET_UPDATE_NEW", "PET_UPDATE_EMBER", "PET_UPDATE_PUDDING", "PET_UPDATE_V230", "FORMAT", "LIGHTHOUSE_FORMAT", "COMMAND", "PET_CONFLICT", "TIMEOUT"]);
 const recentPetVersions = {
   2: ["2.11.0", "PET_UPDATE_NEW"],
   3: ["2.14.0", "PET_UPDATE_EMBER"],
@@ -49,7 +48,6 @@ const recentPetVersions = {
 };
 const namedFormats = [
   { format: "arcade-pet-1", prefix: "pet", id: "sprout-pet", field: "species", value: "moss-sprout", error: "FORMAT" },
-  { format: "arcade-family-1", prefix: "family", id: "family-mail", field: "service", value: "discord", error: "FAMILY_FORMAT" },
   { format: "arcade-lighthouse-1", prefix: "lighthouse", id: "tide-beacon", field: "kind", value: "rescue", error: "LIGHTHOUSE_FORMAT" },
 ];
 let activeFeedback;
@@ -276,8 +274,6 @@ function art(game) {
     visual.append(el("span", "reflex-zap-art", "⚡"));
   } else if (game.id === "breath-glow") {
     visual.append(el("span", "breath-glow-art"));
-  } else if (game.id === "family-mail") {
-    visual.append(el("span", "family-mail-art", "✉"));
   } else if (game.id === "lunch-wheel") {
     visual.append(el("span", "lunch-wheel-art"));
   } else if (game.id === "focus-orbit") {
@@ -332,7 +328,7 @@ function openDetails(game) {
   detailStatus.textContent = "";
   action.replaceChildren(gameAction(game, detailStatus));
   if (game.setup) {
-    const setup = el("a", "button secondary", game.id === "ai-buddy" ? "前往 AI 雲端配對" : "設定 Discord");
+    const setup = el("a", "button secondary", game.id === "ai-buddy" ? "前往 AI 雲端配對" : "前往設定");
     setup.href = game.setup;
     setup.addEventListener("click", async event => {
       event.preventDefault();
@@ -380,26 +376,92 @@ const cards = storeGames.map(game => {
 });
 
 let category = "all";
-function filterStore() {
+const categoryButtons = document.querySelectorAll("[data-category]");
+const categoryCountBadges = document.querySelectorAll("[data-count-for]");
+
+function filterStore(animate = false) {
   const query = search.value.trim().toLocaleLowerCase("zh-Hant");
+  const counts = { all: 0, ai: 0, motion: 0, game: 0, tool: 0 };
   let visible = 0;
+
   for (const { game, card } of cards) {
-    const type = game.package ? "download" : "builtin";
-    const matchCategory = category === "all" || category === type || category === game.category;
-    card.hidden = !matchCategory ||
-      ![game.title, game.genre, game.summary].join(" ").toLocaleLowerCase("zh-Hant").includes(query);
-    if (!card.hidden) visible++;
+    const matchQuery = !query ||
+      [game.title, game.genre, game.summary].join(" ").toLocaleLowerCase("zh-Hant").includes(query);
+    if (matchQuery) {
+      counts.all++;
+      if (game.category in counts) counts[game.category]++;
+    }
+    const matchCategory = category === "all" || category === game.category;
+    const shouldShow = matchQuery && matchCategory;
+    card.hidden = !shouldShow;
+    if (shouldShow) {
+      visible++;
+      if (animate) {
+        card.classList.remove("filter-reveal");
+        void card.offsetWidth;
+        card.classList.add("filter-reveal");
+      }
+    }
+  }
+
+  for (const badge of categoryCountBadges) {
+    const key = badge.dataset.countFor;
+    badge.textContent = String(counts[key] ?? 0);
   }
   document.querySelector("#store-empty").hidden = visible > 0;
 }
 
-search.addEventListener("input", filterStore);
-const categoryButtons = document.querySelectorAll("[data-category]");
-for (const button of categoryButtons) button.addEventListener("click", () => {
-  category = button.dataset.category;
-  for (const peer of categoryButtons) peer.setAttribute("aria-pressed", String(peer === button));
-  filterStore();
-});
+search.addEventListener("input", () => filterStore(false));
+for (const button of categoryButtons) {
+  button.addEventListener("click", () => {
+    category = button.dataset.category;
+    for (const peer of categoryButtons) peer.setAttribute("aria-pressed", String(peer === button));
+    filterStore(true);
+  });
+}
+filterStore(false);
+
+let petCategory = "all";
+const petCategoryButtons = document.querySelectorAll("[data-pet-category]");
+const petCountBadges = document.querySelectorAll("[data-pet-count-for]");
+const petCards = Array.from(document.querySelectorAll("#pet-grid .theme-card"));
+const petEmpty = document.querySelector("#pet-empty");
+
+function filterPets(animate = false) {
+  const counts = { all: 0, full: 0, classic: 0 };
+  let visible = 0;
+
+  for (const card of petCards) {
+    const group = card.dataset.petGroup === "full" ? "full" : "classic";
+    counts.all++;
+    counts[group]++;
+    const shouldShow = petCategory === "all" || petCategory === group;
+    card.hidden = !shouldShow;
+    if (shouldShow) {
+      visible++;
+      if (animate) {
+        card.classList.remove("filter-reveal");
+        void card.offsetWidth;
+        card.classList.add("filter-reveal");
+      }
+    }
+  }
+
+  for (const badge of petCountBadges) {
+    const key = badge.dataset.petCountFor;
+    badge.textContent = String(counts[key] ?? 0);
+  }
+  if (petEmpty) petEmpty.hidden = visible > 0;
+}
+
+for (const button of petCategoryButtons) {
+  button.addEventListener("click", () => {
+    petCategory = button.dataset.petCategory;
+    for (const peer of petCategoryButtons) peer.setAttribute("aria-pressed", String(peer === button));
+    filterPets(true);
+  });
+}
+filterPets(false);
 
 function draw() {
   connectButton.textContent = connection ? "中斷連線" : "連線裝置";
