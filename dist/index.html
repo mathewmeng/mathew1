@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#F7F8FC">
   <title>圓屏遊戲商店 · 你的隨身圓屏寵物機</title>
   <link rel="icon" href="./icon.png">
-  <link rel="stylesheet" href="./style.css?v=2.51.0">
+  <link rel="stylesheet" href="./style.css?v=2.52.0">
   <script type="module" src="./app.js?v=2.50.0"></script>
   <script type="module" src="./pet-preview.js"></script>
   <script type="module" src="./game-library.js?v=2.51.0"></script>
@@ -42,10 +42,10 @@
         <p class="eyebrow">POCKET PET ARCADE · 口袋圓屏寵物機</p>
         <h1 id="hero-title">你的隨身圓屏寵物機</h1>
         <p class="intro">接上 USB-C，一鍵更換互動寵物、加裝小遊戲，主畫面長按寵物即可免費 AI 語音聊天，並下載專屬 3D 列印外殼。</p>
-        <ul class="hero-highlights" aria-label="旗艦 AI 寵物特色">
-          <li>長按寵物 0.6 秒直接語音對話</li>
-          <li>30 秒無操作自動關閉 Wi-Fi 超省電</li>
-          <li>完整 5,400+ 繁體中文字庫</li>
+        <ul class="hero-highlights" aria-label="旗艦升級特色">
+          <li>免電腦機上切換 15 款寵物</li>
+          <li>多輪記憶 AI 語音 · 30 秒省電</li>
+          <li>即時電量顯示 · 5,400+ 繁中字庫</li>
         </ul>
         <div class="hero-actions">
           <a class="button primary" href="#library">探索遊戲與寵物</a>
@@ -66,22 +66,94 @@
     </section>
 
     <!-- 3-Step Quick Onboarding Strip -->
-    <section class="quickstart" aria-label="三步驟快速開始">
-      <a class="quick-card" href="#system">
-        <span class="quick-step">01</span>
-        <strong>首次拿到主機？先刷系統</strong>
-        <p>用 Chrome / Edge 接 USB-C 一鍵升級，支援主畫面長按 0.6 秒直聊 AI、5,400+ 繁中字庫與 30 秒自動斷 Wi-Fi 省電。</p>
-      </a>
-      <a class="quick-card" href="#library">
-        <span class="quick-step">02</span>
-        <strong>裝遊戲與實用小工具</strong>
-        <p>挑選養成遊戲、反應益智遊戲或專注實用工具，點一下就傳進主機，拔線也能玩。</p>
-      </a>
-      <a class="quick-card" href="#shell-studio">
-        <span class="quick-step">03</span>
-        <strong>換寵物與印 3D 外殼</strong>
-        <p>自由切換 12 種以上首頁發光寵物臉，還能下載桌座或包包掛件 STL 直接 3D 列印。</p>
-      </a>
+    <section class="quickstart-wrap" aria-labelledby="quickstart-title">
+      <div class="quickstart-head">
+        <div class="quickstart-title-group">
+          <span class="section-kicker">QUICK START</span>
+          <h2 id="quickstart-title">3 步驟快速上手</h2>
+        </div>
+        <p class="quickstart-note">家長、老師與學生 3 分鐘就能完成設定</p>
+      </div>
+      <div class="quickstart" aria-label="三步驟快速開始">
+        <a class="quick-card" href="#flash">
+          <div class="quick-card-top">
+            <span class="quick-step">STEP 01</span>
+            <span class="quick-arrow" aria-hidden="true">→</span>
+          </div>
+          <strong>接上 USB-C 刷入系統</strong>
+          <p>用電腦版 Chrome / Edge 一鍵刷入最新系統，立即啟用 15 款寵物、多輪 AI 與電量顯示。</p>
+          <span class="quick-cta">前往系統更新</span>
+        </a>
+        <a class="quick-card" href="./ai-setup.html">
+          <div class="quick-card-top">
+            <span class="quick-step">STEP 02</span>
+            <span class="quick-arrow" aria-hidden="true">→</span>
+          </div>
+          <strong>1 分鐘設定 Wi-Fi 與免費 AI</strong>
+          <p>依引導連上 Wi-Fi 並填入免費語音金鑰，長按圓屏寵物 0.6 秒就能自然對話。</p>
+          <span class="quick-cta">開啟 AI 配對</span>
+        </a>
+        <a class="quick-card" href="#shell-studio">
+          <div class="quick-card-top">
+            <span class="quick-step">STEP 03</span>
+            <span class="quick-arrow" aria-hidden="true">→</span>
+          </div>
+          <strong>挑寵物、玩 APP、印 3D 外殼</strong>
+          <p>自由換裝 15 款互動寵物、加裝益智與體感遊戲，再下載 X-MAKER JOY AI 專屬外殼。</p>
+          <span class="quick-cta">進入 3D 外殼工坊</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Flagship Upgrades Highlight Strip -->
+    <section class="highlights-band" aria-labelledby="highlights-title">
+      <div class="highlights-head">
+        <span class="section-kicker">FLAGSHIP UPGRADES</span>
+        <h2 id="highlights-title">最新旗艦升級亮點</h2>
+      </div>
+      <div class="highlights-grid">
+        <article class="highlight-card">
+          <div class="highlight-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"></circle>
+              <circle cx="9.2" cy="10.2" r="1.2" fill="currentColor" stroke="none"></circle>
+              <circle cx="14.8" cy="10.2" r="1.2" fill="currentColor" stroke="none"></circle>
+              <path d="M9 14.5c.8 1.1 2 1.6 3 1.6s2.2-.5 3-1.6"></path>
+            </svg>
+          </div>
+          <h3>免電腦隨時換裝</h3>
+          <p>內建 <strong>15 款寵物</strong>（含 7 款滿版大改造），除了用網頁一鍵換裝，現在也能直接在圓屏「設定」裡左右切換！</p>
+          <a class="highlight-link" href="#pet-pack">瀏覽全部 15 款寵物 <span aria-hidden="true">→</span></a>
+        </article>
+
+        <article class="highlight-card">
+          <div class="highlight-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a8.5 8.5 0 0 1-12.4 7.5L3 21l1.5-5.1A8.5 8.5 0 1 1 21 12Z"></path>
+              <path d="M8.5 11.5h7"></path>
+              <path d="M8.5 14.5h4.5"></path>
+            </svg>
+          </div>
+          <h3>多輪記憶 AI 對話</h3>
+          <p>長按 0.6 秒喚醒後，<strong>連續追問能記住上一句內容</strong>，聊完 30 秒自動斷網省電。</p>
+          <a class="highlight-link" href="./ai-setup.html">設定免費 AI 語音 <span aria-hidden="true">→</span></a>
+        </article>
+
+        <article class="highlight-card">
+          <div class="highlight-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2.5" y="7" width="16.5" height="10" rx="2.5"></rect>
+              <path d="M21.5 10.5v3"></path>
+              <path d="M6.5 10.2v3.6"></path>
+              <path d="M10.5 10.2v3.6"></path>
+              <path d="M14.5 10.2v3.6"></path>
+            </svg>
+          </div>
+          <h3>即時電量顯示</h3>
+          <p>圓屏選單與設定直接顯示<strong>剩餘電量與充電狀態</strong>，帶出門與上課更安心。</p>
+          <a class="highlight-link" href="#flash">立即升級系統 <span aria-hidden="true">→</span></a>
+        </article>
+      </div>
     </section>
 
     <!-- Section: Games & Apps Library -->
@@ -127,7 +199,7 @@
         <div>
           <span class="section-kicker">HOME SCREEN PETS</span>
           <h2 id="pet-title">切換首頁互動寵物</h2>
-          <p>更換開機待機畫面與 APP 選單上方的小寵物臉。插著 FAT32 microSD 卡，透過 USB 一鍵安裝立即生效。</p>
+          <p>內建 15 款互動寵物（含 7 款滿版大改造）。除了用網頁 USB 一鍵換裝，現在也能免電腦直接在圓屏「設定」裡左右切換。</p>
         </div>
       </div>
 
@@ -378,9 +450,10 @@
       </section>
 
       <section class="panel" id="system" aria-labelledby="system-title">
+        <span id="flash" class="anchor-target" aria-hidden="true"></span>
         <span class="section-kicker">FIRMWARE 2.50.0</span>
         <h2 id="system-title" tabindex="-1">安裝或更新系統</h2>
-        <p>適用於高彩觸控圓屏口袋主機（1.75 吋圓形 AMOLED）。升級後即可享有<strong>主畫面長按寵物 0.6 秒直接語音對話</strong>、<strong>30 秒無操作自動關閉 Wi-Fi 超省電</strong>，以及<strong>完整 5,400+ 繁體中文字庫</strong>（清晰 24×24 點陣字體），同時支援機上切換「設定 → Wi-Fi 網路」與多款互動小遊戲。</p>
+        <p>適用於高彩觸控圓屏口袋主機（1.75 吋圓形 AMOLED）。升級後即可享有<strong>免電腦機上切換 15 款寵物</strong>、<strong>多輪記憶 AI 語音對話（30 秒自動斷網省電）</strong>、<strong>即時電量與充電狀態顯示</strong>，以及<strong>完整 5,400+ 繁體中文字庫</strong>（清晰 24×24 點陣字體）。</p>
         <div class="setup-actions">
           <div id="system-activation"></div>
         </div>
