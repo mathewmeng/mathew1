@@ -49,6 +49,9 @@ const PET_THEMES = {
   "berry-mochi": { label: "草莓麻糬貓" },
   "cyber-bot": { label: "霓虹賽博機" },
   "cloud-capy": { label: "雲朵小水豚" },
+  "shiba-astro": { label: "星際柴犬" },
+  "mint-dino": { label: "薄荷恐龍" },
+  "pixel-sprite": { label: "像素精靈" },
   robot: { label: "經典機器人" },
 };
 
@@ -254,6 +257,212 @@ function drawPetScreen(ctx, r, petId, t) {
     ctx.beginPath();
     ctx.ellipse(r * 0.05, -r * 0.58 + orangeBob, r * 0.09, r * 0.045, -0.35, 0, Math.PI * 2);
     ctx.fill();
+  } else if (petId === "shiba-astro") {
+    // Starry deep-space backdrop
+    const bg = ctx.createRadialGradient(0, -r * 0.2, r * 0.1, 0, 0, r);
+    bg.addColorStop(0, "#1e293b");
+    bg.addColorStop(0.65, "#0f172a");
+    bg.addColorStop(1, "#060916");
+    ctx.fillStyle = bg;
+    ctx.fillRect(-r, -r, r * 2, r * 2);
+
+    // Twinkling stars
+    const stars = [
+      [-0.65, -0.58, 0.032], [0.64, -0.52, 0.028], [-0.72, 0.12, 0.024],
+      [0.7, 0.24, 0.03], [-0.35, -0.78, 0.022], [0.38, -0.74, 0.026],
+    ];
+    for (let i = 0; i < stars.length; i++) {
+      const [sx, sy, sr] = stars[i];
+      const alpha = 0.45 + 0.55 * Math.abs(Math.sin(t * 2.2 + i * 1.4));
+      ctx.fillStyle = `rgba(254, 240, 138, ${alpha.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(sx * r, sy * r, sr * r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Pointy Shiba ears with subtle twitch
+    const earTwitch = Math.sin(t * 3.6) * (r * 0.025);
+    for (const sx of [-1, 1]) {
+      ctx.fillStyle = "#f59e0b";
+      ctx.beginPath();
+      ctx.moveTo(sx * r * 0.2, -r * 0.42 + bob);
+      ctx.lineTo(sx * r * 0.54, -r * 0.72 + bob + (sx > 0 ? earTwitch : -earTwitch));
+      ctx.lineTo(sx * r * 0.56, -r * 0.24 + bob);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#fef3c7";
+      ctx.beginPath();
+      ctx.moveTo(sx * r * 0.27, -r * 0.4 + bob);
+      ctx.lineTo(sx * r * 0.47, -r * 0.6 + bob + (sx > 0 ? earTwitch : -earTwitch));
+      ctx.lineTo(sx * r * 0.49, -r * 0.29 + bob);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Golden Shiba head
+    ctx.fillStyle = "#f59e0b";
+    ctx.beginPath();
+    ctx.ellipse(0, r * 0.04 + bob, r * 0.62, r * 0.54, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Cream Shiba lower face & eyebrows
+    ctx.fillStyle = "#fffbeb";
+    ctx.beginPath();
+    ctx.ellipse(0, r * 0.2 + bob, r * 0.54, r * 0.34, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(-r * 0.22, -r * 0.16 + bob, r * 0.09, r * 0.055, -0.2, 0, Math.PI * 2);
+    ctx.ellipse(r * 0.22, -r * 0.16 + bob, r * 0.09, r * 0.055, 0.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Eyes
+    ctx.fillStyle = "#1c1917";
+    for (const sx of [-1, 1]) {
+      ctx.save();
+      ctx.translate(sx * r * 0.24, -r * 0.01 + bob);
+      ctx.scale(1, eyeScaleY);
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.1, 0, Math.PI * 2);
+      ctx.fill();
+      if (!isBlinking) {
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(-r * 0.03, -r * 0.035, r * 0.035, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#1c1917";
+      }
+      ctx.restore();
+    }
+
+    // Nose & happy Shiba smile
+    ctx.fillStyle = "#292524";
+    ctx.beginPath();
+    ctx.ellipse(0, r * 0.1 + bob, r * 0.075, r * 0.05, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#451a03";
+    ctx.lineWidth = r * 0.04;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.arc(-r * 0.065, r * 0.16 + bob, r * 0.065, 0.15, Math.PI - 0.15);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(r * 0.065, r * 0.16 + bob, r * 0.065, 0.15, Math.PI - 0.15);
+    ctx.stroke();
+
+    // Translucent glass space helmet ring & highlight
+    ctx.strokeStyle = "rgba(125, 211, 252, 0.72)";
+    ctx.lineWidth = r * 0.055;
+    ctx.beginPath();
+    ctx.arc(0, r * 0.02 + bob * 0.5, r * 0.76, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.5)";
+    ctx.lineWidth = r * 0.04;
+    ctx.beginPath();
+    ctx.arc(0, r * 0.02 + bob * 0.5, r * 0.68, Math.PI * 1.12, Math.PI * 1.48);
+    ctx.stroke();
+  } else if (petId === "mint-dino") {
+    // Soft pastel mint background
+    const bg = ctx.createRadialGradient(0, -r * 0.25, r * 0.1, 0, 0, r);
+    bg.addColorStop(0, "#d1fae5");
+    bg.addColorStop(0.68, "#6ee7b7");
+    bg.addColorStop(1, "#34d399");
+    ctx.fillStyle = bg;
+    ctx.fillRect(-r, -r, r * 2, r * 2);
+
+    // Cute rounded dorsal ridges at top
+    ctx.fillStyle = "#059669";
+    for (const [rx, ry, rad] of [[-0.24, -0.74, 0.15], [0, -0.82, 0.17], [0.24, -0.74, 0.15]]) {
+      ctx.beginPath();
+      ctx.arc(rx * r, ry * r + bob * 0.8, rad * r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Rosy peach cheeks + tiny freckles
+    ctx.fillStyle = "rgba(251, 113, 133, 0.4)";
+    ctx.beginPath();
+    ctx.ellipse(-r * 0.5, r * 0.12 + bob, r * 0.16, r * 0.1, 0, 0, Math.PI * 2);
+    ctx.ellipse(r * 0.5, r * 0.12 + bob, r * 0.16, r * 0.1, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#047857";
+    for (const sx of [-1, 1]) {
+      ctx.beginPath();
+      ctx.arc(sx * r * 0.44, r * 0.08 + bob, r * 0.024, 0, Math.PI * 2);
+      ctx.arc(sx * r * 0.54, r * 0.11 + bob, r * 0.024, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Big glossy dino eyes
+    ctx.fillStyle = "#064e3b";
+    for (const sx of [-1, 1]) {
+      ctx.save();
+      ctx.translate(sx * r * 0.31, -r * 0.08 + bob);
+      ctx.scale(1, eyeScaleY);
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.145, 0, Math.PI * 2);
+      ctx.fill();
+      if (!isBlinking) {
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(-r * 0.04, -r * 0.05, r * 0.052, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#064e3b";
+      }
+      ctx.restore();
+    }
+
+    // Big cheerful open dino grin
+    ctx.fillStyle = "#fb7185";
+    ctx.beginPath();
+    ctx.arc(0, r * 0.18 + bob, r * 0.22, 0, Math.PI);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "#064e3b";
+    ctx.lineWidth = r * 0.045;
+    ctx.stroke();
+  } else if (petId === "pixel-sprite") {
+    // Retro 8-bit arcade deep navy + scanlines
+    ctx.fillStyle = "#090d24";
+    ctx.fillRect(-r, -r, r * 2, r * 2);
+    const px = Math.max(4, Math.round(r * 0.11));
+
+    // Subtle CRT scanlines
+    ctx.fillStyle = "rgba(56, 189, 248, 0.08)";
+    for (let y = -r; y < r; y += px * 0.85) {
+      ctx.fillRect(-r, y, r * 2, 2);
+    }
+
+    const pBob = Math.round(bob / (px * 0.5)) * (px * 0.5);
+    ctx.shadowColor = "#22d3ee";
+    ctx.shadowBlur = 10;
+    ctx.fillStyle = "#22d3ee";
+
+    // Blocky 8-bit neon pixel eyes
+    for (const sx of [-1, 1]) {
+      const ex = sx * px * 2.8 - px * 1.5;
+      const ey = -px * 1.4 + pBob;
+      if (isBlinking) {
+        ctx.fillRect(ex, ey + px, px * 3, px);
+      } else {
+        ctx.fillRect(ex, ey, px * 3, px * 3);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(ex + px * 0.4, ey + px * 0.4, px, px);
+        ctx.fillStyle = "#22d3ee";
+      }
+    }
+
+    // Neon pink pixel blush squares
+    ctx.shadowColor = "#f472b6";
+    ctx.fillStyle = "#f472b6";
+    ctx.fillRect(-px * 5.2, px * 1.8 + pBob, px * 1.4, px);
+    ctx.fillRect(px * 3.8, px * 1.8 + pBob, px * 1.4, px);
+
+    // Pixel smile
+    ctx.shadowColor = "#a3e635";
+    ctx.fillStyle = "#a3e635";
+    ctx.fillRect(-px * 1.5, px * 2.4 + pBob, px, px * 0.9);
+    ctx.fillRect(-px * 0.5, px * 3.1 + pBob, px, px * 0.9);
+    ctx.fillRect(px * 0.5, px * 2.4 + pBob, px, px * 0.9);
+    ctx.shadowBlur = 0;
   } else {
     // Classic Robot (true-black OLED)
     ctx.fillStyle = "#070910";

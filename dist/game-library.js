@@ -1,4 +1,4 @@
-import { storeGames } from "./store-games.js?v=2.40.0";
+import { storeGames } from "./store-games.js?v=2.50.0";
 
 const connectButton = document.querySelector("#game-connect");
 const petInstallButtons = document.querySelectorAll("[data-pet-theme]");
@@ -268,6 +268,14 @@ function art(game) {
     const dice = el("span", "lucky-dice-art");
     for (let i = 0; i < 5; i++) dice.append(el("i"));
     visual.append(dice);
+  } else if (game.id === "tilt-marble") {
+    const marble = el("span", "tilt-marble-art");
+    marble.append(el("i"));
+    visual.append(marble);
+  } else if (game.id === "reflex-zap") {
+    visual.append(el("span", "reflex-zap-art", "⚡"));
+  } else if (game.id === "breath-glow") {
+    visual.append(el("span", "breath-glow-art"));
   } else if (game.id === "family-mail") {
     visual.append(el("span", "family-mail-art", "✉"));
   } else if (game.id === "lunch-wheel") {
