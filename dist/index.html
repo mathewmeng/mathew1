@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#F7F8FC">
   <title>圓屏遊戲商店 · 你的隨身圓屏寵物機</title>
   <link rel="icon" href="./icon.png">
-  <link rel="stylesheet" href="./style.css?v=2.52.0">
+  <link rel="stylesheet" href="./style.css?v=2.53.0">
   <script type="module" src="./app.js?v=2.50.0"></script>
   <script type="module" src="./pet-preview.js"></script>
   <script type="module" src="./game-library.js?v=2.51.0"></script>
@@ -106,7 +106,7 @@
     </section>
 
     <!-- Flagship Upgrades Highlight Strip -->
-    <section class="highlights-band" aria-labelledby="highlights-title">
+    <section id="highlights" class="highlights-band" aria-labelledby="highlights-title">
       <div class="highlights-head">
         <span class="section-kicker">FLAGSHIP UPGRADES</span>
         <h2 id="highlights-title">最新旗艦升級亮點</h2>
@@ -152,6 +152,108 @@
           <h3>即時電量顯示</h3>
           <p>圓屏選單與設定直接顯示<strong>剩餘電量與充電狀態</strong>，帶出門與上課更安心。</p>
           <a class="highlight-link" href="#flash">立即升級系統 <span aria-hidden="true">→</span></a>
+        </article>
+      </div>
+    </section>
+
+    <!-- Quick Gesture Guide Cheat Sheet -->
+    <section id="gestures" class="gestures-band" aria-labelledby="gestures-title">
+      <div class="gestures-head">
+        <div class="gestures-title-group">
+          <span class="section-kicker">QUICK GESTURE GUIDE</span>
+          <h2 id="gestures-title">互動手勢速查卡</h2>
+        </div>
+        <p class="gestures-note">家長、老師與學生一卡看懂日常操作</p>
+      </div>
+      <div class="gestures-grid">
+        <article class="gesture-card">
+          <div class="gesture-top">
+            <div class="gesture-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20.5s-7-4.35-7-10.1A4.1 4.1 0 0 1 9.1 6.3c1.35 0 2.5.68 2.9 1.72.4-1.04 1.55-1.72 2.9-1.72A4.1 4.1 0 0 1 19 10.4c0 5.75-7 10.1-7 10.1Z"></path>
+              </svg>
+            </div>
+            <span class="gesture-tag">觸控 · 倒置</span>
+          </div>
+          <div class="gesture-body">
+            <h3>輕點摸頭 / 揉臉</h3>
+            <p>點額頭或臉頰觸發臉紅與愛心好感度；把主機倒過來還會頭暈轉圈！</p>
+          </div>
+        </article>
+
+        <article class="gesture-card">
+          <div class="gesture-top">
+            <div class="gesture-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="3" width="6" height="11" rx="3"></rect>
+                <path d="M5.5 11a6.5 6.5 0 0 0 13 0"></path>
+                <path d="M12 17.5V21"></path>
+                <path d="M8.5 21h7"></path>
+              </svg>
+            </div>
+            <span class="gesture-tag">雙麥克風</span>
+          </div>
+          <div class="gesture-body">
+            <h3>雙麥聲控互動</h3>
+            <p>對著吹氣、拍手、大喊或從左右說話，寵物會轉頭看你並做出專屬反應。</p>
+          </div>
+        </article>
+
+        <article class="gesture-card">
+          <div class="gesture-top">
+            <div class="gesture-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3a9 9 0 1 1-6.36 2.64"></path>
+                <circle cx="12" cy="12" r="3.2"></circle>
+                <path d="M12 3v2.5"></path>
+              </svg>
+            </div>
+            <span class="gesture-tag">AI 語音</span>
+          </div>
+          <div class="gesture-body">
+            <h3>長按 0.6 秒喚醒 AI</h3>
+            <p>外圈青色進度環充滿後即可說話，支援多輪追問，30 秒自動斷網省電。</p>
+          </div>
+        </article>
+
+        <article class="gesture-card">
+          <div class="gesture-top">
+            <div class="gesture-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 4v16"></path>
+                <path d="m7.5 8.5 4.5-4.5 4.5 4.5"></path>
+                <path d="m7.5 15.5 4.5 4.5 4.5-4.5"></path>
+              </svg>
+            </div>
+            <span class="gesture-tag">手勢導覽</span>
+          </div>
+          <div class="gesture-body">
+            <h3>上滑開選單 / 下滑秒回</h3>
+            <p>上滑開啟「全部／遊戲／工具」分類選單，下滑瞬間回到大臉寵物。</p>
+          </div>
+        </article>
+
+        <article class="gesture-card">
+          <div class="gesture-top">
+            <div class="gesture-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3.5"></circle>
+                <path d="M12 3v2.2"></path>
+                <path d="M12 18.8V21"></path>
+                <path d="M3 12h2.2"></path>
+                <path d="M18.8 12H21"></path>
+                <path d="m5.64 5.64 1.56 1.56"></path>
+                <path d="m16.8 16.8 1.56 1.56"></path>
+                <path d="m18.36 5.64-1.56 1.56"></path>
+                <path d="m7.2 16.8-1.56 1.56"></path>
+              </svg>
+            </div>
+            <span class="gesture-tag">設定 · 省電</span>
+          </div>
+          <div class="gesture-body">
+            <h3>機上換裝 &amp; 智慧調暗</h3>
+            <p>進「設定」免電腦即時預覽切換 15 款寵物；閒置 45 秒自動微光省電，一碰即醒！</p>
+          </div>
         </article>
       </div>
     </section>

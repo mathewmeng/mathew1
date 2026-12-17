@@ -322,7 +322,8 @@ body {
   gap: 0.2rem 0.7rem;
 }
 .quickstart-head h2,
-.highlights-head h2 {
+.highlights-head h2,
+.gestures-head h2 {
   margin: 0;
   font-size: clamp(1.18rem, 2vw, 1.38rem);
   font-weight: 800;
@@ -506,6 +507,112 @@ body {
   outline: 2px solid var(--brand);
   outline-offset: 2px;
   border-radius: 4px;
+}
+
+/* Quick Gesture Guide Cheat Sheet */
+.gestures-band {
+  padding: 1.45rem 1.55rem;
+  margin-bottom: 2rem;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+.gestures-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
+  margin-bottom: 1.05rem;
+}
+.gestures-title-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.7rem;
+}
+.gestures-note {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-subtle);
+}
+.gestures-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.85rem;
+  align-items: stretch;
+}
+.gesture-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  height: 100%;
+  padding: 1rem 1rem 1.05rem;
+  border-radius: 16px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  transition: border-color 0.18s ease, box-shadow 0.2s ease, transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.18s ease;
+}
+.gesture-card:hover {
+  transform: translateY(-2px);
+  background: var(--surface);
+  border-color: var(--brand-border);
+  box-shadow: var(--shadow-md);
+}
+.gesture-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+}
+.gesture-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: var(--brand-soft);
+  border: 1px solid var(--brand-border);
+  color: var(--brand);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.gesture-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.52rem;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--ink-subtle);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.gesture-card:hover .gesture-tag {
+  background: var(--brand-soft);
+  border-color: var(--brand-border);
+  color: var(--brand);
+}
+.gesture-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.36rem;
+}
+.gesture-card h3 {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+  color: var(--ink);
+}
+.gesture-card p {
+  margin: 0;
+  font-size: 0.83rem;
+  line-height: 1.54;
+  color: var(--ink-muted);
 }
 
 .anchor-target {
@@ -1397,6 +1504,15 @@ dialog::backdrop {
 
 [hidden] { display: none !important; }
 
+@media (max-width: 1060px) {
+  .gestures-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .gesture-card:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (max-width: 1024px) {
   .quest-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1419,7 +1535,8 @@ dialog::backdrop {
     gap: 1.8rem;
   }
   .hero-art { order: -1; }
-  .highlights-band {
+  .highlights-band,
+  .gestures-band {
     padding: 1.25rem;
   }
 }
@@ -1433,10 +1550,14 @@ dialog::backdrop {
     padding: 1.25rem;
     border-radius: 20px;
   }
+  .gestures-grid,
   .quest-grid,
   .store-grid,
   .theme-grid {
     grid-template-columns: 1fr;
+  }
+  .gesture-card:last-child {
+    grid-column: auto;
   }
   .hero-actions .button {
     flex: 1 1 auto;
@@ -1459,6 +1580,7 @@ dialog::backdrop {
   .quick-arrow,
   .highlight-card,
   .highlight-link,
+  .gesture-card,
   .game-card,
   .theme-card,
   .robot {
