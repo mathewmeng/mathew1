@@ -470,103 +470,184 @@ body {
 
 .mascot-ring {
   position: relative;
-  padding: 18px;
+  padding: 20px;
   border-radius: 50%;
-  background: var(--puck-bg);
-  border: 2px solid var(--puck-border);
+  /* Multi-layered 3D matte ceramic / pearl-white molded housing with top-left studio lighting */
+  background:
+    radial-gradient(circle at 26% 20%, rgba(255, 255, 255, 1) 0%, rgba(248, 250, 254, 0.98) 32%, rgba(229, 235, 244, 0.98) 68%, rgba(203, 214, 229, 1) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
   box-shadow:
-    0 24px 52px rgba(6, 59, 99, 0.14),
-    0 10px 22px var(--brand-shadow),
-    0 0 0 1px var(--puck-ring),
-    inset 0 3px 8px rgba(255, 255, 255, 0.96),
-    inset 0 -8px 16px rgba(6, 59, 99, 0.08);
+    /* Soft directional tabletop contact + ambient studio shadow */
+    0 34px 58px -12px rgba(6, 59, 99, 0.28),
+    0 16px 28px -6px rgba(6, 59, 99, 0.18),
+    0 6px 14px rgba(0, 146, 221, 0.12),
+    /* Outer physical rim edge */
+    0 0 0 1px rgba(6, 59, 99, 0.14),
+    /* Top-left bright ceramic bevel highlight */
+    inset 4px 5px 10px rgba(255, 255, 255, 0.98),
+    inset 1px 1px 2px rgba(255, 255, 255, 1),
+    /* Bottom-right ambient occlusion + subtle Bay-Blue bounce light */
+    inset -8px -12px 20px rgba(6, 59, 99, 0.18),
+    inset -3px -5px 10px rgba(0, 146, 221, 0.16);
   transition: box-shadow 0.35s ease, transform 0.3s var(--spring);
 }
-.mascot-ring::after {
-  content: "✦";
-  position: absolute;
-  top: 4px;
-  right: 8px;
-  font-size: 1.25rem;
-  line-height: 1;
-  color: var(--sparkle-color);
-  pointer-events: none;
-  text-shadow: 0 2px 8px var(--brand-shadow);
-}
+/* Subtle outer specular rim sheen along top-left curvature */
 .mascot-ring::before {
-  content: "✦";
+  content: "";
   position: absolute;
-  bottom: 12px;
-  left: 6px;
-  font-size: 0.95rem;
-  line-height: 1;
-  color: var(--accent-bg);
-  text-shadow: 0 0 3px rgba(0, 146, 221, 0.72);
+  inset: 3px;
+  border-radius: 50%;
   pointer-events: none;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.08) 34%, transparent 56%, rgba(0, 146, 221, 0.08) 100%);
+  mask: radial-gradient(circle at 50% 50%, transparent 93%, #000 97%);
+  -webkit-mask: radial-gradient(circle at 50% 50%, transparent 93%, #000 97%);
 }
+/* Subtle tabletop ground bounce halo */
+.mascot-ring::after {
+  content: "";
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: -16px;
+  height: 22px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(6, 59, 99, 0.24) 0%, rgba(0, 146, 221, 0.08) 52%, transparent 76%);
+  filter: blur(6px);
+  z-index: -1;
+}
+
+/* Recessed dual-mic acoustic pinholes on top bezel rim (12 o'clock) */
+.puck-mics {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+  z-index: 4;
+}
+.puck-mics i {
+  display: block;
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #374151 0%, #0b111c 75%);
+  box-shadow:
+    inset 0 1px 1.5px rgba(0, 0, 0, 0.92),
+    0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+/* Tactile matte-metallic side button protruding at 3 o'clock */
+.puck-side-btn {
+  position: absolute;
+  top: 50%;
+  right: -7px;
+  transform: translateY(-50%);
+  width: 9px;
+  height: 48px;
+  border-radius: 2px 6px 6px 2px;
+  pointer-events: none;
+  z-index: -1;
+  background: linear-gradient(
+    180deg,
+    #f1f5f9 0%,
+    #cbd5e1 18%,
+    #e2e8f0 46%,
+    #94a3b8 84%,
+    #64748b 100%
+  );
+  border: 1px solid rgba(15, 23, 42, 0.2);
+  border-left: none;
+  box-shadow:
+    3px 4px 10px rgba(6, 59, 99, 0.22),
+    inset -1.5px 0 2px rgba(255, 255, 255, 0.7),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.85),
+    inset 0 -2px 2px rgba(15, 23, 42, 0.28);
+}
+
 .mascot-ring[data-aura="cyan"] {
   box-shadow:
-    0 24px 52px rgba(0, 146, 221, 0.24),
-    0 0 0 4px rgba(56, 189, 248, 0.78),
-    0 0 36px rgba(56, 189, 248, 0.52),
-    inset 0 3px 8px rgba(255, 255, 255, 0.98);
+    0 34px 58px -12px rgba(0, 146, 221, 0.3),
+    0 0 0 3px rgba(56, 189, 248, 0.72),
+    0 0 36px rgba(56, 189, 248, 0.48),
+    inset 4px 5px 10px rgba(255, 255, 255, 0.98),
+    inset -8px -12px 20px rgba(6, 59, 99, 0.16);
 }
 .mascot-ring[data-aura="mint"] {
   box-shadow:
-    0 24px 52px rgba(129, 211, 168, 0.28),
-    0 0 0 4px rgba(129, 211, 168, 0.82),
-    0 0 32px rgba(129, 211, 168, 0.55),
-    inset 0 3px 8px rgba(255, 255, 255, 0.98);
+    0 34px 58px -12px rgba(16, 185, 129, 0.26),
+    0 0 0 3px rgba(52, 211, 153, 0.78),
+    0 0 32px rgba(52, 211, 153, 0.48),
+    inset 4px 5px 10px rgba(255, 255, 255, 0.98),
+    inset -8px -12px 20px rgba(6, 59, 99, 0.16);
 }
 .mascot-ring[data-aura="indigo"] {
   box-shadow:
-    0 24px 52px var(--brand-shadow),
-    0 0 0 4px var(--brand),
-    0 0 32px var(--brand-shadow),
-    inset 0 3px 8px rgba(255, 255, 255, 0.98);
+    0 34px 58px -12px rgba(79, 70, 229, 0.28),
+    0 0 0 3px rgba(99, 102, 241, 0.78),
+    0 0 32px rgba(99, 102, 241, 0.44),
+    inset 4px 5px 10px rgba(255, 255, 255, 0.98),
+    inset -8px -12px 20px rgba(6, 59, 99, 0.16);
 }
 
 .robot {
   position: relative;
+  display: block;
   width: min(296px, 72vw);
   height: min(296px, 72vw);
   padding: 0;
   border-radius: 50%;
-  border: 9px solid var(--bezel-color);
-  background: var(--oled-black);
+  /* Deep recessed glossy black 2.5D curved AMOLED glass bezel */
+  border: 11px solid #0c111a;
+  background: #04070d;
   box-shadow:
-    0 0 0 1.5px var(--border-strong),
-    0 12px 26px rgba(6, 59, 99, 0.22),
-    inset 0 0 22px rgba(0, 0, 0, 0.85);
+    /* Chamfered recessed housing seat lip */
+    0 0 0 1.5px rgba(15, 23, 42, 0.22),
+    0 2px 0 1px rgba(255, 255, 255, 0.85),
+    0 -2px 4px rgba(6, 59, 99, 0.22),
+    /* Deep inner glass recess */
+    inset 0 0 24px rgba(0, 0, 0, 0.92),
+    0 10px 22px rgba(6, 59, 99, 0.22);
   cursor: pointer;
   overflow: hidden;
   transition: transform 0.28s var(--spring), box-shadow 0.25s ease;
 }
 .robot:hover {
-  transform: scale(1.025);
+  transform: scale(1.022);
   box-shadow:
-    0 0 0 2.5px var(--brand),
-    0 18px 36px var(--brand-shadow);
+    0 0 0 2px rgba(0, 146, 221, 0.55),
+    0 2px 0 1px rgba(255, 255, 255, 0.9),
+    inset 0 0 24px rgba(0, 0, 0, 0.92),
+    0 16px 32px rgba(6, 59, 99, 0.26);
 }
-.robot:active { transform: scale(0.97); }
+.robot:active { transform: scale(0.975); }
 .robot.is-popping {
   animation: toyPop 0.38s var(--spring);
 }
 @keyframes toyPop {
   0% { transform: scale(0.94); }
-  55% { transform: scale(1.05); }
+  55% { transform: scale(1.045); }
   100% { transform: scale(1); }
 }
 
-.robot-screen { display: block; width: 100%; height: 100%; background: var(--oled-black); }
+.robot-screen { display: block; width: 100%; height: 100%; background: #04070d; border-radius: 50%; }
 .robot-glass {
   position: absolute;
   inset: 0;
   border-radius: 50%;
   pointer-events: none;
+  /* Delicate 2.5D curved AMOLED glass glare reflection + soft rim fresnel + edge depth */
   background:
-    radial-gradient(ellipse 68% 36% at 38% 14%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.05) 52%, transparent 72%),
-    radial-gradient(circle at 50% 50%, transparent 74%, rgba(0, 0, 0, 0.2) 100%);
+    radial-gradient(ellipse 64% 28% at 34% 11%, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.08) 44%, transparent 72%),
+    linear-gradient(128deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.02) 26%, transparent 44%),
+    radial-gradient(ellipse 46% 18% at 68% 92%, rgba(165, 224, 255, 0.12) 0%, transparent 66%),
+    radial-gradient(circle at 50% 50%, transparent 75%, rgba(0, 0, 0, 0.26) 94%, rgba(0, 0, 0, 0.54) 100%);
+  box-shadow:
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.32),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.62);
 }
 
 /* Symmetric 2x2 Hardware Deck */
