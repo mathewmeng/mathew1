@@ -9,7 +9,7 @@ const SHELL_COLORS = {
     mid: "#dce3ee",
     dark: "#94a3b8",
     rim: "#cbd5e1",
-    accent: "#4f46e5",
+    accent: "#0092dd",
     standDark: "#cbd5e1",
   },
   indigo: {
@@ -618,12 +618,20 @@ export function initShellStudio() {
     ctx.scale(dpr, dpr);
     ctx.clearRect(0, 0, cssW, cssH);
 
-    // Recessed dark industrial-design studio spotlight backdrop
-    const bgGrad = ctx.createRadialGradient(cssW * 0.5, cssH * 0.24, 18, cssW * 0.5, cssH * 0.52, cssW * 0.72);
-    bgGrad.addColorStop(0, "rgba(79, 70, 229, 0.22)");
-    bgGrad.addColorStop(0.45, "rgba(15, 23, 42, 0.08)");
-    bgGrad.addColorStop(1, "rgba(2, 6, 23, 0.55)");
+    // Recessed deep-bay ocean studio spotlight backdrop (#053357 → #0A4A7A)
+    const bgGrad = ctx.createRadialGradient(cssW * 0.5, cssH * 0.24, 18, cssW * 0.5, cssH * 0.54, cssW * 0.78);
+    bgGrad.addColorStop(0, "rgba(10, 74, 122, 0.92)");
+    bgGrad.addColorStop(0.52, "rgba(5, 51, 87, 0.88)");
+    bgGrad.addColorStop(1, "rgba(3, 30, 54, 0.96)");
     ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, cssW, cssH);
+
+    // Subtle bay-blue & butter-cream top rim glow
+    const rimGrad = ctx.createRadialGradient(cssW * 0.5, 0, 8, cssW * 0.5, cssH * 0.16, cssW * 0.62);
+    rimGrad.addColorStop(0, "rgba(0, 146, 221, 0.34)");
+    rimGrad.addColorStop(0.55, "rgba(255, 252, 185, 0.08)");
+    rimGrad.addColorStop(1, "rgba(0, 146, 221, 0)");
+    ctx.fillStyle = rimGrad;
     ctx.fillRect(0, 0, cssW, cssH);
 
     // Subtle 120x120mm build plate grid hint at bottom
@@ -637,13 +645,13 @@ export function initShellStudio() {
     const cosP = Math.cos(state.pitch);
     const sinP = Math.sin(state.pitch);
 
-    // Contact shadow on dark studio floor
+    // Contact shadow on ocean studio floor
     ctx.save();
     const shadowY = state.mode === "desktop" ? cy + radius * 1.24 : cy + radius * 1.18;
     const shadowGrad = ctx.createRadialGradient(cx + sinY * 14, shadowY, 8, cx + sinY * 14, shadowY, radius * 1.15);
-    shadowGrad.addColorStop(0, "rgba(2, 6, 23, 0.72)");
-    shadowGrad.addColorStop(0.6, "rgba(2, 6, 23, 0.28)");
-    shadowGrad.addColorStop(1, "rgba(2, 6, 23, 0)");
+    shadowGrad.addColorStop(0, "rgba(2, 19, 36, 0.72)");
+    shadowGrad.addColorStop(0.6, "rgba(2, 19, 36, 0.28)");
+    shadowGrad.addColorStop(1, "rgba(2, 19, 36, 0)");
     ctx.fillStyle = shadowGrad;
     ctx.beginPath();
     ctx.ellipse(cx + sinY * 14, shadowY, radius * 1.08, radius * 0.25, 0, 0, Math.PI * 2);

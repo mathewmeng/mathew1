@@ -1226,8 +1226,7 @@ function drawThoughtCloud(t) {
 
   // Bouncing • • • dots
   ctx.shadowBlur = 0;
-  const activeTheme = document.documentElement.dataset.theme;
-  const dotColor = activeTheme === "bay" ? "#0092DD" : "#FE8A9A";
+  const dotColor = "#0092DD";
   for (let i = 0; i < 3; i++) {
     const dy = Math.sin(t * 0.012 - i * 0.9) * 4;
     ctx.fillStyle = dotColor;
@@ -1431,63 +1430,5 @@ function initBentoPersonas() {
   });
 }
 
-// Floating Art-Directed Theme Switcher (Theme A: peach / Theme B: bay)
-function initThemeSwitcher() {
-  const root = document.documentElement;
-  const switcher = document.querySelector("#theme-switcher");
-  const metaTheme = document.querySelector('meta[name="theme-color"]');
-  const STORAGE_KEY = "amoled-store-theme";
-
-  const normalize = (val) => (val === "bay" ? "bay" : "peach");
-
-  const applyTheme = (nextTheme, { persist = true, updateUrl = false, silent = false } = {}) => {
-    const theme = normalize(nextTheme);
-    root.dataset.theme = theme;
-    if (metaTheme) {
-      metaTheme.setAttribute("content", theme === "bay" ? "#FFFCB9" : "#FFF0E7");
-    }
-    if (persist) {
-      try {
-        localStorage.setItem(STORAGE_KEY, theme);
-      } catch {}
-    }
-    if (updateUrl) {
-      try {
-        const url = new URL(window.location.href);
-        url.searchParams.set("theme", theme);
-        window.history.replaceState({}, "", url.toString());
-      } catch {}
-    }
-    if (switcher) {
-      switcher.querySelectorAll("[data-set-theme]").forEach((btn) => {
-        btn.setAttribute("aria-pressed", String(btn.dataset.setTheme === theme));
-      });
-    }
-    if (!silent) playSfx("switch");
-  };
-
-  // Sync initial state from URL > localStorage > default ("peach")
-  let initial = root.dataset.theme || "peach";
-  try {
-    const q = new URLSearchParams(window.location.search).get("theme");
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (q === "peach" || q === "bay") initial = q;
-    else if (saved === "peach" || saved === "bay") initial = saved;
-    else initial = "peach";
-  } catch {}
-  applyTheme(initial, { persist: true, updateUrl: false, silent: true });
-
-  if (switcher) {
-    switcher.querySelectorAll("[data-set-theme]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const target = btn.dataset.setTheme;
-        if (!target || root.dataset.theme === target) return;
-        applyTheme(target, { persist: true, updateUrl: true, silent: false });
-      });
-    });
-  }
-}
-
-initThemeSwitcher();
 initBentoPersonas();
 initScrollReveal();
