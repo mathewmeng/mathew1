@@ -54,15 +54,134 @@ const TAU = Math.PI * 2;
 const CX = 233;
 const CY = 233;
 
+// Exact RGB565 -> RGB888 Hex conversion matching physical AMOLED firmware
+const rgb565Cache = new Map();
+function rgb565(c) {
+  let hex = rgb565Cache.get(c);
+  if (hex) return hex;
+  const r = Math.round(((c >> 11) & 0x1f) * 255 / 31);
+  const g = Math.round(((c >> 5) & 0x3f) * 255 / 63);
+  const b = Math.round((c & 0x1f) * 255 / 31);
+  hex = "#" + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1);
+  rgb565Cache.set(c, hex);
+  return hex;
+}
+
+function mix565(first, last, amount) {
+  const a = clamp(amount, 0, 1);
+  const mix = (x, y) => Math.trunc(x + (y - x) * a + 0.5);
+  return (mix((first >> 11) & 31, (last >> 11) & 31) << 11) |
+         (mix((first >> 5) & 63, (last >> 5) & 63) << 5) |
+         mix(first & 31, last & 31);
+}
+
+// Firmware UI palette constants (NewApps.cpp / Apps.cpp / MascotFace.cpp)
+const C_BLACK = 0x0000;
+const C_WHITE = 0xffff;
+const C_CREAM = 0xf7be;
+const C_RIM = 0x2946;
+const C_CYAN = 0x07ff;
+const C_GOLD = 0xffe0;
+const C_MINT = 0x57f0;
+const C_VIOLET = 0x9b5f;
+const C_DEEP_BG = 0x0843; // #080819
+const C_CARD_BG = 0x18e6; // #191c31
+const C_BADGE_RING = 0x3190;
+const C_SWIPE_BAR = 0x3188;
+const C_PUDDING_INK = 0x4186;
+const C_PUDDING_GOLD = 0xff08;
+
+const PAL_COOL = { outer: 0x0086, inner: 0x2335, light: 0xf7ff };
+const PAL_WARM = { outer: 0x10a4, inner: 0x52a8, light: 0xffbc };
+const PAL_CORAL = { outer: 0x2081, inner: 0x9165, light: 0xff5b };
+
+// Low-level 466x466 Arduino_Canvas primitives
+function fillScreen(c) {
+  ctx.fillStyle = rgb565(c);
+  ctx.fillRect(0, 0, 466, 466);
+}
+
+function fillRect(x, y, w, h, c) {
+  ctx.fillStyle = rgb565(c);
+  ctx.fillRect(Math.trunc(x), Math.trunc(y), Math.trunc(w), Math.trunc(h));
+}
+
+function fillRoundRect(x, y, w, h, r, c) {
+  if (w <= 0 || h <= 0) return;
+  const rr = Math.max(0, Math.min(r, w / 2, h / 2));
+  ctx.fillStyle = rgb565(c);
+  ctx.beginPath();
+  ctx.roundRect(Math.trunc(x), Math.trunc(y), Math.trunc(w), Math.trunc(h), rr);
+  ctx.fill();
+}
+
+function drawRoundRect(x, y, w, h, r, c, lw = 1.5) {
+  if (w <= 0 || h <= 0) return;
+  const rr = Math.max(0, Math.min(r, w / 2, h / 2));
+  ctx.strokeStyle = rgb565(c);
+  ctx.lineWidth = lw;
+  ctx.beginPath();
+  ctx.roundRect(Math.trunc(x) + 0.5, Math.trunc(y) + 0.5, Math.trunc(w) - 1, Math.trunc(h) - 1, rr);
+  ctx.stroke();
+}
+
+function fillCircle(x, y, r, c) {
+  if (r <= 0) return;
+  ctx.fillStyle = rgb565(c);
+  ctx.beginPath();
+  ctx.arc(Math.trunc(x), Math.trunc(y), r, 0, TAU);
+  ctx.fill();
+}
+
+function drawCircle(x, y, r, c, lw = 1.4) {
+  if (r <= 0) return;
+  ctx.strokeStyle = rgb565(c);
+  ctx.lineWidth = lw;
+  ctx.beginPath();
+  ctx.arc(Math.trunc(x), Math.trunc(y), r, 0, TAU);
+  ctx.stroke();
+}
+
+function fillTriangle(x0, y0, x1, y1, x2, y2, c) {
+  ctx.fillStyle = rgb565(c);
+  ctx.beginPath();
+  ctx.moveTo(Math.trunc(x0), Math.trunc(y0));
+  ctx.lineTo(Math.trunc(x1), Math.trunc(y1));
+  ctx.lineTo(Math.trunc(x2), Math.trunc(y2));
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawLine(x0, y0, x1, y1, c, lw = 1.4) {
+  ctx.strokeStyle = rgb565(c);
+  ctx.lineWidth = lw;
+  ctx.beginPath();
+  ctx.moveTo(Math.trunc(x0) + 0.5, Math.trunc(y0) + 0.5);
+  ctx.lineTo(Math.trunc(x1) + 0.5, Math.trunc(y1) + 0.5);
+  ctx.stroke();
+}
+
+function drawFastHLine(x, y, w, c) {
+  ctx.fillStyle = rgb565(c);
+  ctx.fillRect(Math.trunc(x), Math.trunc(y), Math.trunc(w), 1);
+}
+
+function drawFastVLine(x, y, h, c) {
+  ctx.fillStyle = rgb565(c);
+  ctx.fillRect(Math.trunc(x), Math.trunc(y), 1, Math.trunc(h));
+}
+
 const PETS = [
   {
     id: "shiba-astro",
     name: "星際柴犬",
     badge: "太空探索家",
     accent: "#38bdf8",
+    darkBg: true,
+    bg565: 0x0865,
     lines: [
-      "汪！今天想一起探索哪個宇宙冷知識？✨",
-      "太空頭盔訊號滿格！長按我就能問任何問題喔 🚀",
+      "汪！太空頭盔訊號滿格，今天想一起探索哪個宇宙冷知識？",
+      "在國際太空站上，太空人一天可以看到十六次日出喔！",
     ],
   },
   {
@@ -70,9 +189,11 @@ const PETS = [
     name: "薄荷恐龍",
     badge: "元氣小恐龍",
     accent: "#10b981",
+    darkBg: false,
+    bg565: 0xcff7,
     lines: [
-      "嗷嗚～我是薄荷恐龍，隨時陪你玩！",
-      "今天也要像小恐龍一樣活力滿滿，一起挑戰體感遊戲吧 🦖",
+      "嗷嗚～我是薄荷恐龍，今天也要元氣滿滿一起挑戰體感遊戲！",
+      "別怕難題！深呼吸一口氣，小恐龍陪你大步向前闖關！",
     ],
   },
   {
@@ -80,9 +201,11 @@ const PETS = [
     name: "草莓麻糬貓",
     badge: "軟萌甜心",
     accent: "#f472b6",
+    darkBg: false,
+    bg565: 0xfd79,
     lines: [
-      "喵嗚～摸摸頭就能補充今日份甜度喔 🍓",
-      "呼嚕呼嚕…有我在桌上陪你，寫作業也不孤單！",
+      "喵嗚～摸摸我的頭就能補充今日份甜度，寫作業也不孤單喔！",
+      "呼嚕呼嚕…休息十分鐘喝口水，我就在桌上乖乖陪著你～",
     ],
   },
   {
@@ -90,9 +213,11 @@ const PETS = [
     name: "雲朵小水豚",
     badge: "療癒系大師",
     accent: "#38bdf8",
+    darkBg: false,
+    bg565: 0x867f,
     lines: [
-      "慢慢來～頂著小橘子陪你放鬆一下 🍊",
-      "深呼吸一口氣，橘子穩穩的，今天一切都會很順利～",
+      "慢慢來～頭頂的小橘子穩穩的，今天的一切都會很順利喔。",
+      "深呼吸、放鬆肩膀，跟我一起看看天空飄過的軟綿綿白雲吧～",
     ],
   },
   {
@@ -100,9 +225,11 @@ const PETS = [
     name: "像素精靈",
     badge: "8-bit 街機魂",
     accent: "#22d3ee",
+    darkBg: true,
+    bg565: 0x0823,
     lines: [
-      "BEEP! 8-bit 能量滿格，準備好闖關了嗎？🕹️",
-      "偵測到高能玩家！要不要來一場反應閃電 PK？⚡",
+      "BEEP! 8-bit 能量滿格！偵測到高能玩家，準備好闖關了嗎？",
+      "載入今日任務：先專心完成作業，再來一場反應閃電對決！",
     ],
   },
   {
@@ -110,9 +237,11 @@ const PETS = [
     name: "布丁電鼠",
     badge: "人氣電力王",
     accent: "#f59e0b",
+    darkBg: false,
+    bg565: C_PUDDING_GOLD,
     lines: [
-      "皮卡滋～電力 100%，來場反應閃電對決吧 ⚡",
-      "輕輕摸我會放電撒嬌，搖一搖還會冒出小火花喔！",
+      "皮卡滋～電力 100%！輕輕摸我會放電撒嬌，隨時幫你加油打氣！",
+      "發現好點子就像腦中閃過一道小閃電，快把它記下來吧！",
     ],
   },
   {
@@ -120,9 +249,11 @@ const PETS = [
     name: "霓虹賽博機",
     badge: "未來領航員",
     accent: "#38bdf8",
+    darkBg: true,
+    bg565: 0x0843,
     lines: [
-      "系統連線完成！今天要啟動哪項 STEAM 任務？🤖",
-      "聲波感測器已就緒，隨時待機為你解答科技謎題！",
+      "系統連線完成！聲波感測器已就緒，今天要啟動哪項任務？",
+      "運算分析顯示：保持好奇心，就能解開宇宙中最酷的科技謎題！",
     ],
   },
 ];
@@ -130,6 +261,7 @@ const PETS = [
 // Interactive state
 let petIndex = 0;
 const lineCursor = new Array(PETS.length).fill(0);
+let currentReply = "";
 
 // Pointer tracking (normalized -1..1)
 let targetLookX = 0;
@@ -137,24 +269,19 @@ let targetLookY = 0;
 let lookX = 0;
 let lookY = 0;
 
-// Reaction & AI state
-let mode = "idle"; // 'idle' | 'pet' | 'blow' | 'ai-charge' | 'ai-think' | 'ai-speak'
+// Reaction, Glance Pill & Real AI Voice State Machine
+// mode: 'idle' | 'pet' | 'blow' | 'ai-charge' | 'ai-listen' | 'ai-think' | 'ai-answer'
+let mode = "idle";
 let modeStart = 0;
 let modeDuration = 0;
 let switchAnimStart = -9999;
+let bonkStart = -9999;
+let sparkStart = -9999;
+let glanceUntil = 0;
 
-// Particle pools
-let hearts = [];
-let windStreaks = [];
-let stars = [];
-for (let i = 0; i < 24; i++) {
-  stars.push({
-    x: ((i * 97) % 420) + 23,
-    y: ((i * 61) % 400) + 33,
-    r: 1.5 + (i % 3) * 1.1,
-    phase: i * 0.7,
-  });
-}
+// Press-and-hold tracking on #mascot (real 0.6s hold-to-talk)
+let pointerDownInfo = null;
+let suppressNextClick = false;
 
 function clamp(v, min, max) {
   return Math.max(min, Math.min(max, v));
@@ -162,6 +289,10 @@ function clamp(v, min, max) {
 
 function lerp(a, b, t) {
   return a + (b - a) * t;
+}
+
+function ease(n) {
+  return n * n * (3 - 2 * n);
 }
 
 function easeOutBack(t) {
@@ -186,7 +317,7 @@ function updatePetMeta() {
   }
   if (mascotBtn) {
     mascotBtn.dataset.pet = pet.id;
-    mascotBtn.setAttribute("aria-label", `目前寵物：${pet.name}，點一下摸摸頭`);
+    mascotBtn.setAttribute("aria-label", `目前寵物：${pet.name}，點一下摸摸頭、點頂部看時間電量、長按喚醒 AI`);
   }
   if (statusLabel) {
     statusLabel.textContent = `已切換至 ${pet.name}`;
@@ -199,20 +330,10 @@ function hideSpeechBubble() {
   speechBubble.classList.remove("is-visible");
 }
 
-function showSpeechBubble(pet) {
-  if (!speechBubble || !speechText || !speechSpeaker) return;
+function nextPersonaReply(pet) {
   const idx = lineCursor[petIndex] % pet.lines.length;
   lineCursor[petIndex] += 1;
-  speechSpeaker.textContent = pet.name;
-  speechText.textContent = pet.lines[idx];
-  speechBubble.hidden = false;
-  // Trigger animation cleanly
-  speechBubble.classList.remove("is-visible");
-  void speechBubble.offsetWidth;
-  speechBubble.classList.add("is-visible");
-  if (statusLabel) {
-    statusLabel.textContent = `${pet.name}說：${pet.lines[idx]}`;
-  }
+  return pet.lines[idx];
 }
 
 function triggerSwitch(now = performance.now()) {
@@ -220,8 +341,7 @@ function triggerSwitch(now = performance.now()) {
   petIndex = (petIndex + 1) % PETS.length;
   switchAnimStart = now;
   mode = "idle";
-  hearts = [];
-  windStreaks = [];
+  glanceUntil = 0;
   hideSpeechBubble();
   updatePetMeta();
   setAura("mint");
@@ -236,1009 +356,898 @@ function triggerSwitch(now = performance.now()) {
   if (reducedMotion.matches) drawFrame(performance.now());
 }
 
-function triggerPet(now = performance.now()) {
+function triggerPet(now = performance.now(), withBonk = true) {
   playSfx("pet");
+  hideSpeechBubble();
   mode = "pet";
   modeStart = now;
-  modeDuration = 1900;
+  modeDuration = 2200;
+  if (withBonk) bonkStart = now;
+  sparkStart = now;
   setAura("mint");
-  hearts = Array.from({ length: 7 }, (_, i) => ({
-    x: CX + (Math.random() - 0.5) * 190,
-    y: CY + 10 + Math.random() * 60,
-    vy: 1.15 + Math.random() * 0.9,
-    size: 13 + Math.random() * 11,
-    sway: Math.random() * TAU,
-    delay: i * 110,
-    color: i % 2 === 0 ? "#fb7185" : "#f472b6",
-  }));
   if (statusLabel) statusLabel.textContent = `摸了摸 ${PETS[petIndex].name} 的頭，開心地冒出愛心！`;
   if (reducedMotion.matches) drawFrame(performance.now());
 }
 
 function triggerBlow(now = performance.now()) {
   playSfx("blow");
+  hideSpeechBubble();
   mode = "blow";
   modeStart = now;
-  modeDuration = 1650;
+  modeDuration = 1800;
   setAura("indigo");
-  windStreaks = Array.from({ length: 6 }, (_, i) => ({
-    y: 120 + i * 44 + (Math.random() - 0.5) * 16,
-    x: -140 - i * 55,
-    len: 85 + Math.random() * 65,
-    speed: 9.5 + Math.random() * 4.5,
-    amp: 6 + Math.random() * 5,
-  }));
   if (statusLabel) statusLabel.textContent = `對著 ${PETS[petIndex].name} 吹氣，牠瞇起眼睛躲風！`;
+  if (reducedMotion.matches) drawFrame(performance.now());
+}
+
+function triggerGlance(now = performance.now()) {
+  playSfx("switch");
+  glanceUntil = now + 3000;
+  if (statusLabel) statusLabel.textContent = "已顯示頂部即時時間與電量狀態膠囊（3 秒後自動隱藏）";
+  if (reducedMotion.matches) drawFrame(performance.now());
+}
+
+function startAiListen(now = performance.now()) {
+  playSfx("ai-charge");
+  hideSpeechBubble();
+  glanceUntil = 0;
+  mode = "ai-listen";
+  modeStart = now;
+  modeDuration = 1200;
+  setAura("cyan");
+  if (statusLabel) statusLabel.textContent = `${PETS[petIndex].name} 正在聆聽語音…`;
+  if (reducedMotion.matches) drawFrame(performance.now());
+}
+
+function startAiThink(now = performance.now()) {
+  mode = "ai-think";
+  modeStart = now;
+  modeDuration = 1400;
+  setAura("cyan");
+  if (statusLabel) statusLabel.textContent = `${PETS[petIndex].name} 正在思考中…`;
+  if (reducedMotion.matches) drawFrame(performance.now());
+}
+
+function startAiAnswer(now = performance.now()) {
+  const pet = PETS[petIndex];
+  currentReply = nextPersonaReply(pet);
+  mode = "ai-answer";
+  modeStart = now;
+  modeDuration = 4500;
+  setAura("mint");
+  playSfx("ai-pop");
+  // Keep external speech bubble cleanly hidden when in-screen Answering card is shown
+  hideSpeechBubble();
+  if (speechSpeaker) speechSpeaker.textContent = pet.name;
+  if (speechText) speechText.textContent = currentReply;
+  if (statusLabel) statusLabel.textContent = `${pet.name}回覆：${currentReply}`;
   if (reducedMotion.matches) drawFrame(performance.now());
 }
 
 function triggerAi(now = performance.now()) {
   playSfx("ai-charge");
   hideSpeechBubble();
+  glanceUntil = 0;
   mode = "ai-charge";
   modeStart = now;
-  modeDuration = 600; // exact 0.6s Cyan charge ring
+  modeDuration = 600; // exact 0.6s 36-dot Cyan charge arc
   setAura("cyan");
   if (statusLabel) statusLabel.textContent = `${PETS[petIndex].name} 正在長按 0.6 秒喚醒 AI…`;
   if (reducedMotion.matches) {
-    mode = "ai-speak";
-    modeStart = now;
-    modeDuration = 4000;
-    playSfx("ai-pop");
-    showSpeechBubble(PETS[petIndex]);
-    drawFrame(performance.now());
+    startAiAnswer(now);
   }
 }
 
-// Blink factor 0 (open) .. 1 (closed)
-function getBlink(t) {
+// Exact blink closure curve from MascotFace.cpp (lines 146-155)
+function closure(t) {
   if (reducedMotion.matches) return 0;
-  const cycle = t % 4200;
-  if (cycle > 3950 && cycle < 4140) {
-    const p = (cycle - 3950) / 190;
-    return p < 0.45 ? p / 0.45 : (1 - p) / 0.55;
+  const times = [1900, 5480, 8990, 9270, 13200];
+  const cycle = Math.trunc(t) % 15200;
+  for (const start of times) {
+    if (cycle < start || cycle >= start + 218) continue;
+    const elapsed = cycle - start;
+    return elapsed < 80 ? ease(elapsed / 80) : 1 - ease((elapsed - 80) / 138);
   }
   return 0;
 }
 
-// Shared helpers
-function drawRoundedRect(x, y, w, h, r) {
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, r);
-}
-
-function drawBlush(lx, rx, y, radiusX, radiusY, color, alpha) {
-  ctx.save();
-  ctx.fillStyle = color;
-  ctx.globalAlpha = alpha;
-  ctx.beginPath();
-  ctx.ellipse(lx, y, radiusX, radiusY, 0, 0, TAU);
-  ctx.ellipse(rx, y, radiusX, radiusY, 0, 0, TAU);
-  ctx.fill();
-  ctx.restore();
-}
-
-function drawHappyArcEye(x, y, r, color, lw = 9) {
-  ctx.save();
-  ctx.strokeStyle = color;
-  ctx.lineWidth = lw;
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  ctx.arc(x, y + r * 0.25, r, Math.PI * 1.15, Math.PI * 1.85);
-  ctx.stroke();
-  ctx.restore();
-}
-
-function drawSquintEye(x, y, isRight, size, color, lw = 8.5) {
-  ctx.save();
-  ctx.strokeStyle = color;
-  ctx.lineWidth = lw;
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  ctx.beginPath();
-  if (!isRight) {
-    ctx.moveTo(x - size, y - size * 0.62);
-    ctx.lineTo(x + size * 0.45, y);
-    ctx.lineTo(x - size, y + size * 0.62);
-  } else {
-    ctx.moveTo(x + size, y - size * 0.62);
-    ctx.lineTo(x - size * 0.45, y);
-    ctx.lineTo(x + size, y + size * 0.62);
-  }
-  ctx.stroke();
-  ctx.restore();
-}
-
-function drawGlossyEye(x, y, rx, ry, blink, pupilDx, pupilDy, baseColor = "#18181b") {
-  const openH = Math.max(4, ry * (1 - blink * 0.92));
-  ctx.save();
-  ctx.fillStyle = baseColor;
-  ctx.beginPath();
-  ctx.ellipse(x + pupilDx * 0.35, y + pupilDy * 0.35, rx, openH, 0, 0, TAU);
-  ctx.fill();
-
-  if (blink < 0.55) {
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath();
-    ctx.ellipse(
-      x - rx * 0.26 + pupilDx * 0.55,
-      y - openH * 0.3 + pupilDy * 0.55,
-      rx * 0.32,
-      openH * 0.28,
-      -0.3,
-      0,
-      TAU
-    );
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(x + rx * 0.28 + pupilDx * 0.45, y + openH * 0.25 + pupilDy * 0.45, rx * 0.14, 0, TAU);
-    ctx.fill();
-  }
-  ctx.restore();
-}
-
 // ==========================================
-// 7 Full-Face Animated Pets
+// Firmware Primitives from MascotFace.cpp
 // ==========================================
 
-function drawShibaAstro(t, lx, ly, blink, expr) {
-  // Cosmic navy sky
-  const bg = ctx.createRadialGradient(CX, CY - 40, 20, CX, CY, 240);
-  bg.addColorStop(0, "#172554");
-  bg.addColorStop(0.65, "#0b122b");
-  bg.addColorStop(1, "#050816");
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, 466, 466);
+function puddingBolt(x, y, color) {
+  fillTriangle(x - 3, y - 13, x - 11, y + 3, x + 8, y - 1, color);
+  fillTriangle(x - 6, y + 1, x + 11, y - 3, x + 1, y + 13, color);
+}
 
-  // Twinkling stars
-  for (const s of stars) {
-    const twinkle = 0.35 + 0.65 * Math.abs(Math.sin(t * 0.002 + s.phase));
-    ctx.fillStyle = `rgba(224, 242, 254, ${twinkle.toFixed(2)})`;
-    ctx.beginPath();
-    ctx.arc(s.x, s.y, s.r, 0, TAU);
-    ctx.fill();
+function drawHeart565(x, y, color, scale = 1) {
+  const r = 5 * scale;
+  fillCircle(x - 4 * scale, y, r, color);
+  fillCircle(x + 4 * scale, y, r, color);
+  fillTriangle(x - 9 * scale, y + scale, x + 9 * scale, y + scale, x, y + 12 * scale, color);
+  if (scale >= 2) {
+    fillCircle(x - 5 * scale, y - 2, 2, C_WHITE);
   }
+}
 
-  const bob = Math.sin(t * 0.003) * 5;
-  const earTwitch = Math.sin(t * 0.005) > 0.86 ? Math.sin(t * 0.05) * 0.12 : 0;
-  const shakeX = expr === "blow" ? Math.sin(t * 0.055) * 4 : 0;
-
-  ctx.save();
-  ctx.translate(CX + lx * 7 + shakeX, CY + 14 + bob + ly * 5);
-
-  // Ears
-  const drawEar = (side) => {
-    ctx.save();
-    ctx.translate(side * 86, -86);
-    ctx.rotate(side * (0.28 + earTwitch));
-    ctx.fillStyle = "#f59e0b";
-    ctx.beginPath();
-    ctx.moveTo(0, -56);
-    ctx.quadraticCurveTo(side * 40, -10, side * 34, 42);
-    ctx.quadraticCurveTo(0, 24, -side * 34, 34);
-    ctx.closePath();
-    ctx.fill();
-    // Inner ear
-    ctx.fillStyle = "#fde68a";
-    ctx.beginPath();
-    ctx.moveTo(0, -34);
-    ctx.quadraticCurveTo(side * 20, -4, side * 18, 24);
-    ctx.quadraticCurveTo(0, 14, -side * 16, 20);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
+function drawSquintEye565(x, y, right, palette, puddingBg) {
+  const dir = right ? -1 : 1; // left eye '>', right eye '<'
+  const halfW = 32;
+  const halfH = 25;
+  const chevron = (thickness, col) => {
+    const halfT = Math.trunc(thickness / 2);
+    for (let s = -halfT; s <= halfT; ++s) {
+      drawLine(x - dir * halfW, y - halfH + s, x + dir * halfW, y + s, col, 1.2);
+      drawLine(x + dir * halfW, y + s, x - dir * halfW, y + halfH + s, col, 1.2);
+    }
   };
-  drawEar(-1);
-  drawEar(1);
-
-  // Golden Shiba head
-  ctx.fillStyle = "#f59e0b";
-  ctx.beginPath();
-  ctx.ellipse(0, 8, 128, 114, 0, 0, TAU);
-  ctx.fill();
-
-  // Cream lower cheeks & muzzle
-  ctx.fillStyle = "#fffbeb";
-  ctx.beginPath();
-  ctx.ellipse(0, 42, 112, 76, 0, 0, TAU);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.ellipse(-48, 20, 44, 38, 0, 0, TAU);
-  ctx.ellipse(48, 20, 44, 38, 0, 0, TAU);
-  ctx.fill();
-
-  // Shiba cream eyebrows
-  ctx.fillStyle = "#fef3c7";
-  ctx.beginPath();
-  ctx.ellipse(-44 + lx * 4, -42 + ly * 2, 16, 9, -0.2, 0, TAU);
-  ctx.ellipse(44 + lx * 4, -42 + ly * 2, 16, 9, 0.2, 0, TAU);
-  ctx.fill();
-
-  // Eyes
-  const ex = 50;
-  const ey = -8;
-  if (expr === "pet") {
-    drawHappyArcEye(-ex, ey, 20, "#1c1917", 8);
-    drawHappyArcEye(ex, ey, 20, "#1c1917", 8);
-  } else if (expr === "blow") {
-    drawSquintEye(-ex, ey, false, 18, "#1c1917", 7.5);
-    drawSquintEye(ex, ey, true, 18, "#1c1917", 7.5);
+  if (puddingBg) {
+    chevron(8, C_PUDDING_INK);
   } else {
-    drawGlossyEye(-ex, ey, 17, 19, blink, lx * 14, ly * 11, "#1c1917");
-    drawGlossyEye(ex, ey, 17, 19, blink, lx * 14, ly * 11, "#1c1917");
+    chevron(15, palette.outer);
+    chevron(10, palette.inner);
+    chevron(5, C_WHITE);
   }
-
-  // Rosy cheeks
-  drawBlush(-80, 80, 22, 22, 13, "#fb7185", expr === "pet" ? 0.65 : 0.38);
-
-  // Nose & mouth
-  ctx.fillStyle = "#292524";
-  ctx.beginPath();
-  ctx.ellipse(lx * 3, 22 + ly * 2, 14, 10, 0, 0, TAU);
-  ctx.fill();
-  ctx.strokeStyle = "#292524";
-  ctx.lineWidth = 5;
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  ctx.moveTo(lx * 3, 31 + ly * 2);
-  ctx.quadraticCurveTo(-14 + lx * 3, 48 + ly * 2, -26 + lx * 3, 38 + ly * 2);
-  ctx.moveTo(lx * 3, 31 + ly * 2);
-  ctx.quadraticCurveTo(14 + lx * 3, 48 + ly * 2, 26 + lx * 3, 38 + ly * 2);
-  ctx.stroke();
-
-  // Happy tongue when petted or speaking
-  if (expr === "pet" || expr === "speak") {
-    ctx.fillStyle = "#fb7185";
-    ctx.beginPath();
-    ctx.ellipse(lx * 3, 48 + ly * 2, 12, 14, 0, 0, Math.PI);
-    ctx.fill();
-  }
-
-  ctx.restore();
-
-  // Translucent cyan helmet ring & glass reflection
-  ctx.save();
-  ctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
-  ctx.lineWidth = 14;
-  ctx.beginPath();
-  ctx.arc(CX, CY, 204, 0, TAU);
-  ctx.stroke();
-
-  ctx.strokeStyle = "rgba(224, 242, 254, 0.45)";
-  ctx.lineWidth = 7;
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  ctx.arc(CX, CY, 188, Math.PI * 1.12, Math.PI * 1.42);
-  ctx.stroke();
-  ctx.restore();
 }
 
-function drawMintDino(t, lx, ly, blink, expr) {
-  const bg = ctx.createRadialGradient(CX, CY - 30, 30, CX, CY, 250);
-  bg.addColorStop(0, "#ecfdf5");
-  bg.addColorStop(0.55, "#a7f3d0");
-  bg.addColorStop(1, "#34d399");
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, 466, 466);
-
-  const bob = Math.sin(t * 0.0034) * 5;
-  const shakeX = expr === "blow" ? Math.sin(t * 0.055) * 4 : 0;
-
-  ctx.save();
-  ctx.translate(CX + lx * 7 + shakeX, CY + 12 + bob + ly * 5);
-
-  // 3 Coral Spikes on top
-  const spikes = [
-    { x: -56, y: -136, r: -0.35, s: 0.85 },
-    { x: 0, y: -152, r: 0, s: 1.05 },
-    { x: 56, y: -136, r: 0.35, s: 0.85 },
-  ];
-  for (const sp of spikes) {
-    ctx.save();
-    ctx.translate(sp.x, sp.y);
-    ctx.rotate(sp.r);
-    ctx.scale(sp.s, sp.s);
-    ctx.fillStyle = "#fb7185";
-    ctx.beginPath();
-    ctx.moveTo(0, -34);
-    ctx.quadraticCurveTo(28, 6, 22, 34);
-    ctx.quadraticCurveTo(0, 22, -22, 34);
-    ctx.quadraticCurveTo(-28, 6, 0, -34);
-    ctx.fill();
-    ctx.restore();
+function drawPurrOverlay565(age, bg, palette, darkBg) {
+  if (age >= 2200) return;
+  const p = age / 2200;
+  const fade = p < 0.15 ? p / 0.15 : (p > 0.72 ? (1 - p) / 0.28 : 1);
+  const haloCol = mix565(bg, darkBg ? palette.inner : 0xffe8, 0.55 * fade);
+  const heartCol = mix565(bg, 0xf8b2, fade);
+  const pulseR = 14 + Math.trunc(5 * Math.sin(age * 0.014));
+  drawCircle(92, 260, pulseR, haloCol, 2);
+  drawCircle(374, 260, pulseR, haloCol, 2);
+  for (let i = 0; i < 3; ++i) {
+    const hp = (p * 1.4 + i * 0.33) % 1;
+    const hx = 233 + (i - 1) * 64 + Math.trunc(8 * Math.sin(hp * TAU));
+    const hy = 172 - Math.trunc(46 * hp);
+    drawHeart565(hx, hy, heartCol, 1);
   }
-
-  // Chubby mint face highlight
-  ctx.fillStyle = "#6ee7b7";
-  ctx.beginPath();
-  ctx.ellipse(0, 10, 146, 134, 0, 0, TAU);
-  ctx.fill();
-  ctx.fillStyle = "#a7f3d0";
-  ctx.beginPath();
-  ctx.ellipse(0, 0, 132, 118, 0, 0, TAU);
-  ctx.fill();
-
-  // Cute freckles
-  ctx.fillStyle = "rgba(5, 150, 105, 0.25)";
-  for (const [fx, fy] of [[-96, 12], [-84, 24], [-104, 28], [96, 12], [84, 24], [104, 28]]) {
-    ctx.beginPath();
-    ctx.arc(fx, fy, 4.5, 0, TAU);
-    ctx.fill();
+  // Extra celebratory floating hearts right after tap
+  if (age < 900) {
+    const hy = 164 - Math.trunc(age / 24);
+    drawHeart565(233, hy - 6, 0xf8b2, 2);
+    drawHeart565(193, hy + 8, 0xe92e, 1);
+    drawHeart565(273, hy + 8, 0xe92e, 1);
   }
-
-  // Eyes
-  const ex = 62;
-  const ey = -16;
-  if (expr === "pet") {
-    drawHappyArcEye(-ex, ey, 23, "#064e3b", 9);
-    drawHappyArcEye(ex, ey, 23, "#064e3b", 9);
-  } else if (expr === "blow") {
-    drawSquintEye(-ex, ey, false, 20, "#064e3b", 8.5);
-    drawSquintEye(ex, ey, true, 20, "#064e3b", 8.5);
-  } else {
-    drawGlossyEye(-ex, ey, 21, 24, blink, lx * 14, ly * 11, "#064e3b");
-    drawGlossyEye(ex, ey, 21, 24, blink, lx * 14, ly * 11, "#064e3b");
-  }
-
-  // Rosy blush
-  drawBlush(-92, 92, 24, 24, 14, "#fb7185", expr === "pet" ? 0.65 : 0.35);
-
-  // Happy fang grin
-  ctx.fillStyle = "#fb7185";
-  ctx.strokeStyle = "#064e3b";
-  ctx.lineWidth = 6;
-  const mouthOpen = expr === "pet" || expr === "speak" ? 36 : 26;
-  ctx.beginPath();
-  ctx.moveTo(-48, 30);
-  ctx.quadraticCurveTo(0, 38, 48, 30);
-  ctx.quadraticCurveTo(42, 30 + mouthOpen * 1.45, 0, 30 + mouthOpen * 1.45);
-  ctx.quadraticCurveTo(-42, 30 + mouthOpen * 1.45, -48, 30);
-  ctx.fill();
-  ctx.stroke();
-
-  // Two cute little white fangs
-  ctx.fillStyle = "#ffffff";
-  ctx.beginPath();
-  ctx.moveTo(-26, 33);
-  ctx.lineTo(-18, 48);
-  ctx.lineTo(-10, 34);
-  ctx.closePath();
-  ctx.fill();
-  ctx.beginPath();
-  ctx.moveTo(26, 33);
-  ctx.lineTo(18, 48);
-  ctx.lineTo(10, 34);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.restore();
 }
 
-function drawBerryMochi(t, lx, ly, blink, expr) {
-  const bg = ctx.createRadialGradient(CX, CY - 30, 20, CX, CY, 250);
-  bg.addColorStop(0, "#fff1f7");
-  bg.addColorStop(0.58, "#fbcfe8");
-  bg.addColorStop(1, "#f472b6");
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, 466, 466);
+function drawBlowWind565(age, windDir, palette, lightBg) {
+  if (age >= 1800) return;
+  const p = age / 1800;
+  const fade = p < 0.12 ? p / 0.12 : (p > 0.74 ? (1 - p) / 0.26 : 1);
+  const bg = lightBg ? C_PUDDING_GOLD : C_BLACK;
+  const streakGlow = mix565(bg, lightBg ? 0xfe88 : palette.inner, fade);
+  const streakCore = mix565(bg, C_WHITE, fade);
+  const leafCol = mix565(bg, lightBg ? 0x6f4c : 0x7ff9, fade);
+  const dir = windDir < 0 ? -1 : 1;
 
-  // Floating sparkles
-  ctx.save();
-  ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
-  const spPos = [
-    [92, 108, 10],
-    [376, 114, 12],
-    [76, 310, 8],
-    [388, 302, 9],
-  ];
-  for (let i = 0; i < spPos.length; i++) {
-    const [sx, sy, sr] = spPos[i];
-    const sc = 0.7 + 0.35 * Math.sin(t * 0.004 + i * 1.5);
-    ctx.save();
-    ctx.translate(sx, sy);
-    ctx.scale(sc, sc);
-    ctx.beginPath();
-    ctx.moveTo(0, -sr);
-    ctx.quadraticCurveTo(2, -2, sr, 0);
-    ctx.quadraticCurveTo(2, 2, 0, sr);
-    ctx.quadraticCurveTo(-2, 2, -sr, 0);
-    ctx.quadraticCurveTo(-2, -2, 0, -sr);
-    ctx.fill();
-    ctx.restore();
-  }
-  ctx.restore();
-
-  const bob = Math.sin(t * 0.0032) * 5;
-  const shakeX = expr === "blow" ? Math.sin(t * 0.055) * 4 : 0;
-
-  ctx.save();
-  ctx.translate(CX + lx * 7 + shakeX, CY + 14 + bob + ly * 5);
-
-  // Cat ears
-  for (const side of [-1, 1]) {
-    ctx.save();
-    ctx.translate(side * 88, -88);
-    ctx.rotate(side * 0.3);
-    ctx.fillStyle = "#f9a8d4";
-    ctx.beginPath();
-    ctx.moveTo(0, -56);
-    ctx.quadraticCurveTo(side * 42, -8, side * 36, 42);
-    ctx.quadraticCurveTo(0, 28, -side * 34, 38);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = "#f43f5e";
-    ctx.globalAlpha = 0.35;
-    ctx.beginPath();
-    ctx.moveTo(0, -32);
-    ctx.quadraticCurveTo(side * 22, -4, side * 18, 22);
-    ctx.quadraticCurveTo(0, 14, -side * 16, 20);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
+  const streakY = [128, 158, 192, 240, 274, 302];
+  for (let i = 0; i < 6; ++i) {
+    const phase = (p * 1.85 + i * 0.21) % 1;
+    const x = dir > 0 ? (44 + Math.trunc(350 * phase)) : (422 - Math.trunc(350 * phase));
+    const y = streakY[i] + Math.trunc(8 * Math.sin(phase * TAU + i));
+    const len = 38 + (i % 3) * 16;
+    fillRoundRect(x - Math.trunc(len / 2), y - 3, len, 6, 3, streakGlow);
+    fillRoundRect(x - Math.trunc(len / 2) + 4, y - 1, len - 8, 2, 1, streakCore);
   }
 
-  // Mochi round face
-  ctx.fillStyle = "#ffe4f0";
-  ctx.beginPath();
-  ctx.ellipse(0, 8, 136, 120, 0, 0, TAU);
-  ctx.fill();
-
-  // Whiskers
-  ctx.strokeStyle = "rgba(190, 24, 93, 0.35)";
-  ctx.lineWidth = 4;
-  ctx.lineCap = "round";
-  for (const side of [-1, 1]) {
-    ctx.beginPath();
-    ctx.moveTo(side * 96, 10);
-    ctx.lineTo(side * 134, 4);
-    ctx.moveTo(side * 98, 26);
-    ctx.lineTo(side * 136, 30);
-    ctx.stroke();
-  }
-
-  // Eyes
-  const ex = 56;
-  const ey = -10;
-  if (expr === "pet") {
-    drawHappyArcEye(-ex, ey, 22, "#2e1042", 8.5);
-    drawHappyArcEye(ex, ey, 22, "#2e1042", 8.5);
-  } else if (expr === "blow") {
-    drawSquintEye(-ex, ey, false, 19, "#2e1042", 8);
-    drawSquintEye(ex, ey, true, 19, "#2e1042", 8);
-  } else {
-    drawGlossyEye(-ex, ey, 22, 26, blink, lx * 14, ly * 11, "#2e1042");
-    drawGlossyEye(ex, ey, 22, 26, blink, lx * 14, ly * 11, "#2e1042");
-  }
-
-  // Plush blush
-  drawBlush(-86, 86, 22, 25, 14, "#fb7185", expr === "pet" ? 0.72 : 0.45);
-
-  // Tiny pink nose + ω cat mouth
-  ctx.fillStyle = "#f43f5e";
-  ctx.beginPath();
-  ctx.moveTo(-7, 16);
-  ctx.lineTo(7, 16);
-  ctx.lineTo(0, 24);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.strokeStyle = "#9d174d";
-  ctx.lineWidth = 5;
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  ctx.arc(-11, 29, 11, 0.15, Math.PI - 0.15);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(11, 29, 11, 0.15, Math.PI - 0.15);
-  ctx.stroke();
-
-  ctx.restore();
-}
-
-function drawCloudCapy(t, lx, ly, blink, expr) {
-  // Sky blue
-  const bg = ctx.createLinearGradient(0, 0, 0, 466);
-  bg.addColorStop(0, "#7dd3fc");
-  bg.addColorStop(0.55, "#bae6fd");
-  bg.addColorStop(1, "#e0f2fe");
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, 466, 466);
-
-  // Soft clouds
-  const drift = Math.sin(t * 0.0008) * 18;
-  ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
-  const drawCloud = (cx, cy, s) => {
-    ctx.beginPath();
-    ctx.arc(cx, cy, 26 * s, 0, TAU);
-    ctx.arc(cx + 24 * s, cy - 8 * s, 30 * s, 0, TAU);
-    ctx.arc(cx + 52 * s, cy, 24 * s, 0, TAU);
-    ctx.fill();
-  };
-  drawCloud(58 + drift, 108, 0.85);
-  drawCloud(316 - drift, 130, 0.78);
-
-  const bob = Math.sin(t * 0.0026) * 4;
-  const shakeX = expr === "blow" ? Math.sin(t * 0.05) * 4 : 0;
-
-  ctx.save();
-  ctx.translate(CX + lx * 6 + shakeX, CY + 26 + bob + ly * 4);
-
-  // Rounded capybara ears
-  ctx.fillStyle = "#d97706";
-  ctx.beginPath();
-  ctx.ellipse(-98, -68, 26, 22, -0.4, 0, TAU);
-  ctx.ellipse(98, -68, 26, 22, 0.4, 0, TAU);
-  ctx.fill();
-  ctx.fillStyle = "#b45309";
-  ctx.beginPath();
-  ctx.ellipse(-98, -66, 13, 11, -0.4, 0, TAU);
-  ctx.ellipse(98, -66, 13, 11, 0.4, 0, TAU);
-  ctx.fill();
-
-  // Warm caramel capybara head
-  ctx.fillStyle = "#e7b980";
-  ctx.beginPath();
-  ctx.ellipse(0, 8, 134, 110, 0, 0, TAU);
-  ctx.fill();
-
-  // Snout patch
-  ctx.fillStyle = "#f5d7b0";
-  ctx.beginPath();
-  ctx.ellipse(0, 26, 72, 52, 0, 0, TAU);
-  ctx.fill();
-
-  // Bouncing tangerine on head!
-  const tangBounce = expr === "pet" ? -Math.abs(Math.sin(t * 0.015)) * 20 : Math.sin(t * 0.004) * 4;
-  const tangTilt = expr === "blow" ? 0.25 * Math.sin(t * 0.04) : lx * 0.14;
-  ctx.save();
-  ctx.translate(0, -108 + tangBounce);
-  ctx.rotate(tangTilt);
-  ctx.fillStyle = "#f97316";
-  ctx.beginPath();
-  ctx.ellipse(0, 0, 36, 30, 0, 0, TAU);
-  ctx.fill();
-  // Tangerine shine
-  ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
-  ctx.beginPath();
-  ctx.ellipse(-12, -10, 10, 6, -0.4, 0, TAU);
-  ctx.fill();
-  // Green leaf
-  ctx.fillStyle = "#22c55e";
-  ctx.beginPath();
-  ctx.ellipse(12, -30, 15, 7, -0.45, 0, TAU);
-  ctx.fill();
-  ctx.strokeStyle = "#15803d";
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.moveTo(0, -28);
-  ctx.lineTo(0, -36);
-  ctx.stroke();
-  ctx.restore();
-
-  // Chill eyes
-  const ex = 64;
-  const ey = -10;
-  if (expr === "pet") {
-    drawHappyArcEye(-ex, ey, 19, "#451a03", 7.5);
-    drawHappyArcEye(ex, ey, 19, "#451a03", 7.5);
-  } else if (expr === "blow") {
-    drawSquintEye(-ex, ey, false, 16, "#451a03", 7.5);
-    drawSquintEye(ex, ey, true, 16, "#451a03", 7.5);
-  } else {
-    // Chill flat-top eyes with subtle pupil look
-    const openH = Math.max(4, 12 * (1 - blink * 0.85));
-    ctx.fillStyle = "#451a03";
-    drawRoundedRect(-ex - 18 + lx * 8, ey - openH / 2 + ly * 5, 36, openH, 6);
-    ctx.fill();
-    drawRoundedRect(ex - 18 + lx * 8, ey - openH / 2 + ly * 5, 36, openH, 6);
-    ctx.fill();
-  }
-
-  // Blush
-  drawBlush(-88, 88, 22, 22, 12, "#fb7185", expr === "pet" ? 0.62 : 0.32);
-
-  // Cute Y-shaped capybara nose & calm smile
-  ctx.strokeStyle = "#5c2b10";
-  ctx.lineWidth = 5;
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  ctx.moveTo(-14, 14);
-  ctx.lineTo(0, 24);
-  ctx.lineTo(14, 14);
-  ctx.moveTo(0, 24);
-  ctx.lineTo(0, 40);
-  ctx.stroke();
-
-  ctx.beginPath();
-  ctx.arc(0, 42, 16, 0.25, Math.PI - 0.25);
-  ctx.stroke();
-
-  ctx.restore();
-}
-
-function drawPixelSprite(t, lx, ly, blink, expr) {
-  // Deep midnight CRT background
-  const bg = ctx.createRadialGradient(CX, CY, 20, CX, CY, 250);
-  bg.addColorStop(0, "#172554");
-  bg.addColorStop(0.7, "#090e26");
-  bg.addColorStop(1, "#040612");
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, 466, 466);
-
-  // CRT Scanlines
-  ctx.fillStyle = "rgba(56, 189, 248, 0.08)";
-  for (let y = 0; y < 466; y += 8) {
-    ctx.fillRect(0, y, 466, 3);
-  }
-
-  // Floating 8-bit pixel stars
-  const p = 10; // pixel block size
-  const pxStars = [
-    [90, 100, "#22d3ee"],
-    [360, 110, "#f472b6"],
-    [82, 330, "#a3e635"],
-    [372, 320, "#22d3ee"],
-  ];
-  for (let i = 0; i < pxStars.length; i++) {
-    const [sx, sy, col] = pxStars[i];
-    const on = Math.sin(t * 0.005 + i * 1.6) > -0.2;
-    if (!on) continue;
-    ctx.fillStyle = col;
-    ctx.fillRect(sx, sy - p, p, p * 3);
-    ctx.fillRect(sx - p, sy, p * 3, p);
-  }
-
-  const bob = Math.round((Math.sin(t * 0.004) * 6) / p) * p;
-  const offX = Math.round((lx * 18) / p) * p;
-  const offY = Math.round((ly * 14) / p) * p;
-
-  ctx.save();
-  ctx.translate(CX, CY + bob);
-
-  // Chunky 8-bit cyan/magenta eyes
-  const drawPxEye = (cx, color) => {
-    ctx.save();
-    ctx.shadowColor = color;
-    ctx.shadowBlur = 16;
-    ctx.fillStyle = color;
-    if (expr === "pet") {
-      // Pixel ^ ^
-      ctx.fillRect(cx - 2 * p, -p, p, p);
-      ctx.fillRect(cx - p, -2 * p, p, p);
-      ctx.fillRect(cx, -2 * p, p, p);
-      ctx.fillRect(cx + p, -p, p, p);
-    } else if (expr === "blow") {
-      // Pixel > <
-      const dir = cx < 0 ? 1 : -1;
-      ctx.fillRect(cx - dir * p, -2 * p, p, p);
-      ctx.fillRect(cx, -p, p, p);
-      ctx.fillRect(cx + dir * p, 0, p, p);
-      ctx.fillRect(cx, p, p, p);
-      ctx.fillRect(cx - dir * p, 2 * p, p, p);
-    } else if (blink > 0.5) {
-      ctx.fillRect(cx - 2 * p, 0, 5 * p, p);
+  const particleY = [124, 146, 170, 198, 222, 248, 268, 286, 298, 308];
+  for (let i = 0; i < 10; ++i) {
+    const phase = (p * 2.1 + i * 0.14) % 1;
+    const x = dir > 0 ? (34 + Math.trunc(398 * phase)) : (432 - Math.trunc(398 * phase));
+    const y = particleY[i] + Math.trunc(10 * Math.sin(phase * TAU + i * 1.3));
+    if (i % 2 === 0) {
+      const r = 4 + (i % 3);
+      drawCircle(x, y, r, streakCore, 1.4);
+      fillCircle(x - 1, y - 1, 2, streakGlow);
     } else {
-      ctx.fillRect(cx - 2 * p + offX, -3 * p + offY, 5 * p, 5 * p);
-      ctx.shadowBlur = 0;
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(cx - p + offX, -2 * p + offY, 2 * p, 2 * p);
+      fillRoundRect(x - 6, y - 3, 12, 6, 3, leafCol);
+      fillCircle(x + dir * 2, y, 2, streakCore);
     }
-    ctx.restore();
-  };
-
-  drawPxEye(-75, "#22d3ee");
-  drawPxEye(75, "#f472b6");
-
-  // Pixel blush
-  ctx.fillStyle = expr === "pet" ? "rgba(244, 114, 182, 0.78)" : "rgba(244, 114, 182, 0.4)";
-  ctx.fillRect(-125, 30, 3 * p, p);
-  ctx.fillRect(95, 30, 3 * p, p);
-
-  // Pixel smile
-  ctx.save();
-  ctx.shadowColor = "#a3e635";
-  ctx.shadowBlur = 14;
-  ctx.fillStyle = "#a3e635";
-  ctx.fillRect(-3 * p, 45, 6 * p, p);
-  ctx.fillRect(-4 * p, 35, p, p);
-  ctx.fillRect(3 * p, 35, p, p);
-  ctx.restore();
-
-  ctx.restore();
+  }
 }
 
-function drawPudding(t, lx, ly, blink, expr) {
-  // Warm pudding gold
-  const bg = ctx.createRadialGradient(CX, CY - 30, 20, CX, CY, 250);
-  bg.addColorStop(0, "#fef9c3");
-  bg.addColorStop(0.55, "#fde047");
-  bg.addColorStop(1, "#eab308");
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, 466, 466);
+// Exact drawThinkingOverlay from MascotFace.cpp (lines 464-499)
+function drawThinkingOverlay(t, lightBg) {
+  const bob = Math.sin(TAU * (t % 1800) / 1800);
+  const cloudFill = lightBg ? C_WHITE : 0x2129;
+  const cloudEdge = lightBg ? 0x4a5f : C_CYAN;
+  const dotCol = lightBg ? 0x4a5f : C_MINT;
+  const dotDim = lightBg ? 0xbdf7 : 0x39e7;
 
-  const bob = Math.sin(t * 0.0036) * 5;
-  const shakeX = expr === "blow" ? Math.sin(t * 0.055) * 4 : 0;
+  // Two small rising bubbles leading from the pet's forehead to the thought cloud.
+  const b1y = 172 + Math.trunc(bob * 2);
+  const b2y = 154 + Math.trunc(bob * 3);
+  fillCircle(304, b1y, 5, cloudFill);
+  drawCircle(304, b1y, 5, cloudEdge, 1.5);
+  fillCircle(320, b2y, 8, cloudFill);
+  drawCircle(320, b2y, 8, cloudEdge, 1.5);
 
-  ctx.save();
-  ctx.translate(CX + lx * 7 + shakeX, CY + 12 + bob + ly * 5);
+  // Cute puffy thought cloud at upper-right.
+  const cx = 354;
+  const cy = 122 + Math.trunc(bob * 4);
+  fillCircle(cx - 22, cy + 4, 15, cloudFill);
+  fillCircle(cx + 22, cy + 4, 15, cloudFill);
+  fillCircle(cx - 10, cy - 8, 17, cloudFill);
+  fillCircle(cx + 12, cy - 6, 16, cloudFill);
+  drawCircle(cx - 22, cy + 4, 15, cloudEdge, 1.5);
+  drawCircle(cx + 22, cy + 4, 15, cloudEdge, 1.5);
+  drawCircle(cx - 10, cy - 8, 17, cloudEdge, 1.5);
+  drawCircle(cx + 12, cy - 6, 16, cloudEdge, 1.5);
+  fillRoundRect(cx - 21, cy - 9, 43, 25, 10, cloudFill);
 
-  // Cute lightning-mouse ears with dark tips
+  // Three animated bouncing "..." dots inside the thought cloud.
+  const activeDot = Math.trunc(t / 240) % 3;
+  for (let i = 0; i < 3; ++i) {
+    const dx = cx - 14 + i * 14;
+    const dy = cy + 2 + (i === activeDot ? -4 : 1);
+    fillCircle(dx, dy, i === activeDot ? 4 : 3, i === activeDot ? dotCol : dotDim);
+  }
+}
+
+// ==========================================
+// 7 Pixel-Accurate Full-Face Pets (MascotFace.cpp)
+// ==========================================
+
+// Style 9: BerryMochi (草莓麻糬貓) — lines 518-597
+function drawBerryMochi(look, eyeY, blink, happy, t, squish, blowing, purring) {
+  const Bg = 0xfd79;
+  const EarOuter = 0xe3d1;
+  const EarInner = 0xb9ca;
+  const EyeInk = 0x3885;
+  const Cheek = 0xfb54;
+  fillScreen(Bg);
+
+  const earPerk = purring ? Math.trunc(4 * Math.sin(t * 0.02)) : 0;
+  const earSway = Math.trunc(squish / 2);
   for (const side of [-1, 1]) {
-    ctx.save();
-    ctx.translate(side * 96, -98);
-    ctx.rotate(side * 0.45);
-    ctx.fillStyle = "#facc15";
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 24, 62, 0, 0, TAU);
-    ctx.fill();
-    // Dark ear tip
-    ctx.save();
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 24, 62, 0, 0, TAU);
-    ctx.clip();
-    ctx.fillStyle = "#1c1917";
-    ctx.fillRect(-30, -68, 60, 32);
-    ctx.restore();
-    ctx.restore();
+    const bx = 233 + side * 102;
+    fillTriangle(bx - side * 56, 134, bx + side * 44, 134, bx + side * 12, 48 + earPerk + earSway, EarOuter);
+    fillTriangle(bx - side * 34, 126, bx + side * 28, 126, bx + side * 10, 72 + earPerk + earSway, EarInner);
   }
 
-  // Eyes
-  const ex = 66;
-  const ey = -16;
-  if (expr === "pet") {
-    drawHappyArcEye(-ex, ey, 23, "#1c1917", 9);
-    drawHappyArcEye(ex, ey, 23, "#1c1917", 9);
-  } else if (expr === "blow") {
-    drawSquintEye(-ex, ey, false, 20, "#1c1917", 8.5);
-    drawSquintEye(ex, ey, true, 20, "#1c1917", 8.5);
-  } else {
-    drawGlossyEye(-ex, ey, 23, 25, blink, lx * 14, ly * 11, "#1c1917");
-    drawGlossyEye(ex, ey, 23, 25, blink, lx * 14, ly * 11, "#1c1917");
-  }
+  // Soft rosy cheeks (puff up when blowing!)
+  const cheekR = blowing ? 42 : 30;
+  fillRoundRect(74 - Math.trunc((cheekR - 30) / 2), 248 + Math.trunc(squish / 2), cheekR * 2, 42, 21, Cheek);
+  fillRoundRect(392 - cheekR * 2 + Math.trunc((cheekR - 30) / 2), 248 + Math.trunc(squish / 2), cheekR * 2, 42, 21, Cheek);
 
-  // Electric rosy-orange cheeks
-  drawBlush(-106, 106, 26, 28, 24, "#f97316", expr === "pet" ? 0.85 : 0.7);
-
-  // Tiny sparks when petted or speaking
-  if (expr === "pet" || expr === "speak" || Math.sin(t * 0.008) > 0.85) {
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 4;
-    ctx.lineCap = "round";
-    for (const side of [-1, 1]) {
-      ctx.beginPath();
-      ctx.moveTo(side * 124, 10);
-      ctx.lineTo(side * 138, 22);
-      ctx.lineTo(side * 126, 28);
-      ctx.lineTo(side * 140, 42);
-      ctx.stroke();
+  const ey = eyeY + squish;
+  for (const side of [-1, 1]) {
+    const ex = 233 + side * 90 + look;
+    if (blowing) {
+      drawSquintEye565(ex, ey, side > 0, PAL_CORAL, true);
+    } else if (happy || blink < 0.22) {
+      const dy = happy ? -16 : 6;
+      for (let s = 0; s < 7; ++s) {
+        drawLine(ex - 28, ey + s, ex, ey + dy + s, EyeInk, 1.2);
+        drawLine(ex, ey + dy + s, ex + 28, ey + s, EyeInk, 1.2);
+      }
+    } else {
+      const eh = 14 + Math.trunc(68 * blink) - squish;
+      const h = eh < 14 ? 14 : eh;
+      fillRoundRect(ex - 34, ey - Math.trunc(h / 2), 68, h, h < 68 ? Math.trunc(h / 2) : 34, EyeInk);
+      if (blink > 0.5) {
+        fillCircle(ex - 10, ey - Math.trunc(h / 5), 11, C_WHITE);
+        fillCircle(ex + 12, ey + Math.trunc(h / 6), 5, C_WHITE);
+      }
     }
   }
 
-  // Cute tiny nose + w-smile
-  ctx.fillStyle = "#1c1917";
-  ctx.beginPath();
-  ctx.moveTo(-6, 8);
-  ctx.lineTo(6, 8);
-  ctx.lineTo(0, 15);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.strokeStyle = "#1c1917";
-  ctx.lineWidth = 5.5;
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  ctx.arc(-14, 24, 14, 0.15, Math.PI - 0.15);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(14, 24, 14, 0.15, Math.PI - 0.15);
-  ctx.stroke();
-
-  ctx.restore();
-}
-
-function drawCyberBot(t, lx, ly, blink, expr) {
-  // Cyber navy grid
-  const bg = ctx.createRadialGradient(CX, CY, 20, CX, CY, 250);
-  bg.addColorStop(0, "#1e1b4b");
-  bg.addColorStop(0.65, "#0b1026");
-  bg.addColorStop(1, "#050712");
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, 466, 466);
-
-  // Subtle holographic grid
-  ctx.strokeStyle = "rgba(56, 189, 248, 0.12)";
-  ctx.lineWidth = 1.5;
-  for (let i = 0; i <= 466; i += 32) {
-    ctx.beginPath();
-    ctx.moveTo(i, 0);
-    ctx.lineTo(i, 466);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(0, i);
-    ctx.lineTo(466, i);
-    ctx.stroke();
-  }
-
-  const bob = Math.sin(t * 0.0032) * 4;
-
-  ctx.save();
-  ctx.translate(CX, CY + bob);
-
-  // Sleek Holographic Visor Frame
-  ctx.fillStyle = "rgba(7, 12, 28, 0.88)";
-  ctx.strokeStyle = "rgba(56, 189, 248, 0.65)";
-  ctx.lineWidth = 4;
-  drawRoundedRect(-156, -74, 312, 134, 48);
-  ctx.fill();
-  ctx.stroke();
-
-  // Glowing Cyan Visor Eyes
-  ctx.save();
-  ctx.shadowColor = "#38bdf8";
-  ctx.shadowBlur = 22;
-  ctx.fillStyle = "#38bdf8";
-  const ex = 64;
-  const ey = -8;
-  if (expr === "pet") {
-    drawHappyArcEye(-ex, ey, 24, "#5eead4", 9);
-    drawHappyArcEye(ex, ey, 24, "#5eead4", 9);
-  } else if (expr === "blow") {
-    drawSquintEye(-ex, ey, false, 20, "#38bdf8", 8.5);
-    drawSquintEye(ex, ey, true, 20, "#38bdf8", 8.5);
+  // Cute pink nose & 'w' cat mouth
+  const my = 256 + squish;
+  fillTriangle(225, my - 8, 241, my - 8, 233, my + 2, EarInner);
+  if (blowing) {
+    drawCircle(233, my + 22, 9, EyeInk, 2);
+  } else if (happy) {
+    fillRoundRect(212, my + 12, 42, 24, 12, EyeInk);
+    fillRoundRect(221, my + 24, 24, 9, 4, Cheek);
   } else {
-    const h = Math.max(6, 46 * (1 - blink * 0.88));
-    drawRoundedRect(-ex - 26 + lx * 16, ey - h / 2 + ly * 12, 52, h, 18);
-    ctx.fill();
-    drawRoundedRect(ex - 26 + lx * 16, ey - h / 2 + ly * 12, 52, h, 18);
-    ctx.fill();
-    // Bright core
-    ctx.fillStyle = "#e0f2fe";
-    drawRoundedRect(-ex - 14 + lx * 16, ey - h * 0.25 + ly * 12, 28, h * 0.5, 10);
-    ctx.fill();
-    drawRoundedRect(ex - 14 + lx * 16, ey - h * 0.25 + ly * 12, 28, h * 0.5, 10);
-    ctx.fill();
+    for (const side of [-1, 1]) {
+      for (let s = 0; s < 4; ++s) {
+        drawLine(233, my + 4 + s, 233 + side * 14, my + 18 + s, EyeInk, 1.2);
+        drawLine(233 + side * 14, my + 18 + s, 233 + side * 28, my + 8 + s, EyeInk, 1.2);
+      }
+    }
   }
-  ctx.restore();
+}
 
-  // Animated Audio EQ Bars below visor
-  const barCount = 9;
-  const barW = 12;
-  const barGap = 9;
-  const totalW = barCount * barW + (barCount - 1) * barGap;
-  const startX = -totalW / 2;
-  const activeBoost = expr === "speak" || expr === "think" ? 1.85 : 1;
+// Style 10: CyberBot (霓虹賽博機) — lines 600-675
+function drawCyberBot(look, eyeY, blink, happy, t, level, squish, blowing) {
+  const Bg = 0x0843;
+  const Grid = 0x1107;
+  const Glow = 0x0453;
+  const Cyan = 0x07ff;
+  const Glass = 0x0083;
+  fillScreen(Bg);
 
-  for (let i = 0; i < barCount; i++) {
-    const centerWeight = 1 - Math.abs(i - 4) * 0.14;
-    const wave = 0.35 + 0.65 * Math.abs(Math.sin(t * 0.008 * activeBoost + i * 0.75));
-    const h = 10 + 36 * centerWeight * wave * (expr === "speak" ? 1.25 : 0.85);
-    ctx.fillStyle = i % 2 === 0 ? "#38bdf8" : "#818cf8";
-    drawRoundedRect(startX + i * (barW + barGap), 102 - h / 2, barW, h, 6);
-    ctx.fill();
+  for (let gx = 53; gx < 466; gx += 45) drawFastVLine(gx, 0, 466, Grid);
+  for (let gy = 53; gy < 466; gy += 45) drawFastHLine(0, gy, 466, Grid);
+
+  // Top & bottom cyber HUD accents
+  fillRoundRect(168, 72, 130, 8, 4, Glow);
+  fillRoundRect(198, 74, 70, 4, 2, Cyan);
+  fillRoundRect(156, 356, 154, 6, 3, Glow);
+
+  // Holographic rounded visor
+  const vy = 128 + Math.trunc(squish / 2);
+  fillRoundRect(58, vy - 4, 350, 176, 44, Glow);
+  drawRoundRect(61, vy - 1, 344, 170, 41, Cyan, 2);
+  fillRoundRect(64, vy + 2, 338, 164, 38, Glass);
+
+  // Reactive side energy bars flanking the visor
+  const Bars = 7;
+  for (const side of [-1, 1]) {
+    const bx = side < 0 ? 30 : 418;
+    const wave = 0.5 + 0.5 * Math.sin(t * 0.007 + (side > 0 ? 1.2 : 0));
+    const energy = 0.18 + (level + 0.22 * wave) * 0.95;
+    for (let b = 0; b < Bars; ++b) {
+      const threshold = (b + 1) / Bars;
+      const by = 278 - b * 20;
+      const col = energy >= threshold ? (b >= 5 ? 0xf9a9 : Cyan) : Grid;
+      fillRoundRect(bx, by, 18, 12, 3, col);
+    }
   }
 
-  ctx.restore();
+  const ey = eyeY + squish;
+  const ledPal = { outer: Glow, inner: 0x05ff, light: Cyan };
+
+  for (const side of [-1, 1]) {
+    const ex = 233 + side * 78 + Math.trunc((look * 3) / 4);
+    if (blowing) {
+      drawSquintEye565(ex, ey, side > 0, ledPal, false);
+    } else if (happy) {
+      for (let s = -4; s <= 4; ++s) {
+        const col = (s >= -2 && s <= 2) ? C_WHITE : Cyan;
+        drawLine(ex - 28, ey + 10 + s, ex, ey - 16 + s, col, 1.2);
+        drawLine(ex, ey - 16 + s, ex + 28, ey + 10 + s, col, 1.2);
+      }
+    } else if (blink < 0.22) {
+      fillRoundRect(ex - 28, ey - 4, 56, 8, 4, Glow);
+      fillRoundRect(ex - 24, ey - 2, 48, 4, 2, Cyan);
+    } else {
+      const eh = 16 + Math.trunc(56 * blink);
+      fillRoundRect(ex - 30, ey - Math.trunc(eh / 2), 60, eh, 12, Cyan);
+      fillRoundRect(ex - 24, ey - Math.trunc(eh / 2) + 5, 48, eh - 10, 8, C_WHITE);
+      for (let sy = ey - Math.trunc(eh / 2) + 10; sy < ey + Math.trunc(eh / 2) - 6; sy += 10) {
+        drawFastHLine(ex - 30, sy, 60, Glass);
+      }
+    }
+  }
+}
+
+// Style 11: CloudCapy (雲朵小水豚) — lines 678-775
+function drawCloudCapy(look, eyeY, blink, happy, t, tilt, squish, bonkAge, blowing) {
+  const Sky = 0x867f;
+  const Fur = 0xc4ea;
+  const Ear = 0x9b46;
+  const Snout = 0xde94;
+  const Ink = 0x3924;
+  const Orange = 0xfca0;
+  const Leaf = 0x3e66;
+  fillScreen(Sky);
+
+  // Two gentle drifting fluffy clouds in the sky
+  const drift = Math.trunc(12 * Math.sin(((t % 6000) / 6000) * TAU));
+  fillCircle(74 + drift, 94, 22, C_WHITE);
+  fillCircle(96 + drift, 88, 26, C_WHITE);
+  fillCircle(118 + drift, 96, 20, C_WHITE);
+  fillCircle(358 - drift, 102, 20, C_WHITE);
+  fillCircle(380 - drift, 96, 25, C_WHITE);
+  fillCircle(400 - drift, 104, 18, C_WHITE);
+
+  // Rounded capybara ears on upper sides
+  fillCircle(104, 168 + Math.trunc(squish / 2), 30, Ear);
+  fillCircle(362, 168 + Math.trunc(squish / 2), 30, Ear);
+  fillCircle(104, 170 + Math.trunc(squish / 2), 16, Fur);
+  fillCircle(362, 170 + Math.trunc(squish / 2), 16, Fur);
+
+  // Warm creamy-brown capybara face dome & lighter cream snout
+  fillRoundRect(68, 132 + squish, 330, 268, 128, Fur);
+  fillRoundRect(142, 236 + squish, 182, 104, 48, Snout);
+
+  // Bright tangerine orange sitting on top of capybara's head
+  let bounce = 0;
+  if (bonkAge < 650) bounce = Math.sin((bonkAge / 650) * Math.PI) * 28;
+  const blowLean = blowing ? 18 : 0;
+  const ox = 233 + Math.trunc(tilt * 26) + blowLean + Math.trunc(look / 4);
+  const oy = 104 + squish - Math.trunc(bounce);
+  fillCircle(ox, oy, 30, Orange);
+  fillCircle(ox - 10, oy - 10, 7, 0xfe6b);
+  fillRect(ox - 2, oy - 37, 4, 9, Ear);
+  fillTriangle(ox + 2, oy - 35, ox + 22, oy - 44, ox + 14, oy - 26, Leaf);
+
+  const ey = eyeY + 4 + squish;
+  for (const side of [-1, 1]) {
+    const ex = 233 + side * 78 + Math.trunc((look * 2) / 3);
+    if (blowing) {
+      drawSquintEye565(ex, ey, side > 0, PAL_WARM, true);
+    } else if (happy) {
+      for (let s = 0; s < 6; ++s) {
+        drawLine(ex - 22, ey + s, ex, ey - 10 + s, Ink, 1.2);
+        drawLine(ex, ey - 10 + s, ex + 22, ey + s, Ink, 1.2);
+      }
+    } else if (blink < 0.25) {
+      fillRoundRect(ex - 24, ey - 3, 48, 6, 3, Ink);
+    } else {
+      // Iconic chill half-lidded capybara eyes
+      fillRoundRect(ex - 26, ey - 10, 52, 22, 11, Ink);
+      fillRect(ex - 28, ey - 18, 56, 12, Fur);
+      fillRoundRect(ex - 28, ey - 9, 56, 5, 2, Ink);
+      fillCircle(ex - 8, ey + 2, 4, C_WHITE);
+    }
+  }
+
+  // Wide capybara snout nostrils & chill mouth
+  const ny = 266 + squish;
+  fillRoundRect(198, ny - 6, 18, 11, 5, Ink);
+  fillRoundRect(250, ny - 6, 18, 11, 5, Ink);
+  if (blowing) {
+    drawCircle(233, ny + 30, 9, Ink, 2);
+  } else {
+    fillRect(231, ny + 10, 4, 18, Ink);
+    for (let s = 0; s < 4; ++s) {
+      drawLine(233, ny + 26 + s, 212, ny + 36 + s, Ink, 1.2);
+      drawLine(233, ny + 26 + s, 254, ny + 36 + s, Ink, 1.2);
+    }
+  }
+}
+
+// Style 12: ShibaAstro (星際柴犬) — lines 778-869
+function drawShibaAstro(look, eyeY, blink, happy, t, squish, blowing) {
+  const SpaceBg = 0x0865;
+  const Fur = 0xf5a6;
+  const Cream = 0xff9c;
+  const EarIn = 0xfc94;
+  const Ink = 0x2924;
+  const Visor = 0x47ff;
+  const Blush = 0xfb33;
+  const shibaWarm = { outer: 0xf5a6, inner: 0x2924, light: 0xffff };
+
+  fillScreen(SpaceBg);
+  const sx = [76, 392, 118, 352, 66, 404, 152, 318];
+  const sy = [112, 108, 72, 74, 340, 336, 392, 388];
+  for (let i = 0; i < 8; ++i) {
+    const bright = ((Math.trunc(t / 280) + i) % 3) === 0;
+    fillCircle(sx[i], sy[i], bright ? 3 : 2, bright ? 0xffe0 : 0x8e7f);
+  }
+
+  drawCircle(233, 233, 206, 0x1a94, 1.5);
+  drawCircle(233, 233, 204, Visor, 2.2);
+
+  const earTwitch = Math.trunc(5 * Math.sin(TAU * (t % 2400) / 2400));
+  const hy = 236 + squish;
+  fillTriangle(116, hy - 54, 174, hy - 86, 134 + earTwitch, hy - 148, Fur);
+  fillTriangle(128, hy - 64, 162, hy - 84, 138 + earTwitch, hy - 128, EarIn);
+  fillTriangle(350, hy - 54, 292, hy - 86, 332 - earTwitch, hy - 148, Fur);
+  fillTriangle(338, hy - 64, 304, hy - 84, 328 - earTwitch, hy - 128, EarIn);
+
+  fillCircle(233, hy, 128, Fur);
+  fillCircle(176, hy + 42, 68, Cream);
+  fillCircle(290, hy + 42, 68, Cream);
+  fillRoundRect(160, hy + 18, 146, 86, 42, Cream);
+  fillCircle(176 + Math.trunc(look / 3), eyeY - 40, 12, Cream);
+  fillCircle(290 + Math.trunc(look / 3), eyeY - 40, 12, Cream);
+
+  fillCircle(132, hy + 38, 17, Blush);
+  fillCircle(334, hy + 38, 17, Blush);
+
+  for (const side of [-1, 1]) {
+    const ex = 233 + side * 62 + look;
+    const ey = eyeY;
+    if (blowing) {
+      drawSquintEye565(ex, ey, side > 0, shibaWarm, true);
+    } else if (happy) {
+      for (let s = 0; s < 5; ++s) {
+        drawLine(ex - 20, ey + 6 + s, ex, ey - 10 + s, Ink, 1.2);
+        drawLine(ex, ey - 10 + s, ex + 20, ey + 6 + s, Ink, 1.2);
+      }
+    } else if (blink < 0.25) {
+      fillRoundRect(ex - 20, ey - 2, 40, 6, 3, Ink);
+    } else {
+      const eh = Math.trunc(8 + 38 * blink);
+      fillRoundRect(ex - 19, ey - Math.trunc(eh / 2), 38, eh, 16, Ink);
+      fillCircle(ex - 6, ey - Math.trunc(eh / 4), 6, C_WHITE);
+      fillCircle(ex + 7, ey + Math.trunc(eh / 5), 3, C_WHITE);
+    }
+  }
+
+  const ny = hy + 34;
+  fillRoundRect(221, ny - 9, 24, 16, 7, Ink);
+  fillCircle(228, ny - 4, 3, C_WHITE);
+  if (blowing) {
+    drawCircle(233, ny + 24, 9, Ink, 2);
+  } else {
+    drawCircle(220, ny + 18, 12, Ink, 2);
+    drawCircle(246, ny + 18, 12, Ink, 2);
+    fillRect(204, ny + 4, 58, 14, Cream);
+    fillRoundRect(221, ny - 9, 24, 16, 7, Ink);
+    fillCircle(228, ny - 4, 3, C_WHITE);
+  }
+
+  // Helmet glass glint dots
+  for (let i = 0; i < 6; ++i) {
+    const a = -2.35 + i * 0.08;
+    fillCircle(233 + Math.trunc(186 * Math.cos(a)), 233 + Math.trunc(186 * Math.sin(a)), 4, 0xdfff);
+  }
+}
+
+// Style 13: MintDino (薄荷恐龍) — lines 872-944
+function drawMintDino(look, eyeY, blink, happy, t, squish, blowing) {
+  const Bg = 0xcff7;
+  const Dino = 0x6f74;
+  const Belly = 0xeff9;
+  const Spike = 0xfb8e;
+  const Ink = 0x1a26;
+  const Blush = 0xfc96;
+  const dinoWarm = { outer: 0x6f74, inner: 0x1a26, light: 0xffff };
+
+  fillScreen(Bg);
+  const bob = Math.trunc(4 * Math.sin(TAU * (t % 2200) / 2200));
+  const hy = 248 + squish + bob;
+
+  fillCircle(178, hy - 126, 26, Spike);
+  fillCircle(233, hy - 140, 30, Spike);
+  fillCircle(288, hy - 126, 26, Spike);
+
+  fillRoundRect(82, hy - 118, 302, 246, 118, Dino);
+  fillRoundRect(128, hy + 10, 210, 108, 52, Belly);
+
+  fillCircle(126, hy + 26, 19, Blush);
+  fillCircle(340, hy + 26, 19, Blush);
+  fillCircle(142, hy + 12, 3, 0x456b);
+  fillCircle(152, hy + 18, 3, 0x456b);
+  fillCircle(324, hy + 12, 3, 0x456b);
+  fillCircle(314, hy + 18, 3, 0x456b);
+
+  for (const side of [-1, 1]) {
+    const ex = 233 + side * 66 + look;
+    const ey = eyeY - 4 + bob;
+    if (blowing) {
+      drawSquintEye565(ex, ey, side > 0, dinoWarm, true);
+    } else if (happy) {
+      for (let s = 0; s < 5; ++s) {
+        drawLine(ex - 22, ey + 6 + s, ex, ey - 12 + s, Ink, 1.2);
+        drawLine(ex, ey - 12 + s, ex + 22, ey + 6 + s, Ink, 1.2);
+      }
+    } else if (blink < 0.25) {
+      fillRoundRect(ex - 22, ey - 3, 44, 6, 3, Ink);
+    } else {
+      const eh = Math.trunc(8 + 44 * blink);
+      fillRoundRect(ex - 22, ey - Math.trunc(eh / 2), 44, eh, 18, Ink);
+      fillCircle(ex - 8, ey - Math.trunc(eh / 4), 7, C_WHITE);
+      fillCircle(ex + 8, ey + Math.trunc(eh / 5), 4, C_WHITE);
+    }
+  }
+
+  const my = hy + 36;
+  fillCircle(216, my - 16, 4, Ink);
+  fillCircle(250, my - 16, 4, Ink);
+  if (blowing) {
+    drawCircle(233, my + 16, 10, Ink, 2);
+  } else {
+    fillRoundRect(193, my + 4, 80, 22, 11, Ink);
+    fillRect(193, my + 2, 80, 10, Belly);
+    fillTriangle(248, my + 12, 260, my + 12, 254, my + 24, C_WHITE);
+  }
+}
+
+// Style 14: PixelSprite (像素精靈) — lines 947-1020
+function drawPixelSprite(look, eyeY, blink, happy, t, squish, blowing) {
+  const Bg = 0x0823;
+  const Scan = 0x10a5;
+  const NeonC = 0x07ff;
+  const NeonM = 0xf81f;
+  const NeonY = 0xffe0;
+  const Glow = 0x1950;
+
+  fillScreen(Bg);
+  for (let y = 24; y < 442; y += 16) {
+    drawFastHLine(24, y, 418, Scan);
+  }
+
+  drawCircle(233, 233, 206, Glow, 1.5);
+  const p = 12;
+  const px = Math.trunc(look / 6) * 6;
+  const py = eyeY - 12 + squish;
+
+  const bob = (Math.trunc(t / 320) % 2) ? -6 : 6;
+  fillRect(92, 116 + bob, 10, 10, NeonY);
+  fillRect(82, 126 + bob, 30, 10, NeonY);
+  fillRect(92, 136 + bob, 10, 10, NeonY);
+  fillRect(362, 116 - bob, 10, 10, NeonM);
+  fillRect(352, 126 - bob, 30, 10, NeonM);
+  fillRect(362, 136 - bob, 10, 10, NeonM);
+
+  fillRect(94 + px, py + 58, 36, 12, NeonM);
+  fillRect(336 + px, py + 58, 36, 12, NeonM);
+
+  for (const side of [-1, 1]) {
+    const ex = 233 + side * 72 + px;
+    if (blowing) {
+      fillRect(ex - 18, py - 6, 36, p, NeonC);
+      fillRect(ex - 6, py - 18, p, p, NeonC);
+    } else if (happy) {
+      fillRect(ex - 24, py + 4, p, p, NeonC);
+      fillRect(ex - 12, py - 8, 24, p, NeonC);
+      fillRect(ex + 12, py + 4, p, p, NeonC);
+    } else if (blink < 0.25) {
+      fillRect(ex - 24, py, 48, p, NeonC);
+    } else {
+      fillRect(ex - 18, py - 24, 36, 48, NeonC);
+      fillRect(ex - 12, py - 18, 12, 12, C_WHITE);
+    }
+  }
+
+  const my = py + 64;
+  if (blowing) {
+    fillRect(221 + Math.trunc(px / 2), my, 24, 24, NeonC);
+    fillRect(227 + Math.trunc(px / 2), my + 6, 12, 12, Bg);
+  } else if (happy) {
+    fillRect(197 + Math.trunc(px / 2), my, 12, 12, NeonC);
+    fillRect(209 + Math.trunc(px / 2), my + 12, 48, 12, NeonC);
+    fillRect(257 + Math.trunc(px / 2), my, 12, 12, NeonC);
+  } else {
+    fillRect(209 + Math.trunc(px / 2), my + 8, 48, 10, NeonC);
+  }
+}
+
+// Pudding (布丁電鼠) — lines 1022-1117
+function drawPudding(look, eyeY, blink, happy, sparkAge, heartAge, blowing) {
+  const Caramel = 0xbba7;
+  const Cheek = 0xfd2c;
+  fillScreen(C_PUDDING_GOLD);
+  fillRoundRect(48, 233, 96, 72, 34, Cheek);
+  fillRoundRect(322, 233, 96, 72, 34, Cheek);
+  puddingBolt(96, 269, 0xea84);
+  puddingBolt(370, 269, 0xea84);
+
+  for (const side of [-1, 1]) {
+    const x = 233 + side * 95 + look;
+    if (blowing) {
+      drawSquintEye565(x, eyeY, side > 0, PAL_WARM, true);
+    } else if (happy || blink < 0.22) {
+      const dy = happy ? -12 : 4;
+      for (let i = 0; i < 6; ++i) {
+        drawLine(x - 23, eyeY + i, x, eyeY + dy + i, C_PUDDING_INK, 1.2);
+        drawLine(x, eyeY + dy + i, x + 23, eyeY + i, C_PUDDING_INK, 1.2);
+      }
+    } else {
+      const height = 12 + Math.trunc(65 * blink);
+      fillRoundRect(x - 36, eyeY - Math.trunc(height / 2), 72, height, height < 72 ? Math.trunc(height / 2) : 35, C_PUDDING_INK);
+      if (blink > 0.52) {
+        fillCircle(x - 8, eyeY - Math.trunc(height / 5), 9, C_WHITE);
+        fillCircle(x + 10, eyeY + Math.trunc(height / 6), 4, 0xff79);
+      }
+    }
+    if (sparkAge < 680) {
+      const reach = 22 + Math.trunc(sparkAge / 24);
+      puddingBolt(233 + side * (124 + reach), 253 - Math.trunc(sparkAge / 33), 0xec07);
+      fillCircle(233 + side * (119 + reach), 276 + Math.trunc(sparkAge / 44), 3, C_WHITE);
+    }
+  }
+  if (heartAge < 850) {
+    const y = 158 - Math.trunc(heartAge / 28);
+    for (const side of [-1, 1]) {
+      drawHeart565(233 + side * 20, y, 0xe92e, 1);
+    }
+  }
+  fillRoundRect(225, 239, 16, 11, 5, Caramel);
+  if (blowing) {
+    drawCircle(233, 282, 8, C_PUDDING_INK, 2);
+  } else if (happy) {
+    fillRoundRect(214, 275, 38, 25, 12, C_PUDDING_INK);
+    fillRoundRect(223, 288, 20, 9, 4, 0xfc70);
+  } else {
+    for (const side of [-1, 1]) {
+      let previous = 270;
+      for (let x = 1; x <= 43; ++x) {
+        const y = 270 + Math.trunc(13 * Math.sin(Math.PI * x / 43));
+        for (let stroke = 0; stroke < 4; ++stroke) {
+          drawLine(233 + side * (x - 1), previous + stroke, 233 + side * x, y + stroke, C_PUDDING_INK, 1.1);
+        }
+        previous = y;
+      }
+    }
+  }
 }
 
 // ==========================================
-// Overlay FX: Hearts, Wind, AI Charge Ring & Thought Cloud
+// Exact drawBadge(x, y) from MascotFace.cpp (lines 1244-1304)
+// ==========================================
+function drawPetBadge(petId, x, y) {
+  fillRoundRect(x - 66, y - 27, 132, 54, 26, C_BLACK);
+  if (petId === "pudding") {
+    fillRoundRect(x - 39, y - 23, 78, 46, 12, C_PUDDING_GOLD);
+    fillCircle(x - 8, y, 4, C_PUDDING_INK);
+    fillCircle(x + 8, y, 4, C_PUDDING_INK);
+    fillCircle(x - 15, y + 7, 3, 0xfd2c);
+    fillCircle(x + 15, y + 7, 3, 0xfd2c);
+    return;
+  }
+  if (petId === "berry-mochi") {
+    fillRoundRect(x - 42, y - 23, 84, 46, 16, 0xfd79);
+    fillTriangle(x - 32, y - 16, x - 16, y - 16, x - 24, y - 27, 0xe3d1);
+    fillTriangle(x + 16, y - 16, x + 32, y - 16, x + 24, y - 27, 0xe3d1);
+    fillCircle(x - 14, y - 2, 5, 0x3885);
+    fillCircle(x + 14, y - 2, 5, 0x3885);
+    fillCircle(x - 15, y - 4, 2, C_WHITE);
+    fillCircle(x + 13, y - 4, 2, C_WHITE);
+    fillCircle(x - 22, y + 7, 4, 0xfb54);
+    fillCircle(x + 22, y + 7, 4, 0xfb54);
+    return;
+  }
+  if (petId === "cyber-bot") {
+    fillRoundRect(x - 44, y - 23, 88, 46, 14, 0x0843);
+    drawRoundRect(x - 36, y - 15, 72, 30, 10, C_CYAN, 1.5);
+    fillRoundRect(x - 22, y - 7, 14, 14, 3, C_CYAN);
+    fillRoundRect(x + 8, y - 7, 14, 14, 3, C_CYAN);
+    return;
+  }
+  if (petId === "cloud-capy") {
+    fillRoundRect(x - 42, y - 23, 84, 46, 16, 0x867f);
+    fillRoundRect(x - 28, y - 10, 56, 33, 14, 0xc4ea);
+    fillCircle(x, y - 16, 7, 0xfca0);
+    fillRect(x + 2, y - 24, 5, 3, 0x3e66);
+    fillRect(x - 14, y + 1, 9, 3, 0x3924);
+    fillRect(x + 5, y + 1, 9, 3, 0x3924);
+    return;
+  }
+  if (petId === "shiba-astro") {
+    fillRoundRect(x - 42, y - 23, 84, 46, 16, 0x0865);
+    drawRoundRect(x - 40, y - 21, 80, 42, 15, 0x47ff, 1.5);
+    fillCircle(x, y + 2, 17, 0xf5a6);
+    fillCircle(x - 7, y, 3, 0x2924);
+    fillCircle(x + 7, y, 3, 0x2924);
+    return;
+  }
+  if (petId === "mint-dino") {
+    fillRoundRect(x - 42, y - 23, 84, 46, 16, 0xcff7);
+    fillCircle(x, y - 16, 6, 0xfb8e);
+    fillRoundRect(x - 24, y - 12, 48, 32, 14, 0x6f74);
+    fillCircle(x - 9, y, 4, 0x1a26);
+    fillCircle(x + 9, y, 4, 0x1a26);
+    return;
+  }
+  if (petId === "pixel-sprite") {
+    fillRoundRect(x - 44, y - 23, 88, 46, 12, 0x0823);
+    drawRoundRect(x - 42, y - 21, 84, 42, 11, 0xf81f, 1.5);
+    fillRect(x - 20, y - 8, 12, 14, C_CYAN);
+    fillRect(x + 8, y - 8, 12, 14, C_CYAN);
+  }
+}
+
+// ==========================================
+// Firmware UI Overlays: Hold Arc, Glance Pill, Voice Chat Screens
 // ==========================================
 
-function drawHeart(x, y, size, color, alpha) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(size / 20, size / 20);
-  ctx.globalAlpha = alpha;
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.moveTo(0, 6);
-  ctx.bezierCurveTo(-12, -4, -14, -14, -6, -14);
-  ctx.bezierCurveTo(-1, -14, 0, -9, 0, -9);
-  ctx.bezierCurveTo(0, -9, 1, -14, 6, -14);
-  ctx.bezierCurveTo(14, -14, 12, -4, 0, 6);
-  ctx.fill();
-  ctx.restore();
-}
-
-function drawHeartsOverlay(now) {
-  const elapsed = now - modeStart;
-  for (const h of hearts) {
-    const local = elapsed - h.delay;
-    if (local < 0) continue;
-    const p = local / 1100;
-    if (p > 1) continue;
-    const y = h.y - p * 145 * h.vy;
-    const x = h.x + Math.sin(p * 6 + h.sway) * 14;
-    const alpha = p < 0.2 ? p / 0.2 : 1 - (p - 0.2) / 0.8;
-    drawHeart(x, y, h.size * (0.85 + p * 0.35), h.color, clamp(alpha, 0, 1));
-  }
-}
-
-function drawWindOverlay(now) {
-  const elapsed = now - modeStart;
-  const fade = elapsed > modeDuration - 350 ? (modeDuration - elapsed) / 350 : 1;
-  ctx.save();
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.86)";
-  ctx.lineWidth = 6;
-  ctx.lineCap = "round";
-  ctx.globalAlpha = clamp(fade, 0, 1) * 0.9;
-
-  for (const w of windStreaks) {
-    const x = ((w.x + elapsed * 0.42 * (w.speed / 10)) % 680) - 140;
-    ctx.beginPath();
-    ctx.moveTo(x, w.y);
-    ctx.quadraticCurveTo(x + w.len * 0.5, w.y - w.amp, x + w.len, w.y);
-    ctx.stroke();
-
-    // Little curl at tail
-    ctx.beginPath();
-    ctx.arc(x + w.len - 6, w.y - 10, 10, Math.PI * 0.2, Math.PI * 1.3, true);
-    ctx.stroke();
-  }
-  ctx.restore();
-}
-
-function drawAiChargeRing(progress) {
+// Exact drawHoldArc from Apps.cpp (lines 1391-1400): 36 cyan dots around r=222
+function drawHoldArc(progress) {
   const p = clamp(progress, 0, 1);
-  ctx.save();
-  // Soft track
-  ctx.strokeStyle = "rgba(34, 211, 238, 0.22)";
-  ctx.lineWidth = 14;
-  ctx.beginPath();
-  ctx.arc(CX, CY, 222, 0, TAU);
-  ctx.stroke();
-
-  // Glowing Cyan progress arc
-  ctx.strokeStyle = "#22d3ee";
-  ctx.shadowColor = "#06b6d4";
-  ctx.shadowBlur = 18;
-  ctx.lineWidth = 14;
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  ctx.arc(CX, CY, 222, -Math.PI / 2, -Math.PI / 2 + TAU * p);
-  ctx.stroke();
-  ctx.restore();
-}
-
-function drawThoughtCloud(t) {
-  const bob = Math.sin(t * 0.008) * 5;
-  ctx.save();
-  ctx.translate(328, 104 + bob);
-
-  // Trail dots o O
-  ctx.fillStyle = "rgba(255, 255, 255, 0.95)";
-  ctx.shadowColor = "rgba(15, 23, 42, 0.22)";
-  ctx.shadowBlur = 10;
-  ctx.beginPath();
-  ctx.arc(-58, 46, 7, 0, TAU);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(-40, 28, 11, 0, TAU);
-  ctx.fill();
-
-  // Fluffy cloud
-  ctx.beginPath();
-  ctx.arc(-22, 0, 24, 0, TAU);
-  ctx.arc(4, -10, 28, 0, TAU);
-  ctx.arc(32, -2, 24, 0, TAU);
-  ctx.arc(10, 10, 24, 0, TAU);
-  ctx.fill();
-
-  // Bouncing • • • dots
-  ctx.shadowBlur = 0;
-  const dotColor = "#0092DD";
-  for (let i = 0; i < 3; i++) {
-    const dy = Math.sin(t * 0.012 - i * 0.9) * 4;
-    ctx.fillStyle = dotColor;
-    ctx.beginPath();
-    ctx.arc(-14 + i * 16, dy, 4.5, 0, TAU);
-    ctx.fill();
+  if (p <= 0.01) return;
+  const steps = Math.trunc(p * 36);
+  for (let i = 0; i < steps; ++i) {
+    const a = -Math.PI / 2 + i * (TAU / 36);
+    const px = CX + Math.trunc(222 * Math.cos(a));
+    const py = CY + Math.trunc(222 * Math.sin(a));
+    fillCircle(px, py, 4, C_CYAN);
   }
+}
+
+// Exact bottom swipe-up bar from Apps.cpp (line 1428)
+function drawHomeSwipeBar() {
+  fillRoundRect(210, 411, 46, 4, 2, C_SWIPE_BAR);
+}
+
+// Exact top-rim 3-second Glance Pill from Apps.cpp (lines 1404-1421)
+function drawGlancePill() {
+  const nowDate = new Date();
+  const hh = String(nowDate.getHours()).padStart(2, "0");
+  const mm = String(nowDate.getMinutes()).padStart(2, "0");
+  const label = `${hh}:${mm}  92%`;
+  fillRoundRect(126, 26, 214, 38, 18, C_CARD_BG);
+  drawRoundRect(126, 26, 214, 38, 18, C_CYAN, 1.5);
+  ctx.save();
+  ctx.fillStyle = rgb565(C_CREAM);
+  ctx.font = '700 20px "JetBrains Mono", "Noto Sans TC", monospace';
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(label, CX, 46);
   ctx.restore();
 }
+
+function drawZhCentered(cx, y, text, color565, px = 24) {
+  ctx.save();
+  ctx.fillStyle = rgb565(color565);
+  ctx.font = `700 ${px}px "Noto Sans TC", "Plus Jakarta Sans", sans-serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "top";
+  ctx.fillText(text, cx, y);
+  ctx.restore();
+}
+
+function wrapZhLines(text, maxPx, fontPx = 24) {
+  ctx.save();
+  ctx.font = `700 ${fontPx}px "Noto Sans TC", "Plus Jakarta Sans", sans-serif`;
+  const lines = [];
+  let line = "";
+  for (const ch of text) {
+    const test = line + ch;
+    if (ctx.measureText(test).width > maxPx && line.length > 0) {
+      lines.push(line);
+      line = ch;
+    } else {
+      line = test;
+    }
+  }
+  if (line) lines.push(line);
+  ctx.restore();
+  return lines.slice(0, 6);
+}
+
+// Exact paintHome Listening / Thinking HUD from NewApps.cpp (lines 464-480)
+function drawVoiceHud(isListening, speechStarted) {
+  const ringCol = isListening ? (speechStarted ? C_MINT : C_CYAN) : C_VIOLET;
+  drawCircle(CX, CY, 224, ringCol, 1.4);
+  drawCircle(CX, CY, 223, ringCol, 1.4);
+  drawCircle(CX, CY, 222, ringCol, 1.4);
+
+  fillRoundRect(74, 328, 318, 82, 22, C_CARD_BG);
+  drawRoundRect(74, 328, 318, 82, 22, ringCol, 1.8);
+  if (isListening) {
+    drawZhCentered(CX, 340, speechStarted ? "正在聆聽..." : "請開始說話...", speechStarted ? C_MINT : C_CYAN, 24);
+    drawZhCentered(CX, 374, "講完點一下立刻送出", speechStarted ? C_GOLD : C_CREAM, 18);
+  } else {
+    drawZhCentered(CX, 356, "思考中...", C_GOLD, 24);
+  }
+}
+
+// Exact paintHome Answering screen from NewApps.cpp (lines 413-436)
+function drawAnsweringScreen(petId, replyText) {
+  fillScreen(C_DEEP_BG);
+  drawCircle(CX, CY, 222, C_RIM, 1.5);
+  drawCircle(CX, 72, 42, C_BADGE_RING, 1.6);
+  drawPetBadge(petId, CX, 72);
+
+  // Speech bubble pointer & card right below the pet
+  fillTriangle(CX - 12, 126, CX + 12, 126, CX, 112, C_CARD_BG);
+  fillRoundRect(42, 124, 382, 232, 26, C_CARD_BG);
+  drawRoundRect(42, 124, 382, 232, 26, C_CYAN, 1.8);
+
+  const lines = wrapZhLines(replyText, 336, 24);
+  const lineStep = 34;
+  const blockH = lines.length * lineStep;
+  const startY = 240 - Math.trunc(blockH / 2);
+  for (let i = 0; i < lines.length; ++i) {
+    drawZhCentered(CX, startY + i * lineStep, lines[i], C_WHITE, 24);
+  }
+
+  fillRoundRect(92, 372, 282, 40, 18, C_CARD_BG);
+  drawRoundRect(92, 372, 282, 40, 18, C_VIOLET, 1.6);
+  drawZhCentered(CX, 382, "點我繼續聊 · 上滑關閉", C_MINT, 18);
+}
+
+// ==========================================
+// Main Frame Renderer
+// ==========================================
 
 function drawFrame(now) {
   if (!ctx) return;
+
+  // Handle press-and-hold on #mascot to charge AI (0.6s)
+  if (pointerDownInfo && !pointerDownInfo.triggered) {
+    const held = now - pointerDownInfo.downAt;
+    if (held >= 140 && (mode === "idle" || mode === "pet" || mode === "blow")) {
+      mode = "ai-charge";
+      modeStart = now;
+      modeDuration = 600;
+      setAura("cyan");
+      playSfx("ai-charge");
+      pointerDownInfo.charging = true;
+    }
+  }
 
   // Update state machine
   if (mode === "pet" || mode === "blow") {
@@ -1248,45 +1257,28 @@ function drawFrame(now) {
     }
   } else if (mode === "ai-charge") {
     if (now - modeStart >= modeDuration) {
-      mode = "ai-think";
-      modeStart = now;
-      modeDuration = 900;
-      setAura("cyan");
+      if (pointerDownInfo) pointerDownInfo.triggered = true;
+      startAiListen(now);
+    }
+  } else if (mode === "ai-listen") {
+    if (now - modeStart >= modeDuration) {
+      startAiThink(now);
     }
   } else if (mode === "ai-think") {
     if (now - modeStart >= modeDuration) {
-      mode = "ai-speak";
-      modeStart = now;
-      modeDuration = 4200;
-      setAura("mint");
-      playSfx("ai-pop");
-      showSpeechBubble(PETS[petIndex]);
+      startAiAnswer(now);
     }
-  } else if (mode === "ai-speak") {
+  } else if (mode === "ai-answer") {
     if (now - modeStart >= modeDuration) {
       mode = "idle";
       setAura("");
     }
   }
 
-  // Smooth eye look tracking
-  const lookGoalX = mode === "ai-think" ? 0.55 : targetLookX;
-  const lookGoalY = mode === "ai-think" ? -0.6 : targetLookY;
+  // Smooth pointer tracking
   const smooth = reducedMotion.matches ? 1 : 0.12;
-  lookX = lerp(lookX, lookGoalX, smooth);
-  lookY = lerp(lookY, lookGoalY, smooth);
-
-  const blink = getBlink(now);
-  const expr =
-    mode === "pet"
-      ? "pet"
-      : mode === "blow"
-        ? "blow"
-        : mode === "ai-think"
-          ? "think"
-          : mode === "ai-speak"
-            ? "speak"
-            : "idle";
+  lookX = lerp(lookX, targetLookX, smooth);
+  lookY = lerp(lookY, targetLookY, smooth);
 
   ctx.clearRect(0, 0, 466, 466);
 
@@ -1305,20 +1297,80 @@ function drawFrame(now) {
     ctx.translate(-CX, -CY);
   }
 
-  const petId = PETS[petIndex].id;
-  if (petId === "shiba-astro") drawShibaAstro(now, lookX, lookY, blink, expr);
-  else if (petId === "mint-dino") drawMintDino(now, lookX, lookY, blink, expr);
-  else if (petId === "berry-mochi") drawBerryMochi(now, lookX, lookY, blink, expr);
-  else if (petId === "cloud-capy") drawCloudCapy(now, lookX, lookY, blink, expr);
-  else if (petId === "pixel-sprite") drawPixelSprite(now, lookX, lookY, blink, expr);
-  else if (petId === "pudding") drawPudding(now, lookX, lookY, blink, expr);
-  else if (petId === "cyber-bot") drawCyberBot(now, lookX, lookY, blink, expr);
+  const pet = PETS[petIndex];
+  const petId = pet.id;
 
-  // Overlays
-  if (mode === "pet") drawHeartsOverlay(now);
-  if (mode === "blow") drawWindOverlay(now);
-  if (mode === "ai-charge") drawAiChargeRing((now - modeStart) / modeDuration);
-  if (mode === "ai-think") drawThoughtCloud(now);
+  if (mode === "ai-answer") {
+    drawAnsweringScreen(petId, currentReply);
+    ctx.restore();
+    return;
+  }
+
+  const thinking = mode === "ai-think";
+  const listening = mode === "ai-listen";
+  const blowing = mode === "blow";
+  const purring = mode === "pet";
+  const happy = purring;
+
+  const t = now;
+  const blink = thinking ? 1.0 : (1.0 - closure(t));
+  const thinkX = thinking ? Math.trunc(26 * Math.sin(TAU * (t % 2600) / 2600)) : 0;
+  const thinkY = thinking ? (-18 - Math.trunc(5 * Math.sin(TAU * (t % 1800) / 1800))) : 0;
+  const idleX = Math.trunc(24 * Math.sin(TAU * (t % 5600) / 5600) + 6 * Math.sin(TAU * (t % 8700) / 8700));
+  const bonkAge = now - bonkStart;
+  const squish = bonkAge >= 0 && bonkAge < 650
+    ? Math.trunc(12 * Math.sin((bonkAge / 650) * TAU) * (1 - bonkAge / 650))
+    : 0;
+
+  const pointerGazeX = Math.trunc(lookX * 18);
+  const pointerGazeY = Math.trunc(lookY * 8);
+  const gaze = thinking ? thinkX : (Math.trunc(idleX / 2) + pointerGazeX);
+  const y = 212 + squish + thinkY + Math.trunc(5 * Math.sin(TAU * (t % 3200) / 3200)) + (thinking ? 0 : pointerGazeY);
+  const audioLevel = listening ? 0.55 : (purring ? 0.35 : 0.12);
+
+  if (petId === "shiba-astro") {
+    drawShibaAstro(gaze, y - 4, blink, happy, t, squish, blowing);
+  } else if (petId === "mint-dino") {
+    drawMintDino(gaze, y - 4, blink, happy, t, squish, blowing);
+  } else if (petId === "berry-mochi") {
+    drawBerryMochi(gaze, y - 10, blink, happy, t, squish, blowing, purring);
+  } else if (petId === "cloud-capy") {
+    drawCloudCapy(gaze, y - 4, blink, happy, t, lookX * 0.5, squish, bonkAge, blowing);
+  } else if (petId === "pixel-sprite") {
+    drawPixelSprite(gaze, y - 4, blink, happy, t, squish, blowing);
+  } else if (petId === "pudding") {
+    const sparkAge = now - sparkStart;
+    const heartAge = purring ? (now - modeStart) : 99999;
+    drawPudding(gaze, y - 20, blink, happy, sparkAge, heartAge, blowing);
+  } else if (petId === "cyber-bot") {
+    drawCyberBot(gaze, y, blink, happy, t, audioLevel, squish, blowing);
+  }
+
+  // MascotFace.cpp overlays
+  if (thinking) {
+    drawThinkingOverlay(t, !pet.darkBg);
+  } else {
+    if (purring) drawPurrOverlay565(now - modeStart, pet.bg565, PAL_COOL, pet.darkBg);
+    if (blowing) drawBlowWind565(now - modeStart, 1, PAL_COOL, !pet.darkBg);
+  }
+
+  // Real device Voice HUD OR Home Pet chrome (Glance Pill, Swipe Bar, Hold Arc)
+  if (listening) {
+    const speechStarted = (now - modeStart) >= 550;
+    drawVoiceHud(true, speechStarted);
+  } else if (thinking) {
+    drawVoiceHud(false, false);
+  } else {
+    if (glanceUntil > now) {
+      drawGlancePill();
+    } else if (glanceUntil !== 0) {
+      glanceUntil = 0;
+    }
+    drawHomeSwipeBar();
+    if (mode === "ai-charge") {
+      drawHoldArc((now - modeStart) / modeDuration);
+    }
+  }
 
   ctx.restore();
 }
@@ -1328,6 +1380,15 @@ function loop(now) {
   if (!reducedMotion.matches) {
     requestAnimationFrame(loop);
   }
+}
+
+function getCanvasCoords(e) {
+  if (!mascotBtn) return { x: CX, y: CY };
+  const rect = mascotBtn.getBoundingClientRect();
+  return {
+    x: ((e.clientX - rect.left) / rect.width) * 466,
+    y: ((e.clientY - rect.top) / rect.height) * 466,
+  };
 }
 
 // Live pointer tracking relative to #mascot
@@ -1340,6 +1401,87 @@ function handlePointerMove(e) {
   const dy = (e.clientY - my) / Math.max(220, window.innerHeight * 0.35);
   targetLookX = clamp(dx, -1, 1);
   targetLookY = clamp(dy, -1, 1);
+
+  if (pointerDownInfo && !pointerDownInfo.triggered) {
+    const pt = getCanvasCoords(e);
+    const dist = Math.hypot(pt.x - pointerDownInfo.x, pt.y - pointerDownInfo.y);
+    if (dist > 28) {
+      if (pointerDownInfo.charging && mode === "ai-charge") {
+        mode = "idle";
+        setAura("");
+      }
+      pointerDownInfo = null;
+    }
+  }
+}
+
+function handleMascotPointerDown(e) {
+  if (e.button !== 0 && e.pointerType === "mouse") return;
+  const pt = getCanvasCoords(e);
+  pointerDownInfo = {
+    x: pt.x,
+    y: pt.y,
+    downAt: performance.now(),
+    charging: false,
+    triggered: false,
+  };
+}
+
+function handleMascotPointerUp(e) {
+  if (!pointerDownInfo) return;
+  const info = pointerDownInfo;
+  pointerDownInfo = null;
+  const now = performance.now();
+  const pt = getCanvasCoords(e);
+
+  if (info.triggered) {
+    suppressNextClick = true;
+    return;
+  }
+
+  if (info.charging && mode === "ai-charge") {
+    // Released before 0.6s charge completed -> cancel charge cleanly
+    mode = "idle";
+    setAura("");
+    suppressNextClick = true;
+    return;
+  }
+
+  suppressNextClick = true;
+  if (mode === "ai-listen") {
+    // Tap while listening immediately submits to Thinking!
+    startAiThink(now);
+    return;
+  }
+  if (mode === "ai-think") {
+    return;
+  }
+  if (mode === "ai-answer") {
+    // Tap bottom pill -> continue chatting; tap elsewhere -> dismiss back to Home Pet
+    if (pt.y >= 358) {
+      startAiListen(now);
+    } else {
+      mode = "idle";
+      setAura("");
+      playSfx("switch");
+    }
+    return;
+  }
+
+  // Home Pet screen tap: top rim (< 85) opens 3s Glance Pill; otherwise pet!
+  if (pt.y < 85) {
+    triggerGlance(now);
+  } else {
+    triggerPet(now, pt.y < 180);
+  }
+}
+
+function handleMascotPointerCancel() {
+  if (pointerDownInfo && pointerDownInfo.charging && mode === "ai-charge") {
+    mode = "idle";
+    setAura("");
+  }
+  pointerDownInfo = null;
 }
 
 // Subtle scroll-reveal for Bento sections
@@ -1369,13 +1511,24 @@ if (ctx) {
   window.addEventListener("pointermove", handlePointerMove, { passive: true });
 
   if (mascotBtn) {
-    mascotBtn.addEventListener("click", () => triggerPet(performance.now()));
+    mascotBtn.addEventListener("pointerdown", handleMascotPointerDown);
+    mascotBtn.addEventListener("pointerup", handleMascotPointerUp);
+    mascotBtn.addEventListener("pointercancel", handleMascotPointerCancel);
+    mascotBtn.addEventListener("pointerleave", handleMascotPointerCancel);
+    mascotBtn.addEventListener("click", (e) => {
+      if (suppressNextClick) {
+        suppressNextClick = false;
+        return;
+      }
+      // Keyboard activation fallback (Enter/Space)
+      if (e.detail === 0) triggerPet(performance.now(), true);
+    });
   }
   if (btnSwitch) {
     btnSwitch.addEventListener("click", () => triggerSwitch(performance.now()));
   }
   if (btnPet) {
-    btnPet.addEventListener("click", () => triggerPet(performance.now()));
+    btnPet.addEventListener("click", () => triggerPet(performance.now(), true));
   }
   if (btnBlow) {
     btnBlow.addEventListener("click", () => triggerBlow(performance.now()));
