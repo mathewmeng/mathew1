@@ -618,10 +618,11 @@ export function initShellStudio() {
     ctx.scale(dpr, dpr);
     ctx.clearRect(0, 0, cssW, cssH);
 
-    // Soft studio radial backdrop
-    const bgGrad = ctx.createRadialGradient(cssW * 0.5, cssH * 0.44, 24, cssW * 0.5, cssH * 0.5, cssW * 0.65);
-    bgGrad.addColorStop(0, "#ffffff");
-    bgGrad.addColorStop(1, "#eef2ff");
+    // Recessed dark industrial-design studio spotlight backdrop
+    const bgGrad = ctx.createRadialGradient(cssW * 0.5, cssH * 0.24, 18, cssW * 0.5, cssH * 0.52, cssW * 0.72);
+    bgGrad.addColorStop(0, "rgba(79, 70, 229, 0.22)");
+    bgGrad.addColorStop(0.45, "rgba(15, 23, 42, 0.08)");
+    bgGrad.addColorStop(1, "rgba(2, 6, 23, 0.55)");
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, cssW, cssH);
 
@@ -636,16 +637,16 @@ export function initShellStudio() {
     const cosP = Math.cos(state.pitch);
     const sinP = Math.sin(state.pitch);
 
-    // Contact shadow on desk
+    // Contact shadow on dark studio floor
     ctx.save();
     const shadowY = state.mode === "desktop" ? cy + radius * 1.24 : cy + radius * 1.18;
-    const shadowGrad = ctx.createRadialGradient(cx + sinY * 14, shadowY, 8, cx + sinY * 14, shadowY, radius * 1.1);
-    shadowGrad.addColorStop(0, "rgba(15, 23, 42, 0.16)");
-    shadowGrad.addColorStop(0.65, "rgba(15, 23, 42, 0.05)");
-    shadowGrad.addColorStop(1, "rgba(15, 23, 42, 0)");
+    const shadowGrad = ctx.createRadialGradient(cx + sinY * 14, shadowY, 8, cx + sinY * 14, shadowY, radius * 1.15);
+    shadowGrad.addColorStop(0, "rgba(2, 6, 23, 0.72)");
+    shadowGrad.addColorStop(0.6, "rgba(2, 6, 23, 0.28)");
+    shadowGrad.addColorStop(1, "rgba(2, 6, 23, 0)");
     ctx.fillStyle = shadowGrad;
     ctx.beginPath();
-    ctx.ellipse(cx + sinY * 14, shadowY, radius * 1.05, radius * 0.24, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx + sinY * 14, shadowY, radius * 1.08, radius * 0.25, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 

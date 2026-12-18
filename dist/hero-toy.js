@@ -11,6 +11,42 @@ const btnSwitch = document.querySelector("#toy-switch");
 const btnPet = document.querySelector("#toy-pet");
 const btnBlow = document.querySelector("#toy-blow");
 const btnAi = document.querySelector("#toy-ai");
+const btnSfx = document.querySelector("#toy-sfx-toggle");
+
+// Zero-dependency Web Audio API tactile micro-SFX (lazy-initialized on click)
+let sfxEnabled = true;
+let audioCtx = null;
+function playSfx(type) {
+  if (!sfxEnabled) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  try {
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const t = audioCtx.currentTime;
+    const tone = (freq, start, dur, wave = "sine", vol = 0.08, endFreq = freq) => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = wave; o.frequency.setValueAtTime(freq, start);
+      if (endFreq !== freq) o.frequency.exponentialRampToValueAtTime(endFreq, start + dur);
+      g.gain.setValueAtTime(0.0001, start);
+      g.gain.linearRampToValueAtTime(vol, start + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+      o.connect(g).connect(audioCtx.destination); o.start(start); o.stop(start + dur + 0.01);
+    };
+    if (type === "switch") { tone(520, t, 0.08, "triangle", 0.085, 620); tone(780, t + 0.065, 0.11, "sine", 0.08, 920); }
+    else if (type === "pet") { [523, 659, 784, 1046].forEach((f, i) => tone(f, t + i * 0.045, 0.14, "sine", 0.055)); }
+    else if (type === "blow") {
+      const buf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * 0.22), audioCtx.sampleRate);
+      const data = buf.getChannelData(0); for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      const src = audioCtx.createBufferSource(), flt = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+      src.buffer = buf; flt.type = "bandpass"; flt.frequency.setValueAtTime(1400, t); flt.frequency.exponentialRampToValueAtTime(560, t + 0.2); flt.Q.value = 1.8;
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.075, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+      src.connect(flt).connect(g).connect(audioCtx.destination); src.start(t); tone(980, t + 0.02, 0.1, "sine", 0.03, 620);
+    }
+    else if (type === "ai-charge") { tone(880, t, 0.045, "square", 0.035, 1080); }
+    else if (type === "ai-pop") { tone(660, t, 0.09, "sine", 0.07); tone(990, t + 0.075, 0.18, "triangle", 0.075, 1180); }
+  } catch {}
+}
 
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const ctx = canvas ? canvas.getContext("2d") : null;
@@ -180,6 +216,7 @@ function showSpeechBubble(pet) {
 }
 
 function triggerSwitch(now = performance.now()) {
+  playSfx("switch");
   petIndex = (petIndex + 1) % PETS.length;
   switchAnimStart = now;
   mode = "idle";
@@ -200,6 +237,7 @@ function triggerSwitch(now = performance.now()) {
 }
 
 function triggerPet(now = performance.now()) {
+  playSfx("pet");
   mode = "pet";
   modeStart = now;
   modeDuration = 1900;
@@ -218,6 +256,7 @@ function triggerPet(now = performance.now()) {
 }
 
 function triggerBlow(now = performance.now()) {
+  playSfx("blow");
   mode = "blow";
   modeStart = now;
   modeDuration = 1650;
@@ -234,6 +273,7 @@ function triggerBlow(now = performance.now()) {
 }
 
 function triggerAi(now = performance.now()) {
+  playSfx("ai-charge");
   hideSpeechBubble();
   mode = "ai-charge";
   modeStart = now;
@@ -244,6 +284,7 @@ function triggerAi(now = performance.now()) {
     mode = "ai-speak";
     modeStart = now;
     modeDuration = 4000;
+    playSfx("ai-pop");
     showSpeechBubble(PETS[petIndex]);
     drawFrame(performance.now());
   }
@@ -1217,6 +1258,7 @@ function drawFrame(now) {
       modeStart = now;
       modeDuration = 4200;
       setAura("mint");
+      playSfx("ai-pop");
       showSpeechBubble(PETS[petIndex]);
     }
   } else if (mode === "ai-speak") {
@@ -1340,6 +1382,17 @@ if (ctx) {
   if (btnAi) {
     btnAi.addEventListener("click", () => triggerAi(performance.now()));
   }
+  if (btnSfx) {
+    btnSfx.addEventListener("click", () => {
+      sfxEnabled = !sfxEnabled;
+      btnSfx.setAttribute("aria-pressed", String(sfxEnabled));
+      const ico = btnSfx.querySelector(".sfx-ico");
+      const lbl = btnSfx.querySelector(".sfx-label");
+      if (ico) ico.textContent = sfxEnabled ? "🔊" : "🔇";
+      if (lbl) lbl.textContent = sfxEnabled ? "音效開" : "靜音";
+      if (sfxEnabled) playSfx("switch");
+    });
+  }
 
   reducedMotion.addEventListener("change", () => {
     if (!reducedMotion.matches) requestAnimationFrame(loop);
@@ -1349,4 +1402,32 @@ if (ctx) {
   requestAnimationFrame(loop);
 }
 
+// Interactive Dark OLED Bento Persona Chips
+function initBentoPersonas() {
+  const wrap = document.querySelector("#bento-persona-chips");
+  const roleEl = document.querySelector("#bento-persona-role");
+  const quoteEl = document.querySelector("#bento-persona-quote");
+  if (!wrap || !roleEl || !quoteEl) return;
+  const personas = {
+    "shiba-astro": { role: "星際柴犬 · 太空探索家", quote: "「汪！太空頭盔訊號滿格，今天想一起探索哪個宇宙冷知識？」" },
+    "mint-dino": { role: "薄荷恐龍 · 元氣小恐龍", quote: "「嗷嗚～別怕難題！一起像小恐龍一樣大步向前挑戰吧！」" },
+    "cloud-capy": { role: "雲朵水豚 · 療癒系大師", quote: "「慢慢來～頭頂小橘子穩穩的，深呼吸一口氣我陪你放鬆。」" },
+    "berry-mochi": { role: "草莓麻糬貓 · 軟萌甜心", quote: "「喵嗚～摸摸頭就能補充今日份甜度，寫作業也不孤單喔！」" },
+    "pixel-sprite": { role: "像素精靈 · 8-bit 街機魂", quote: "「BEEP! 8-bit 能量 100%，偵測到高能玩家，準備好闖關了嗎？」" },
+  };
+  const chips = wrap.querySelectorAll("[data-persona]");
+  chips.forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const id = chip.dataset.persona;
+      const item = personas[id];
+      if (!item) return;
+      chips.forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
+      roleEl.textContent = item.role;
+      quoteEl.textContent = item.quote;
+      playSfx("switch");
+    });
+  });
+}
+
+initBentoPersonas();
 initScrollReveal();

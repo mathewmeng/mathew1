@@ -7,11 +7,14 @@
   <meta name="theme-color" content="#F6F7FB">
   <title>圓屏遊戲商店 · 你的隨身圓屏寵物機</title>
   <link rel="icon" href="./icon.png">
-  <link rel="stylesheet" href="./style.css?v=2.55.0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap">
+  <link rel="stylesheet" href="./style.css?v=2.56.0">
   <script type="module" src="./app.js?v=2.50.0"></script>
-  <script type="module" src="./hero-toy.js?v=2.55.0"></script>
+  <script type="module" src="./hero-toy.js?v=2.56.0"></script>
   <script type="module" src="./game-library.js?v=2.51.0"></script>
-  <script type="module" src="./shell-studio.js?v=2.50.0"></script>
+  <script type="module" src="./shell-studio.js?v=2.56.0"></script>
 </head>
 <body>
   <a class="skip" href="#main">跳至主內容</a>
@@ -46,6 +49,12 @@
           <li class="pill-sky">多輪 AI 語音 · 30 秒省電</li>
           <li class="pill-mint">即時電量 · 5,400+ 繁中字庫</li>
         </ul>
+        <div class="hero-telemetry" aria-label="硬體規格摘要">
+          <span>466×466 AMOLED</span>
+          <span>DUAL-MIC</span>
+          <span>6-AXIS IMU</span>
+          <span>≤120mm PLA</span>
+        </div>
         <div class="hero-actions">
           <a class="button primary" href="#library">探索遊戲與寵物</a>
           <a class="button secondary" href="./ai-setup.html">免費 AI 語音配對</a>
@@ -58,10 +67,16 @@
       </div>
 
       <div class="hero-art">
-        <div class="hero-pet-pill" id="hero-pet-pill" aria-live="polite">
-          <span class="pet-pill-dot" style="background:#38bdf8"></span>
-          <strong>星際柴犬</strong>
-          <span class="pet-pill-index">1 / 7</span>
+        <div class="hero-pet-bar">
+          <div class="hero-pet-pill" id="hero-pet-pill" aria-live="polite">
+            <span class="pet-pill-dot" style="background:#38bdf8"></span>
+            <strong>星際柴犬</strong>
+            <span class="pet-pill-index">1 / 7</span>
+          </div>
+          <button class="sfx-toggle" id="toy-sfx-toggle" type="button" aria-pressed="true" aria-label="切換互動試玩音效">
+            <span class="sfx-ico" aria-hidden="true">🔊</span>
+            <span class="sfx-label">音效開</span>
+          </button>
         </div>
 
         <div class="mascot-ring" id="mascot-ring">
@@ -136,53 +151,89 @@
       </div>
     </section>
 
-    <!-- Flagship Upgrades Highlight Strip -->
+    <!-- Flagship Upgrades Asymmetrical Bento Showcase -->
     <section id="highlights" class="highlights-band reveal" aria-labelledby="highlights-title">
       <div class="highlights-head">
-        <span class="section-kicker">FLAGSHIP UPGRADES</span>
-        <h2 id="highlights-title">最新旗艦升級亮點</h2>
+        <div class="highlights-title-group">
+          <span class="section-kicker">FLAGSHIP UPGRADES</span>
+          <h2 id="highlights-title">最新旗艦升級亮點</h2>
+        </div>
+        <span class="bento-spec-tag">466×466 AMOLED · AI · BATTERY</span>
       </div>
-      <div class="highlights-grid">
-        <article class="highlight-card">
-          <div class="highlight-icon badge-indigo" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="9"></circle>
-              <circle cx="9.2" cy="10.2" r="1.2" fill="currentColor" stroke="none"></circle>
-              <circle cx="14.8" cy="10.2" r="1.2" fill="currentColor" stroke="none"></circle>
-              <path d="M9 14.5c.8 1.1 2 1.6 3 1.6s2.2-.5 3-1.6"></path>
-            </svg>
+      <div class="bento-grid">
+        <!-- Featured Dark OLED Card (spans 2 columns on desktop) -->
+        <article class="bento-card bento-oled">
+          <div class="bento-oled-top">
+            <span class="bento-mono-kicker">AI PERSONA ENGINE · MULTI-TURN</span>
+            <span class="bento-live-badge"><i aria-hidden="true"></i>LIVE VOICE</span>
           </div>
-          <h3>免電腦隨時換裝</h3>
-          <p>內建 <strong>15 款寵物</strong>（含 7 款滿版大改造），除了網頁一鍵換裝，也能直接在圓屏「設定」裡左右切換！</p>
+          <h3>每隻寵物都有專屬 AI 性格</h3>
+          <p class="bento-oled-desc">切換滿版主角連帶切換專屬語音人設，支援多輪記憶追問，聊完 30 秒自動斷網省電。</p>
+
+          <div class="persona-chips" id="bento-persona-chips" role="group" aria-label="試聽角色 AI 性格語錄">
+            <button type="button" class="persona-chip" data-persona="shiba-astro" aria-pressed="true">星際柴犬</button>
+            <button type="button" class="persona-chip" data-persona="mint-dino" aria-pressed="false">薄荷恐龍</button>
+            <button type="button" class="persona-chip" data-persona="cloud-capy" aria-pressed="false">雲朵水豚</button>
+            <button type="button" class="persona-chip" data-persona="berry-mochi" aria-pressed="false">草莓麻糬貓</button>
+            <button type="button" class="persona-chip" data-persona="pixel-sprite" aria-pressed="false">像素精靈</button>
+          </div>
+
+          <div class="persona-stage" aria-live="polite">
+            <div class="audio-wave" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="persona-quote-wrap">
+              <span class="persona-quote-role" id="bento-persona-role">星際柴犬 · 太空探索家</span>
+              <p class="persona-quote-text" id="bento-persona-quote">「汪！太空頭盔訊號滿格，今天想一起探索哪個宇宙冷知識？」</p>
+            </div>
+          </div>
+
+          <a class="highlight-link highlight-link-dark" href="./ai-setup.html">設定免費 AI 語音 <span aria-hidden="true">→</span></a>
+        </article>
+
+        <!-- Tall/Accent Wardrobe Card -->
+        <article class="bento-card bento-wardrobe">
+          <span class="bento-mono-kicker bento-mono-light">ON-DEVICE · 15 THEMES</span>
+          <h3>免電腦！機上 15 款隨時換裝</h3>
+          <div class="mini-pet-stack" aria-hidden="true">
+            <span class="mini-pet-dot" style="background:radial-gradient(circle at 40% 35%, #fef08a, #f59e0b)">⚡</span>
+            <span class="mini-pet-dot" style="background:radial-gradient(circle at 40% 35%, #ffd1e6, #ec4899)">🍓</span>
+            <span class="mini-pet-dot" style="background:radial-gradient(circle at 40% 35%, #d1fae5, #10b981)">🦖</span>
+            <span class="mini-pet-dot" style="background:radial-gradient(circle at 40% 35%, #bae6fd, #0ea5e9)">🍊</span>
+            <span class="mini-pet-dot" style="background:radial-gradient(circle at 40% 35%, #312e81, #0f172a);color:#38bdf8">✦</span>
+            <span class="mini-pet-more">+10</span>
+          </div>
+          <p>內建 <strong>15 款互動寵物</strong>（含 7 款滿版大改造），除了網頁 USB-C 一鍵換裝，也能直接在圓屏「設定」左右切換！</p>
           <a class="highlight-link" href="#pet-pack">瀏覽全部 15 款寵物 <span aria-hidden="true">→</span></a>
         </article>
 
-        <article class="highlight-card">
-          <div class="highlight-icon badge-sky" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 12a8.5 8.5 0 0 1-12.4 7.5L3 21l1.5-5.1A8.5 8.5 0 1 1 21 12Z"></path>
-              <path d="M8.5 11.5h7"></path>
-              <path d="M8.5 14.5h4.5"></path>
-            </svg>
+        <!-- Bold Metric Telemetry Card (Full-width 4-metric bar) -->
+        <article class="bento-card bento-telemetry">
+          <div class="telemetry-head">
+            <div>
+              <span class="bento-mono-kicker bento-mono-light">HARDWARE TELEMETRY · BATTERY &amp; POWER</span>
+              <h3>即時電量顯示與智慧續航</h3>
+            </div>
+            <a class="highlight-link" href="#flash">立即升級系統 <span aria-hidden="true">→</span></a>
           </div>
-          <h3>每隻寵物都有專屬 AI 性格</h3>
-          <p>切換 7 款滿版主角連帶切換專屬 Gemini 語音人設，支援多輪記憶對話，聊完 30 秒自動斷網省電。</p>
-          <a class="highlight-link" href="./ai-setup.html">設定免費 AI 語音 <span aria-hidden="true">→</span></a>
-        </article>
-
-        <article class="highlight-card">
-          <div class="highlight-icon badge-mint" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="2.5" y="7" width="16.5" height="10" rx="2.5"></rect>
-              <path d="M21.5 10.5v3"></path>
-              <path d="M6.5 10.2v3.6"></path>
-              <path d="M10.5 10.2v3.6"></path>
-              <path d="M14.5 10.2v3.6"></path>
-            </svg>
+          <div class="telemetry-metrics" role="list">
+            <div class="telemetry-item" role="listitem">
+              <strong class="bento-metric-val">30s</strong>
+              <span class="bento-metric-label">Wi-Fi 自動斷網省電</span>
+            </div>
+            <div class="telemetry-item" role="listitem">
+              <strong class="bento-metric-val">45s</strong>
+              <span class="bento-metric-label">微光省電・一碰即醒</span>
+            </div>
+            <div class="telemetry-item" role="listitem">
+              <strong class="bento-metric-val">5,400+</strong>
+              <span class="bento-metric-label">繁中 24×24 清晰字庫</span>
+            </div>
+            <div class="telemetry-item" role="listitem">
+              <strong class="bento-metric-val">0.6s</strong>
+              <span class="bento-metric-label">長按喚醒多輪 AI</span>
+            </div>
           </div>
-          <h3>即時電量顯示</h3>
-          <p>圓屏選單與設定直接顯示<strong>剩餘電量與充電狀態</strong>，帶出門與上課更安心。</p>
-          <a class="highlight-link" href="#flash">立即升級系統 <span aria-hidden="true">→</span></a>
         </article>
       </div>
     </section>
@@ -478,9 +529,11 @@
       </div>
 
       <div class="studio-layout">
-        <!-- Left: Interactive 3D Preview Stage -->
+        <!-- Left: Interactive 3D Preview Stage (Dark Industrial-Design Studio Bay) -->
         <div class="studio-stage">
-          <div class="studio-canvas-wrap">
+          <div class="studio-canvas-wrap studio-dark-bay">
+            <span class="studio-tick studio-tick-tl" aria-hidden="true">CAD // 45° BUILD</span>
+            <span class="studio-tick studio-tick-tr" aria-hidden="true">≤ 120×120×120mm</span>
             <canvas id="shell-3d-canvas" width="520" height="420" aria-label="可拖曳旋轉的 3D 外殼與圓屏寵物預覽"></canvas>
             <span class="studio-drag-hint">拖曳旋轉 3D 預覽</span>
             <button type="button" class="studio-reset-btn" id="shell-reset-view">重設視角</button>
