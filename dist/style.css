@@ -1410,6 +1410,83 @@ body {
   font-size: 0.8rem;
 }
 
+/* STEAM x 3D Printing 4-Lesson Curriculum */
+.curriculum-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: stretch;
+}
+.curriculum-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  height: 100%;
+  padding: 1.2rem 1.15rem;
+  border-radius: var(--radius-lg);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  transition: border-color 0.18s ease, box-shadow 0.2s ease, transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.18s ease;
+}
+.curriculum-card:hover {
+  transform: translateY(-2px);
+  background: var(--surface);
+  border-color: var(--brand-border);
+  box-shadow: var(--shadow-md);
+}
+.curriculum-card:hover .quick-step {
+  background: var(--brand);
+  color: #ffffff;
+}
+.curriculum-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  margin-bottom: 0.1rem;
+}
+.curriculum-tag {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--ink-subtle);
+  white-space: nowrap;
+}
+.curriculum-card h3 {
+  margin: 0;
+  font-size: 0.99rem;
+  font-weight: 800;
+  line-height: 1.38;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+.curriculum-card p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.58;
+  color: var(--ink-muted);
+}
+.curriculum-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  margin-top: auto;
+  padding-top: 0.55rem;
+  color: var(--brand);
+  font-size: 0.83rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: color 0.15s ease, gap 0.15s ease;
+}
+.curriculum-link:hover {
+  color: var(--brand-hover);
+  gap: 0.44rem;
+}
+.curriculum-link:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
 /* Lower Panels */
 .lower {
   display: grid;
@@ -1514,7 +1591,8 @@ dialog::backdrop {
 }
 
 @media (max-width: 1024px) {
-  .quest-grid {
+  .quest-grid,
+  .curriculum-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .studio-layout {
@@ -1552,6 +1630,7 @@ dialog::backdrop {
   }
   .gestures-grid,
   .quest-grid,
+  .curriculum-grid,
   .store-grid,
   .theme-grid {
     grid-template-columns: 1fr;
@@ -1580,6 +1659,8 @@ dialog::backdrop {
   .quick-arrow,
   .highlight-card,
   .highlight-link,
+  .curriculum-card,
+  .curriculum-link,
   .gesture-card,
   .game-card,
   .theme-card,
