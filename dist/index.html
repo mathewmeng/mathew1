@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="圓屏遊戲商店：高彩觸控圓屏口袋寵物機專屬平台。接上 USB-C 一鍵更換互動寵物、加裝小遊戲，並下載 X-MAKER JOY AI 3D 列印外殼。">
-  <meta name="theme-color" content="#F7F8FC">
+  <meta name="theme-color" content="#F6F7FB">
   <title>圓屏遊戲商店 · 你的隨身圓屏寵物機</title>
   <link rel="icon" href="./icon.png">
-  <link rel="stylesheet" href="./style.css?v=2.54.0">
+  <link rel="stylesheet" href="./style.css?v=2.55.0">
   <script type="module" src="./app.js?v=2.50.0"></script>
-  <script type="module" src="./pet-preview.js"></script>
+  <script type="module" src="./hero-toy.js?v=2.55.0"></script>
   <script type="module" src="./game-library.js?v=2.51.0"></script>
   <script type="module" src="./shell-studio.js?v=2.50.0"></script>
 </head>
@@ -25,11 +25,9 @@
       <nav aria-label="主要導覽">
         <a href="#library">遊戲與 APP</a>
         <a href="#pet-pack">首頁寵物</a>
-        <a href="./wifi-setup.html">Wi-Fi 設定</a>
         <a href="./ai-setup.html">AI 配對</a>
         <a href="#shell-studio">3D 外殼</a>
         <a href="#curriculum">STEAM 課程</a>
-        <a href="#my-games">我的裝置</a>
         <a href="#system">系統更新</a>
       </nav>
       <span class="support" id="support" role="status">檢查瀏覽器</span>
@@ -37,37 +35,69 @@
   </header>
 
   <main class="shell" id="main">
-    <!-- Hero: Clean, Focused, Iconic Hardware -->
+    <!-- Hero: Playful, Tactile Hardware Toy -->
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
         <p class="eyebrow">POCKET PET ARCADE · 口袋圓屏寵物機</p>
         <h1 id="hero-title">你的隨身圓屏寵物機</h1>
-        <p class="intro">接上 USB-C，一鍵更換互動寵物、加裝小遊戲，主畫面長按寵物即可免費 AI 語音聊天，並下載專屬 3D 列印外殼。</p>
+        <p class="intro">接上 USB-C，一鍵換裝 15 款互動寵物、加裝體感小遊戲，長按寵物就能免費 AI 語音聊天，還能印出專屬 3D 外殼。</p>
         <ul class="hero-highlights" aria-label="旗艦升級特色">
-          <li>免電腦機上切換 15 款寵物</li>
-          <li>多輪記憶 AI 語音 · 30 秒省電</li>
-          <li>即時電量顯示 · 5,400+ 繁中字庫</li>
+          <li class="pill-indigo">免電腦機上切換 15 款寵物</li>
+          <li class="pill-sky">多輪 AI 語音 · 30 秒省電</li>
+          <li class="pill-mint">即時電量 · 5,400+ 繁中字庫</li>
         </ul>
         <div class="hero-actions">
           <a class="button primary" href="#library">探索遊戲與寵物</a>
-          <a class="button secondary" href="./ai-setup.html">開啟免費 AI 語音</a>
+          <a class="button secondary" href="./ai-setup.html">免費 AI 語音配對</a>
           <a class="button secondary" href="#shell-studio">3D 外殼工坊</a>
+        </div>
+        <div class="hero-utility-links" aria-label="常用裝置工具">
+          <a class="utility-link" href="./wifi-setup.html">Wi-Fi 快速設定 →</a>
+          <a class="utility-link" href="#my-games">管理我的裝置遊戲 →</a>
         </div>
       </div>
 
       <div class="hero-art">
-        <div class="mascot-ring">
-          <button class="robot" type="button" id="mascot" data-expression="calm" aria-label="看看小寵物的表情">
+        <div class="hero-pet-pill" id="hero-pet-pill" aria-live="polite">
+          <span class="pet-pill-dot" style="background:#38bdf8"></span>
+          <strong>星際柴犬</strong>
+          <span class="pet-pill-index">1 / 7</span>
+        </div>
+
+        <div class="mascot-ring" id="mascot-ring">
+          <button class="robot" type="button" id="mascot" data-pet="shiba-astro" aria-label="目前寵物：星際柴犬，點一下摸摸頭">
             <canvas class="robot-screen" id="mascot-screen" width="466" height="466" aria-hidden="true"></canvas>
-            <span class="robot-hint">點我換表情</span>
+            <span class="robot-glass" aria-hidden="true"></span>
+            <span class="robot-hint">點我摸頭</span>
           </button>
         </div>
+
+        <div class="toy-dock" role="group" aria-label="即時互動試玩按鈕">
+          <button class="toy-btn toy-btn-indigo" id="toy-switch" type="button">
+            <span class="toy-ico" aria-hidden="true">✦</span><span>換隻寵物</span>
+          </button>
+          <button class="toy-btn toy-btn-rose" id="toy-pet" type="button">
+            <span class="toy-ico" aria-hidden="true">♥</span><span>摸頭</span>
+          </button>
+          <button class="toy-btn toy-btn-sky" id="toy-blow" type="button">
+            <span class="toy-ico" aria-hidden="true">〰</span><span>吹氣</span>
+          </button>
+          <button class="toy-btn toy-btn-ai" id="toy-ai" type="button">
+            <span class="toy-ico" aria-hidden="true">◎</span><span>模擬 AI 對話</span>
+          </button>
+        </div>
+
+        <div class="hero-speech" id="hero-speech-bubble" role="status" aria-live="polite" hidden>
+          <span class="hero-speech-speaker" id="hero-speech-speaker">星際柴犬</span>
+          <p class="hero-speech-text" id="hero-speech-text"></p>
+        </div>
+
         <span class="visually-hidden" id="mascot-status" role="status"></span>
       </div>
     </section>
 
     <!-- 3-Step Quick Onboarding Strip -->
-    <section class="quickstart-wrap" aria-labelledby="quickstart-title">
+    <section class="quickstart-wrap reveal" aria-labelledby="quickstart-title">
       <div class="quickstart-head">
         <div class="quickstart-title-group">
           <span class="section-kicker">QUICK START</span>
@@ -78,43 +108,43 @@
       <div class="quickstart" aria-label="三步驟快速開始">
         <a class="quick-card" href="#flash">
           <div class="quick-card-top">
-            <span class="quick-step">STEP 01</span>
+            <span class="quick-step badge-indigo">STEP 01</span>
             <span class="quick-arrow" aria-hidden="true">→</span>
           </div>
           <strong>接上 USB-C 刷入系統</strong>
-          <p>用電腦版 Chrome / Edge 一鍵刷入最新系統，立即啟用 15 款寵物、多輪 AI 與電量顯示。</p>
+          <p>用電腦版 Chrome / Edge 一鍵升級，立即啟用 15 款寵物、多輪 AI 與電量顯示。</p>
           <span class="quick-cta">前往系統更新</span>
         </a>
         <a class="quick-card" href="./ai-setup.html">
           <div class="quick-card-top">
-            <span class="quick-step">STEP 02</span>
+            <span class="quick-step badge-sky">STEP 02</span>
             <span class="quick-arrow" aria-hidden="true">→</span>
           </div>
           <strong>1 分鐘設定 Wi-Fi 與免費 AI</strong>
-          <p>依引導連上 Wi-Fi 並填入免費語音金鑰，長按圓屏寵物 0.6 秒就能自然對話。</p>
+          <p>依引導連上 Wi-Fi 與免費語音金鑰，長按圓屏寵物 0.6 秒就能自然對話。</p>
           <span class="quick-cta">開啟 AI 配對</span>
         </a>
         <a class="quick-card" href="#shell-studio">
           <div class="quick-card-top">
-            <span class="quick-step">STEP 03</span>
+            <span class="quick-step badge-mint">STEP 03</span>
             <span class="quick-arrow" aria-hidden="true">→</span>
           </div>
           <strong>挑寵物、玩 APP、印 3D 外殼</strong>
-          <p>自由換裝 15 款互動寵物、加裝益智與體感遊戲，再下載 X-MAKER JOY AI 專屬外殼。</p>
+          <p>自由換裝 15 款寵物、加裝體感與益智遊戲，下載 X-MAKER JOY AI 專屬外殼。</p>
           <span class="quick-cta">進入 3D 外殼工坊</span>
         </a>
       </div>
     </section>
 
     <!-- Flagship Upgrades Highlight Strip -->
-    <section id="highlights" class="highlights-band" aria-labelledby="highlights-title">
+    <section id="highlights" class="highlights-band reveal" aria-labelledby="highlights-title">
       <div class="highlights-head">
         <span class="section-kicker">FLAGSHIP UPGRADES</span>
         <h2 id="highlights-title">最新旗艦升級亮點</h2>
       </div>
       <div class="highlights-grid">
         <article class="highlight-card">
-          <div class="highlight-icon" aria-hidden="true">
+          <div class="highlight-icon badge-indigo" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="9"></circle>
               <circle cx="9.2" cy="10.2" r="1.2" fill="currentColor" stroke="none"></circle>
@@ -123,12 +153,12 @@
             </svg>
           </div>
           <h3>免電腦隨時換裝</h3>
-          <p>內建 <strong>15 款寵物</strong>（含 7 款滿版大改造），除了用網頁一鍵換裝，現在也能直接在圓屏「設定」裡左右切換！</p>
+          <p>內建 <strong>15 款寵物</strong>（含 7 款滿版大改造），除了網頁一鍵換裝，也能直接在圓屏「設定」裡左右切換！</p>
           <a class="highlight-link" href="#pet-pack">瀏覽全部 15 款寵物 <span aria-hidden="true">→</span></a>
         </article>
 
         <article class="highlight-card">
-          <div class="highlight-icon" aria-hidden="true">
+          <div class="highlight-icon badge-sky" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 12a8.5 8.5 0 0 1-12.4 7.5L3 21l1.5-5.1A8.5 8.5 0 1 1 21 12Z"></path>
               <path d="M8.5 11.5h7"></path>
@@ -136,12 +166,12 @@
             </svg>
           </div>
           <h3>每隻寵物都有專屬 AI 性格</h3>
-          <p>切換<strong>星際柴犬、薄荷恐龍、草莓麻糬貓、雲朵小水豚、像素精靈、布丁電鼠、霓虹賽博機</strong>，連帶切換專屬 Gemini 語音人設！支援多輪記憶對話，聊完 30 秒自動斷網省電。</p>
+          <p>切換 7 款滿版主角連帶切換專屬 Gemini 語音人設，支援多輪記憶對話，聊完 30 秒自動斷網省電。</p>
           <a class="highlight-link" href="./ai-setup.html">設定免費 AI 語音 <span aria-hidden="true">→</span></a>
         </article>
 
         <article class="highlight-card">
-          <div class="highlight-icon" aria-hidden="true">
+          <div class="highlight-icon badge-mint" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <rect x="2.5" y="7" width="16.5" height="10" rx="2.5"></rect>
               <path d="M21.5 10.5v3"></path>
@@ -158,7 +188,7 @@
     </section>
 
     <!-- Quick Gesture Guide Cheat Sheet -->
-    <section id="gestures" class="gestures-band" aria-labelledby="gestures-title">
+    <section id="gestures" class="gestures-band reveal" aria-labelledby="gestures-title">
       <div class="gestures-head">
         <div class="gestures-title-group">
           <span class="section-kicker">QUICK GESTURE GUIDE</span>
@@ -169,7 +199,7 @@
       <div class="gestures-grid">
         <article class="gesture-card">
           <div class="gesture-top">
-            <div class="gesture-icon" aria-hidden="true">
+            <div class="gesture-icon badge-rose" aria-hidden="true">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 20.5s-7-4.35-7-10.1A4.1 4.1 0 0 1 9.1 6.3c1.35 0 2.5.68 2.9 1.72.4-1.04 1.55-1.72 2.9-1.72A4.1 4.1 0 0 1 19 10.4c0 5.75-7 10.1-7 10.1Z"></path>
               </svg>
@@ -178,13 +208,13 @@
           </div>
           <div class="gesture-body">
             <h3>輕點摸頭 / 揉臉</h3>
-            <p>點額頭或臉頰觸發臉紅與愛心好感度；把主機倒過來還會頭暈轉圈！</p>
+            <p>點額頭或臉頰觸發臉紅與愛心；倒置主機還會頭暈轉圈！</p>
           </div>
         </article>
 
         <article class="gesture-card">
           <div class="gesture-top">
-            <div class="gesture-icon" aria-hidden="true">
+            <div class="gesture-icon badge-sky" aria-hidden="true">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="9" y="3" width="6" height="11" rx="3"></rect>
                 <path d="M5.5 11a6.5 6.5 0 0 0 13 0"></path>
@@ -196,13 +226,13 @@
           </div>
           <div class="gesture-body">
             <h3>雙麥聲控互動</h3>
-            <p>對著吹氣、拍手、大喊或從左右說話，寵物會轉頭看你並做出專屬反應。</p>
+            <p>吹氣、拍手、大喊或從左右說話，寵物會轉頭看你做出反應。</p>
           </div>
         </article>
 
         <article class="gesture-card">
           <div class="gesture-top">
-            <div class="gesture-icon" aria-hidden="true">
+            <div class="gesture-icon badge-indigo" aria-hidden="true">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 3a9 9 0 1 1-6.36 2.64"></path>
                 <circle cx="12" cy="12" r="3.2"></circle>
@@ -213,13 +243,13 @@
           </div>
           <div class="gesture-body">
             <h3>長按 0.6 秒喚醒 AI</h3>
-            <p>外圈青色進度環充滿後即可說話，支援多輪追問，30 秒自動斷網省電。</p>
+            <p>青色進度環充滿即可說話，支援多輪追問，30 秒自動省電。</p>
           </div>
         </article>
 
         <article class="gesture-card">
           <div class="gesture-top">
-            <div class="gesture-icon" aria-hidden="true">
+            <div class="gesture-icon badge-amber" aria-hidden="true">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 4v16"></path>
                 <path d="m7.5 8.5 4.5-4.5 4.5 4.5"></path>
@@ -230,13 +260,13 @@
           </div>
           <div class="gesture-body">
             <h3>上滑開選單 / 下滑秒回</h3>
-            <p>上滑開啟「全部／遊戲／工具」分類選單，下滑瞬間回到大臉寵物。</p>
+            <p>上滑開啟「全部／遊戲／工具」選單，下滑瞬間回到寵物。</p>
           </div>
         </article>
 
         <article class="gesture-card">
           <div class="gesture-top">
-            <div class="gesture-icon" aria-hidden="true">
+            <div class="gesture-icon badge-mint" aria-hidden="true">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="3.5"></circle>
                 <path d="M12 3v2.2"></path>
@@ -253,14 +283,14 @@
           </div>
           <div class="gesture-body">
             <h3>機上換裝 &amp; 智慧調暗</h3>
-            <p>進「設定」免電腦即時預覽切換 15 款寵物；閒置 45 秒自動微光省電，一碰即醒！</p>
+            <p>進「設定」免電腦切換 15 款寵物；閒置 45 秒微光省電，一碰即醒！</p>
           </div>
         </article>
       </div>
     </section>
 
     <!-- Section: Games & Apps Library -->
-    <section id="library" class="section" aria-labelledby="library-title">
+    <section id="library" class="section reveal" aria-labelledby="library-title">
       <div class="section-head">
         <div>
           <span class="section-kicker">APP STORE</span>
@@ -297,7 +327,7 @@
     </section>
 
     <!-- Section: Home Screen Pet Themes -->
-    <section class="section" id="pet-pack" aria-labelledby="pet-title">
+    <section class="section reveal" id="pet-pack" aria-labelledby="pet-title">
       <div class="section-head">
         <div>
           <span class="section-kicker">HOME SCREEN PETS</span>
@@ -437,7 +467,7 @@
     </section>
 
     <!-- Section: Universal 3D Shell & Pet Studio -->
-    <section class="section" id="shell-studio" aria-labelledby="shell-studio-title">
+    <section class="section reveal" id="shell-studio" aria-labelledby="shell-studio-title">
       <div class="section-head">
         <div>
           <span class="section-kicker">3D SHELL &amp; PET STUDIO</span>
@@ -517,35 +547,35 @@
       <!-- 4-Step X-MAKER JOY AI Printing Quest -->
       <div class="quest-grid" aria-label="X-MAKER JOY AI 四步驟列印任務">
         <article class="quest-card">
-          <span class="quick-step">STEP 01</span>
+          <span class="quick-step badge-indigo">STEP 01</span>
           <h3>下載解壓</h3>
-          <p>下載上方「桌座」或「包包掛件」ZIP，解壓取出實際 <code>.stl</code> 分件（不含 <code>_assembly</code> 參考檔）。</p>
+          <p>下載「桌座」或「包包掛件」ZIP，解壓取出實際 <code>.stl</code> 分件（不含 <code>_assembly</code> 參考檔）。</p>
         </article>
         <article class="quest-card">
-          <span class="quick-step">STEP 02</span>
+          <span class="quick-step badge-sky">STEP 02</span>
           <h3>匯入切片</h3>
-          <p>開啟 X-MAKER App（Create → Import STL）或 X-PRINT，選擇 <strong>X-MAKER JOY AI</strong>，確認單位 mm、比例 <strong>100% 勿縮放</strong>。</p>
+          <p>開啟 X-MAKER App 或 X-PRINT，選擇 <strong>X-MAKER JOY AI</strong>，確認單位 mm、比例 <strong>100% 勿縮放</strong>。</p>
         </article>
         <article class="quest-card">
-          <span class="quick-step">STEP 03</span>
+          <span class="quick-step badge-amber">STEP 03</span>
           <h3>45° 擺放設定</h3>
-          <p>後殼維持底面貼床並沿 Z 軸旋轉 <strong>45° 斜放</strong>（佔床 ≤ 112.5 mm）；建議 PLA 層高 0.16–0.20 mm、外壁 4 道、填充 15–20%。</p>
+          <p>後殼底面貼床並沿 Z 軸旋轉 <strong>45° 斜放</strong>（≤ 112.5 mm）；建議 PLA 層高 0.16–0.20 mm、填充 15–20%。</p>
         </article>
         <article class="quest-card">
-          <span class="quick-step">STEP 04</span>
+          <span class="quick-step badge-mint">STEP 04</span>
           <h3>列印組裝</h3>
-          <p>去毛邊後放入主機與三孔托盤，對齊刻線逆時針旋轉 <strong>20°</strong> 免螺絲鎖定前框，最後插入防轉定位銷即可。</p>
+          <p>放入主機與三孔托盤，對齊刻線逆時針旋轉 <strong>20°</strong> 免螺絲鎖定前框，插入防轉定位銷即可。</p>
         </article>
       </div>
     </section>
 
     <!-- Section: STEAM x 3D Printing 4-Lesson Curriculum -->
-    <section class="section" id="curriculum" aria-labelledby="curriculum-title">
+    <section class="section reveal" id="curriculum" aria-labelledby="curriculum-title">
       <div class="section-head">
         <div>
           <span class="section-kicker">STEAM × 3D PRINTING CURRICULUM</span>
           <h2 id="curriculum-title">STEAM × 3D 列印 4 堂課完課路線</h2>
-          <p>專為國中小 STEAM 課堂、創客社團與親子共學設計：從瀏覽器一鍵啟用、角色 AI 語音對話，到 X-MAKER JOY AI 3D 外殼實作與全班體感 PK 賽，4 堂課完整帶走專屬作品。</p>
+          <p>專為國中小 STEAM 課堂、創客社團與親子共學設計：從瀏覽器一鍵啟用、角色 AI 語音對話，到 X-MAKER JOY AI 3D 外殼實作與全班體感 PK 賽。</p>
         </div>
         <span class="joy-badge">4 堂課完課 · 課堂／社團／親子適用</span>
       </div>
@@ -553,7 +583,7 @@
       <div class="curriculum-grid" aria-label="STEAM 與 3D 列印四堂課完課路線">
         <article class="curriculum-card">
           <div class="curriculum-top">
-            <span class="quick-step">LESSON 01</span>
+            <span class="quick-step badge-indigo">LESSON 01</span>
             <span class="curriculum-tag">硬體與系統</span>
           </div>
           <h3>第 1 堂｜認識口袋主機與系統刷寫</h3>
@@ -563,7 +593,7 @@
 
         <article class="curriculum-card">
           <div class="curriculum-top">
-            <span class="quick-step">LESSON 02</span>
+            <span class="quick-step badge-rose">LESSON 02</span>
             <span class="curriculum-tag">AI 角色性格</span>
           </div>
           <h3>第 2 堂｜寵物換裝與角色 AI 性格</h3>
@@ -573,7 +603,7 @@
 
         <article class="curriculum-card">
           <div class="curriculum-top">
-            <span class="quick-step">LESSON 03</span>
+            <span class="quick-step badge-sky">LESSON 03</span>
             <span class="curriculum-tag">3D 列印實作</span>
           </div>
           <h3>第 3 堂｜X-MAKER JOY AI 3D 外殼實作</h3>
@@ -583,7 +613,7 @@
 
         <article class="curriculum-card">
           <div class="curriculum-top">
-            <span class="quick-step">LESSON 04</span>
+            <span class="quick-step badge-mint">LESSON 04</span>
             <span class="curriculum-tag">創意組裝競賽</span>
           </div>
           <h3>第 4 堂｜創意組裝與全班體感 PK 賽</h3>
@@ -594,7 +624,7 @@
     </section>
 
     <!-- Lower: Device Management & Firmware Flashing -->
-    <div class="lower">
+    <div class="lower reveal">
       <section class="panel" id="my-games" aria-labelledby="my-games-title">
         <span class="section-kicker">DEVICE STORAGE</span>
         <h2 id="my-games-title">我的裝置遊戲</h2>
@@ -641,7 +671,12 @@
 
   <footer class="shell footer">
     <span>圓屏遊戲商店 · Pocket Pet &amp; Arcade Studio</span>
-    <span>適用於高彩觸控圓屏口袋主機 · X-MAKER JOY AI 3D 列印標準</span>
+    <span class="footer-links">
+      <a href="./wifi-setup.html">Wi-Fi 設定</a>
+      <a href="./ai-setup.html">AI 配對</a>
+      <a href="#my-games">我的裝置</a>
+      <span>X-MAKER JOY AI 3D 列印標準</span>
+    </span>
   </footer>
 </body>
 </html>
