@@ -193,19 +193,197 @@ body {
   background: var(--brand-soft);
   color: var(--brand);
 }
-.support {
-  padding: 0.32rem 0.75rem;
-  border-radius: 999px;
-  font-size: 0.79rem;
-  font-weight: 700;
-  background: var(--surface-subtle);
-  border: 1px solid var(--border);
-  color: var(--ink-subtle);
+.usb-control {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
 }
-.support[data-ready="true"] {
-  background: var(--accent-soft);
-  border-color: var(--accent-bd);
-  color: var(--accent-fg);
+.support {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
+  padding: 0.42rem 0.88rem;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  color: var(--ink-muted);
+  box-shadow: 0 3px 10px rgba(0, 146, 221, 0.08);
+  transition: transform 0.16s var(--ease-spring), border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+.support:hover {
+  transform: translateY(-1px);
+  border-color: var(--brand-bd);
+  box-shadow: 0 6px 16px rgba(0, 146, 221, 0.14);
+}
+.support-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: #94a3b8;
+  box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.22);
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+.support[data-state="connected"] {
+  background: #ecfdf5;
+  border-color: #6ee7b7;
+  color: #047857;
+}
+.support[data-state="connected"] .support-dot {
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.24);
+  animation: usbPulse 2s ease-in-out infinite;
+}
+.support[data-state="detected"],
+.support[data-state="connecting"] {
+  background: var(--brand-soft);
+  border-color: var(--brand-bd);
+  color: var(--brand-dark);
+}
+.support[data-state="detected"] .support-dot,
+.support[data-state="connecting"] .support-dot {
+  background: var(--brand);
+  box-shadow: 0 0 0 3px rgba(0, 146, 221, 0.22);
+  animation: usbPulse 1.3s ease-in-out infinite;
+}
+.support[data-state="disconnected"] {
+  background: var(--butter);
+  border-color: rgba(0, 146, 221, 0.26);
+  color: var(--ink);
+}
+.support[data-state="disconnected"] .support-dot {
+  background: #f59e0b;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
+}
+@keyframes usbPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.22); opacity: 0.72; }
+}
+
+.usb-popover {
+  position: absolute;
+  top: calc(100% + 0.65rem);
+  right: 0;
+  width: min(320px, calc(100vw - 2rem));
+  padding: 1.05rem 1.1rem 1rem;
+  border-radius: 22px;
+  background: #ffffff;
+  border: 2px solid rgba(0, 146, 221, 0.2);
+  box-shadow: 0 20px 44px rgba(11, 37, 69, 0.16), 0 4px 12px rgba(0, 146, 221, 0.08);
+  z-index: 60;
+  animation: usbPopIn 0.2s var(--ease-spring);
+}
+.usb-popover[hidden] {
+  display: none;
+}
+@keyframes usbPopIn {
+  from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.usb-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.usb-pop-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.62rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  background: var(--butter);
+  color: var(--brand-dark);
+  border: 1px solid rgba(0, 146, 221, 0.22);
+}
+.usb-pop-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--ink-subtle);
+  font-size: 0.8rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.usb-pop-close:hover {
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+}
+.usb-pop-title {
+  margin: 0 0 0.32rem;
+  font-size: 1rem;
+  font-weight: 900;
+  color: var(--ink);
+}
+.usb-pop-desc {
+  margin: 0 0 0.75rem;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: var(--ink-muted);
+}
+.usb-pop-meta {
+  margin: 0 0 0.75rem;
+  padding: 0.48rem 0.72rem;
+  border-radius: 12px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #047857;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+.usb-pop-feedback {
+  margin: 0 0 0.7rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: 12px;
+  background: #fff1f2;
+  border: 1px solid #fecdd3;
+  color: #be123c;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.usb-pop-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.usb-pop-btn {
+  width: 100%;
+  min-height: 42px;
+  font-size: 0.88rem;
+}
+.usb-pop-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem 0.9rem;
+  margin-top: 0.72rem;
+}
+.usb-pop-links a {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--brand-dark);
+  text-decoration: none;
+}
+.usb-pop-links a:hover {
+  text-decoration: underline;
+}
+.usb-pop-tip {
+  margin: 0.72rem 0 0;
+  padding-top: 0.65rem;
+  border-top: 1px dashed rgba(0, 146, 221, 0.2);
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: var(--ink-subtle);
 }
 
 /* Unified Buttons */

@@ -470,7 +470,14 @@ function draw() {
   fileInput.disabled = busy || !connection;
   updateGameActions();
   document.documentElement.toggleAttribute("data-game-device-busy", busy || Boolean(connection));
-  document.dispatchEvent(new Event("game-device-state"));
+  document.dispatchEvent(new CustomEvent("game-device-state", {
+    detail: {
+      connected: Boolean(connection),
+      busy,
+      installedCount: installed.length,
+      capacity,
+    },
+  }));
   libraryState.textContent = !connection ? "連線後就能查看和移除裝置上已加裝的遊戲。" :
     installed.length ? "這些是裝置上已加裝的遊戲包。" : "裝置還沒有加裝遊戲包。";
   count.textContent = connection ? "已加裝 " + installed.length + "／" + capacity + " 款" : "";
@@ -565,7 +572,9 @@ async function run(action, allowConnect = false, report = show) {
   } catch (error) {
     if (error.code === "CONNECTION" || error.code === "TIMEOUT") await disconnect();
     const code = error.name === "NotFoundError" ? "USB_PICKER" : error.code;
-    report(errors[code] || errors.USB_OPEN, true, code);
+    const message = errors[code] || errors.USB_OPEN;
+    report(message, true, code);
+    document.dispatchEvent(new CustomEvent("game-device-error", { detail: { message, code } }));
   } finally {
     busy = false;
     draw();
@@ -612,6 +621,21 @@ connectButton.addEventListener("click", () => {
     });
   } else {
     run(async () => show("裝置已連線。選擇遊戲即可安裝。"), true);
+  }
+});
+
+document.addEventListener("usb-request-connect", () => {
+  if (!connection && !busy) {
+    run(async () => show("裝置已連線。選擇遊戲即可安裝。"), true);
+  }
+});
+
+document.addEventListener("usb-request-disconnect", () => {
+  if (connection && !busy) {
+    run(async () => {
+      await disconnect();
+      show("已中斷連線。已加裝的遊戲會留在裝置上。");
+    });
   }
 });
 

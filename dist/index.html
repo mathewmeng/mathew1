@@ -10,11 +10,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap">
-  <link rel="stylesheet" href="./style.css?v=2.60.1">
-  <script type="module" src="./app.js?v=2.60.1"></script>
-  <script type="module" src="./hero-toy.js?v=2.60.1"></script>
-  <script type="module" src="./game-library.js?v=2.60.1"></script>
-  <script type="module" src="./shell-studio.js?v=2.60.1"></script>
+  <link rel="stylesheet" href="./style.css?v=2.61.0">
+  <script type="module" src="./app.js?v=2.61.0"></script>
+  <script type="module" src="./hero-toy.js?v=2.61.0"></script>
+  <script type="module" src="./game-library.js?v=2.61.0"></script>
+  <script type="module" src="./shell-studio.js?v=2.61.0"></script>
 </head>
 <body>
   <a class="skip" href="#main">跳至主內容</a>
@@ -33,7 +33,29 @@
         <a href="#curriculum">STEAM 課程</a>
         <a href="#system">系統更新</a>
       </nav>
-      <span class="support" id="support" role="status">檢查瀏覽器</span>
+      <div class="usb-control" id="usb-control">
+        <button class="support" id="support" type="button" data-state="disconnected" aria-expanded="false" aria-controls="usb-popover">
+          <span class="support-dot" aria-hidden="true"></span>
+          <span id="support-label">未連接主機</span>
+        </button>
+        <div class="usb-popover" id="usb-popover" role="dialog" aria-label="USB 主機連線狀態" hidden>
+          <div class="usb-pop-head">
+            <span class="usb-pop-badge" id="usb-pop-badge">未連接</span>
+            <button class="usb-pop-close" id="usb-pop-close" type="button" aria-label="關閉連線狀態">✕</button>
+          </div>
+          <p class="usb-pop-title" id="usb-pop-title">還沒連上圓屏寵物機喔</p>
+          <p class="usb-pop-desc" id="usb-pop-desc">用 USB-C 資料線把圓屏主機接到電腦，就可以一鍵換裝寵物、加裝小遊戲！</p>
+          <div class="usb-pop-meta" id="usb-pop-meta" hidden></div>
+          <p class="usb-pop-feedback" id="usb-pop-feedback" role="status" hidden></p>
+          <div class="usb-pop-actions" id="usb-pop-actions">
+            <button class="button primary usb-pop-btn" id="usb-pop-connect" type="button">立即連線主機</button>
+          </div>
+          <div class="usb-pop-links" id="usb-pop-links">
+            <a href="#system" data-usb-close>第一次使用？前往安裝系統 →</a>
+          </div>
+          <p class="usb-pop-tip" id="usb-pop-tip">💡 小提醒：請使用可傳輸資料的 USB-C 線，並先關閉其他刷寫視窗。</p>
+        </div>
+      </div>
     </div>
   </header>
 
