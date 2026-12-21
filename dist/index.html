@@ -10,10 +10,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap">
-  <link rel="stylesheet" href="./style.css?v=2.67.0">
-  <script type="module" src="./app.js?v=2.67.0"></script>
-  <script type="module" src="./hero-toy.js?v=2.67.0"></script>
-  <script type="module" src="./game-library.js?v=2.67.0"></script>
+  <link rel="stylesheet" href="./style.css?v=2.68.0">
+  <script type="module" src="./app.js?v=2.68.0"></script>
+  <script type="module" src="./hero-toy.js?v=2.68.0"></script>
+  <script type="module" src="./game-library.js?v=2.68.0"></script>
+  <script type="module" src="./shell-studio.js?v=2.68.0"></script>
 </head>
 <body>
   <a class="skip" href="#main">跳至主內容</a>
@@ -574,26 +575,28 @@
         <div>
           <span class="section-kicker">3D 外殼</span>
           <h2 id="shell-studio-title">3D 外殼下載區</h2>
-          <p>把<strong>電路板與電池</strong>先裝進<strong>萬用卡座</strong>，再一起放進外殼旋轉扣合！全部檔案免解壓縮，點一下直接下載。</p>
+          <p><strong>直接下載匯入 X-MAKER 列印。</strong>把電路板與電池先裝進萬用卡座，再放進外殼旋轉扣合！</p>
         </div>
-        <span class="joy-badge">免螺絲 · 直接下載</span>
+        <span class="joy-badge">直接下載 · 免解壓縮</span>
       </div>
 
       <div class="studio-layout">
-        <!-- Left: Clean Assembled Preview -->
+        <!-- Left: Live Interactive 3D Simulator -->
         <div class="studio-stage">
-          <div class="studio-canvas-wrap studio-dark-bay" style="display:flex;align-items:center;justify-content:center;padding:1rem;">
-            <img src="./shells/pokeball_assembled.png" alt="精靈球桌面殼組裝預覽圖" style="max-width:100%;max-height:360px;object-fit:contain;border-radius:16px;">
+          <div class="studio-canvas-wrap studio-dark-bay">
+            <canvas id="shell-3d-canvas" width="520" height="420" aria-label="可拖曳旋轉的精靈球桌面殼 3D 模擬圖"></canvas>
+            <span class="studio-drag-hint">拖曳旋轉 3D 預覽</span>
+            <button type="button" class="studio-reset-btn" id="shell-reset-view">重設視角</button>
           </div>
-          <p class="studio-live-spec" role="status">精靈球桌面殼（5 件分色）</p>
+          <p class="studio-live-spec" id="shell-live-spec" role="status">精靈球桌面殼</p>
         </div>
 
-        <!-- Right: Core Tray + Shell Selector & Clean Chinese STL Downloads -->
+        <!-- Right: Core Tray + Shell Selector & Uniform Color-Coded Filament Buttons -->
         <div class="studio-controls">
           <div class="control-group">
             <span class="control-label">1. 選擇外殼</span>
             <div class="segmented" role="group" aria-label="外殼款式">
-              <button type="button" aria-pressed="true">精靈球桌面殼</button>
+              <button type="button" data-shell-mode="pokeball" aria-pressed="true">精靈球桌面殼</button>
             </div>
             <p style="margin:0.5rem 0 0;font-size:0.84rem;color:var(--ink-muted);line-height:1.5;">
               組裝順序：<strong>電路板＋電池</strong> → 裝進 <strong>萬用卡座</strong> → 放進 <strong>後殼</strong> → 扣上 <strong>前框</strong> 逆時針轉約 20° 鎖定。
@@ -601,13 +604,13 @@
           </div>
 
           <div class="studio-downloads">
-            <span class="control-label">2. 下載外殼零件</span>
+            <span class="control-label">2. 下載外殼零件（圓點為建議列印顏色）</span>
             <div class="download-actions">
-              <a class="button primary" href="./shells/精靈球-後殼.stl" download="精靈球-後殼.stl">⬇ 精靈球-後殼</a>
-              <a class="button primary" href="./shells/精靈球-前框.stl" download="精靈球-前框.stl">⬇ 精靈球-前框</a>
-              <a class="button secondary" href="./shells/精靈球-紅飾片.stl" download="精靈球-紅飾片.stl">⬇ 精靈球-紅飾片</a>
-              <a class="button secondary" href="./shells/精靈球-白飾片.stl" download="精靈球-白飾片.stl">⬇ 精靈球-白飾片</a>
-              <a class="button secondary" href="./shells/精靈球-底座.stl" download="精靈球-底座.stl">⬇ 精靈球-底座</a>
+              <a class="button secondary" href="./shells/精靈球-後殼.stl" download="精靈球-後殼.stl"><span style="width:12px;height:12px;border-radius:50%;background:#ffffff;border:1.5px solid #94a3b8;flex-shrink:0;" aria-hidden="true"></span>精靈球-後殼</a>
+              <a class="button secondary" href="./shells/精靈球-前框.stl" download="精靈球-前框.stl"><span style="width:12px;height:12px;border-radius:50%;background:#1e293b;border:1.5px solid #0f172a;flex-shrink:0;" aria-hidden="true"></span>精靈球-前框</a>
+              <a class="button secondary" href="./shells/精靈球-紅飾片.stl" download="精靈球-紅飾片.stl"><span style="width:12px;height:12px;border-radius:50%;background:#ef4444;border:1.5px solid #b91c1c;flex-shrink:0;" aria-hidden="true"></span>精靈球-紅飾片</a>
+              <a class="button secondary" href="./shells/精靈球-白飾片.stl" download="精靈球-白飾片.stl"><span style="width:12px;height:12px;border-radius:50%;background:#ffffff;border:1.5px solid #94a3b8;flex-shrink:0;" aria-hidden="true"></span>精靈球-白飾片</a>
+              <a class="button secondary" href="./shells/精靈球-底座.stl" download="精靈球-底座.stl"><span style="width:12px;height:12px;border-radius:50%;background:#1e293b;border:1.5px solid #0f172a;flex-shrink:0;" aria-hidden="true"></span>精靈球-底座</a>
             </div>
           </div>
 

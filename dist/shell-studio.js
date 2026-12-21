@@ -503,7 +503,7 @@ export function initShellStudio() {
   if (!ctx) return;
 
   const state = {
-    mode: "desktop", // "desktop" | "bag"
+    mode: "pokeball",
     color: "white",
     pet: "pudding",
     yaw: -0.32, // radians
@@ -523,6 +523,10 @@ export function initShellStudio() {
   const specLabel = document.getElementById("shell-live-spec");
 
   const SHELL_FILES = {
+    pokeball: {
+      label: "精靈球桌面殼",
+      desc: "把電路板與電池先裝進萬用卡座，再放進後殼並扣上前框旋轉鎖定。",
+    },
     desktop: {
       label: "通用桌座（3 件 STL · 最大 68×40×26 mm）",
       desc: "極簡百搭、無任何葉子裝飾的通用圓屏前框＋透氣後蓋＋穩固雙腳桌面立架，平板點一下即可直接下載單件 STL。",
@@ -573,24 +577,8 @@ export function initShellStudio() {
   };
 
   function updateSpecText() {
-    const info = SHELL_FILES[state.mode] || SHELL_FILES.desktop;
-    const colorName = SHELL_COLORS[state.color]?.name || "霧面白";
-    const petName = PET_THEMES[state.pet]?.label || "布丁電鼠";
-    if (specLabel) specLabel.textContent = `${info.label} · ${colorName} · ${petName}`;
-
-    const dlTitle = document.querySelector("#shell-download-title");
-    const dlDesc = document.querySelector("#shell-download-desc");
-    const dlList = document.querySelector("#shell-download-list");
-    const readmeLink = document.querySelector("#shell-readme-link");
-    if (dlTitle) dlTitle.textContent = `下載「${info.label.split("（")[0]}」STL（免解壓縮，直接存）`;
-    if (dlDesc) dlDesc.textContent = info.desc;
-    if (readmeLink) readmeLink.href = info.readme;
-    if (dlList) {
-      dlList.innerHTML = info.parts.map((part) => {
-        const cls = part.primary ? "button primary" : "button secondary";
-        return `<a class="${cls}" href="./shells/${part.file}" download>⬇ ${part.name}（${part.size}）</a>`;
-      }).join("");
-    }
+    const info = SHELL_FILES[state.mode] || SHELL_FILES.pokeball;
+    if (specLabel) specLabel.textContent = info.label;
   }
 
   function syncPressed(buttons, attr, activeValue) {
@@ -728,8 +716,8 @@ export function initShellStudio() {
       };
     }
 
-    // 1. Desktop / Cat-Ear Pedestal Stand (behind/below shell)
-    if (state.mode === "desktop" || state.mode === "cat-ear") {
+    // 1. Desktop / Cat-Ear / Pokeball Pedestal Stand (behind/below shell)
+    if (state.mode === "desktop" || state.mode === "cat-ear" || state.mode === "pokeball") {
       ctx.save();
       const basePos = discCenter(-0.28);
       const standY = basePos.y + radius * 1.04;
@@ -917,42 +905,91 @@ export function initShellStudio() {
       ctx.restore();
     }
 
-    // 5. Front Faceplate Accent Ring + Safety Key Pin detail
+    // 5. Front Faceplate Accent Ring
     const frontPos = discCenter(0.5);
     ctx.save();
     ctx.translate(frontPos.x, frontPos.y);
     ctx.scale(scaleX, scaleY);
 
-    // Outer specular highlight ring
-    ctx.strokeStyle = palette.rim;
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.arc(0, 0, radius * 0.96, 0, Math.PI * 2);
-    ctx.stroke();
+    if (state.mode === "pokeball") {
+      // Iconic matte black outer frame ring
+      ctx.fillStyle = "#111827";
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 0.99, 0, Math.PI * 2);
+      ctx.fill();
 
-    // Inner recessed decorative bezel
-    const bezelGrad = ctx.createLinearGradient(-radius, -radius, radius, radius);
-    bezelGrad.addColorStop(0, palette.dark);
-    bezelGrad.addColorStop(1, palette.light);
-    ctx.fillStyle = bezelGrad;
-    ctx.beginPath();
-    ctx.arc(0, 0, radius * 0.84, 0, Math.PI * 2);
-    ctx.fill();
+      // Red upper inlay arc
+      const redG = ctx.createLinearGradient(-radius, -radius, radius, 0);
+      redG.addColorStop(0, "#ef4444");
+      redG.addColorStop(0.55, "#dc2626");
+      redG.addColorStop(1, "#991b1b");
+      ctx.fillStyle = redG;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 0.94, Math.PI + 0.08, Math.PI * 2 - 0.08);
+      ctx.arc(0, 0, radius * 0.72, Math.PI * 2 - 0.08, Math.PI + 0.08, true);
+      ctx.closePath();
+      ctx.fill();
 
-    // True-black OLED screen housing rim
-    ctx.fillStyle = "#070910";
-    ctx.beginPath();
-    ctx.arc(0, 0, radius * 0.78, 0, Math.PI * 2);
-    ctx.fill();
+      // White lower inlay arc
+      const whiteG = ctx.createLinearGradient(-radius, 0, radius, radius);
+      whiteG.addColorStop(0, "#ffffff");
+      whiteG.addColorStop(0.65, "#f1f5f9");
+      whiteG.addColorStop(1, "#cbd5e1");
+      ctx.fillStyle = whiteG;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 0.94, 0.08, Math.PI - 0.08);
+      ctx.arc(0, 0, radius * 0.72, Math.PI - 0.08, 0.08, true);
+      ctx.closePath();
+      ctx.fill();
 
-    // Live animated round AMOLED pet screen!
-    drawPetScreen(ctx, radius * 0.74, state.pet, t);
+      // Center divider ring & cute bottom Pokeball button
+      ctx.fillStyle = "#111827";
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 0.72, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#111827";
+      ctx.beginPath();
+      ctx.arc(0, radius * 0.83, radius * 0.14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#f8fafc";
+      ctx.beginPath();
+      ctx.arc(0, radius * 0.83, radius * 0.095, 0, Math.PI * 2);
+      ctx.fill();
 
-    // Subtle safety-key indicator dot at top-left bezel
-    ctx.fillStyle = palette.accent;
-    ctx.beginPath();
-    ctx.arc(-radius * 0.65, -radius * 0.65, radius * 0.055, 0, Math.PI * 2);
-    ctx.fill();
+      // Live animated round pet screen inside Pokeball!
+      drawPetScreen(ctx, radius * 0.64, state.pet, t);
+    } else {
+      // Outer specular highlight ring
+      ctx.strokeStyle = palette.rim;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 0.96, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Inner recessed decorative bezel
+      const bezelGrad = ctx.createLinearGradient(-radius, -radius, radius, radius);
+      bezelGrad.addColorStop(0, palette.dark);
+      bezelGrad.addColorStop(1, palette.light);
+      ctx.fillStyle = bezelGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 0.84, 0, Math.PI * 2);
+      ctx.fill();
+
+      // True-black OLED screen housing rim
+      ctx.fillStyle = "#070910";
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 0.78, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Live animated round pet screen!
+      drawPetScreen(ctx, radius * 0.74, state.pet, t);
+
+      // Subtle safety-key indicator dot at top-left bezel
+      ctx.fillStyle = palette.accent;
+      ctx.beginPath();
+      ctx.arc(-radius * 0.65, -radius * 0.65, radius * 0.055, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     ctx.restore();
     ctx.restore();
