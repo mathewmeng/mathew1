@@ -10,11 +10,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap">
-  <link rel="stylesheet" href="./style.css?v=2.64.0">
-  <script type="module" src="./app.js?v=2.64.0"></script>
-  <script type="module" src="./hero-toy.js?v=2.64.0"></script>
-  <script type="module" src="./game-library.js?v=2.64.0"></script>
-  <script type="module" src="./shell-studio.js?v=2.64.0"></script>
+  <link rel="stylesheet" href="./style.css?v=2.65.0">
+  <script type="module" src="./app.js?v=2.65.0"></script>
+  <script type="module" src="./hero-toy.js?v=2.65.0"></script>
+  <script type="module" src="./game-library.js?v=2.65.0"></script>
 </head>
 <body>
   <a class="skip" href="#main">跳至主內容</a>
@@ -569,111 +568,82 @@
       <p id="pet-status" class="pet-status" role="status">使用電腦版 Chrome 或 Edge。需要新版韌體時，請前往<a href="#system" class="text-link">系統更新</a>。</p>
     </section>
 
-    <!-- Section: Universal 3D Shell & Pet Studio -->
+    <!-- Section: 3D Shell Studio (Verified Pokeball V2 + Core Tray Direct STL Downloads) -->
     <section class="section reveal" id="shell-studio" aria-labelledby="shell-studio-title">
       <div class="section-head">
         <div>
-          <span class="section-kicker">3D SHELL &amp; PET STUDIO</span>
-          <h2 id="shell-studio-title">3D 外殼＆寵物造型工坊</h2>
-          <p>專為圓屏口袋主機設計的免螺絲快拆 3D 外殼，全系列嚴格相容 <strong>X-MAKER JOY AI（≤ 120×120×120 mm）</strong>。拖曳下方模型自由旋轉，預覽配色、桌座／掛件型態與實機寵物畫面。</p>
+          <span class="section-kicker">3D SHELL STUDIO</span>
+          <h2 id="shell-studio-title">3D 外殼下載區</h2>
+          <p>手上只要備好<strong>圓屏電路板</strong>與<strong>萬用卡座</strong>（放電池＋夾住電路板三根腳），就能先將電路板和電池裝進卡座，再一起放進外殼旋轉扣合！全部檔案<strong>免解壓縮</strong>，平板點一下就能直接下載 <code>.stl</code>。</p>
         </div>
-        <span class="joy-badge">X-MAKER JOY AI · ≤ 120×120×120 mm</span>
+        <span class="joy-badge">實印驗證版 · ≤ 120×120×120 mm</span>
       </div>
 
       <div class="studio-layout">
-        <!-- Left: Interactive 3D Preview Stage (Dark Industrial-Design Studio Bay) -->
+        <!-- Left: Real Verified Assembled Preview -->
         <div class="studio-stage">
-          <div class="studio-canvas-wrap studio-dark-bay">
-            <span class="studio-tick studio-tick-tl" aria-hidden="true">CAD // 45° BUILD</span>
+          <div class="studio-canvas-wrap studio-dark-bay" style="display:flex;align-items:center;justify-content:center;padding:1rem;">
+            <span class="studio-tick studio-tick-tl" aria-hidden="true">VERIFIED // V2</span>
             <span class="studio-tick studio-tick-tr" aria-hidden="true">≤ 120×120×120mm</span>
-            <canvas id="shell-3d-canvas" width="520" height="420" aria-label="可拖曳旋轉的 3D 外殼與圓屏寵物預覽"></canvas>
-            <span class="studio-drag-hint">拖曳旋轉 3D 預覽</span>
-            <button type="button" class="studio-reset-btn" id="shell-reset-view">重設視角</button>
+            <img src="./shells/pokeball_assembled.png" alt="寶可夢精靈球桌面殼 V2 實印組裝預覽圖" style="max-width:100%;max-height:360px;object-fit:contain;border-radius:16px;">
           </div>
-          <p class="studio-live-spec" id="shell-live-spec" role="status">桌座外殼（6 件 STL · 45° 斜放 112.5 mm） · 霧面白 · 布丁電鼠</p>
+          <p class="studio-live-spec" role="status">精靈球桌面殼 V2（實印驗證版 · 紅白黑 5 件分色 STL）</p>
         </div>
 
-        <!-- Right: Customization Controls & Direct Downloads -->
+        <!-- Right: Core Tray + Shell Selector & Direct STL Downloads -->
         <div class="studio-controls">
           <div class="control-group">
-            <span class="control-label">1. 選擇外殼型態（5 款皆相容 X-MAKER JOY AI）</span>
-            <div class="segmented" role="group" aria-label="外殼型態" style="flex-wrap:wrap">
-              <button type="button" data-shell-mode="desktop" aria-pressed="true">桌座外殼</button>
-              <button type="button" data-shell-mode="bag" aria-pressed="false">包包掛件</button>
-              <button type="button" data-shell-mode="cat-ear" aria-pressed="false">貓耳桌面座</button>
-              <button type="button" data-shell-mode="bear-wrist" aria-pressed="false">熊耳手腕套</button>
-              <button type="button" data-shell-mode="flower-clip" aria-pressed="false">小花掛鉤殼</button>
+            <span class="control-label">1. 選擇外殼款式</span>
+            <div class="segmented" role="group" aria-label="外殼款式">
+              <button type="button" aria-pressed="true">精靈球桌面殼 V2（已驗證）</button>
             </div>
-          </div>
-
-          <div class="control-group">
-            <span class="control-label">2. 預覽 PLA 外殼配色</span>
-            <div class="swatch-row" role="group" aria-label="外殼配色">
-              <button type="button" class="swatch-btn" data-shell-color="white" aria-pressed="true">
-                <span class="swatch-dot" style="background:#f1f5f9;border-color:#cbd5e1"></span>霧面白
-              </button>
-              <button type="button" class="swatch-btn" data-shell-color="indigo" aria-pressed="false">
-                <span class="swatch-dot" style="background:#4f46e5"></span>靛藍
-              </button>
-              <button type="button" class="swatch-btn" data-shell-color="peach" aria-pressed="false">
-                <span class="swatch-dot" style="background:#fda4af"></span>蜜桃粉
-              </button>
-              <button type="button" class="swatch-btn" data-shell-color="obsidian" aria-pressed="false">
-                <span class="swatch-dot" style="background:#1e293b"></span>曜石黑
-              </button>
-            </div>
-          </div>
-
-          <div class="control-group">
-            <span class="control-label">3. 切換螢幕內寵物主題</span>
-            <div class="pet-chip-row" role="group" aria-label="螢幕寵物主題">
-              <button type="button" class="pet-chip" data-shell-pet="pudding" aria-pressed="true">布丁電鼠</button>
-              <button type="button" class="pet-chip" data-shell-pet="berry-mochi" aria-pressed="false">草莓麻糬貓</button>
-              <button type="button" class="pet-chip" data-shell-pet="cyber-bot" aria-pressed="false">霓虹賽博機</button>
-              <button type="button" class="pet-chip" data-shell-pet="cloud-capy" aria-pressed="false">雲朵小水豚</button>
-              <button type="button" class="pet-chip" data-shell-pet="shiba-astro" aria-pressed="false">星際柴犬</button>
-              <button type="button" class="pet-chip" data-shell-pet="mint-dino" aria-pressed="false">薄荷恐龍</button>
-              <button type="button" class="pet-chip" data-shell-pet="pixel-sprite" aria-pressed="false">像素精靈</button>
-              <button type="button" class="pet-chip" data-shell-pet="robot" aria-pressed="false">經典機器人</button>
-            </div>
+            <p style="margin:0.5rem 0 0;font-size:0.84rem;color:var(--ink-muted);line-height:1.5;">
+              組裝順序：<strong>電路板＋電池</strong> → 裝進 <strong>萬用卡座</strong> → 再一起放進 <strong>精靈球外殼</strong> 對齊刻線逆時針旋轉 20° 鎖定（免螺絲）。
+            </p>
           </div>
 
           <div class="studio-downloads">
-            <span class="control-label" id="shell-download-title">下載目前外殼的 STL（免解壓縮，平板點一下就能存）</span>
-            <p class="shell-download-desc" id="shell-download-desc" style="margin:0.2rem 0 0.7rem;font-size:0.86rem;color:var(--ink-muted);line-height:1.5;">極簡百搭、無葉子裝飾的通用圓屏前框＋透氣後蓋＋雙腳桌面立架。</p>
-            <div class="download-actions" id="shell-download-list">
-              <a class="button primary" href="./shells/desktop_bezel.stl" download>⬇ 前框 (desktop_bezel.stl)</a>
-              <a class="button secondary" href="./shells/desktop_rear_cap.stl" download>⬇ 後蓋 (desktop_rear_cap.stl)</a>
-              <a class="button secondary" href="./shells/desktop_stand.stl" download>⬇ 桌面立架 (desktop_stand.stl)</a>
+            <span class="control-label">2. 下載精靈球外殼 V2（點一下直接存 STL，免解壓縮）</span>
+            <div class="download-actions">
+              <a class="button primary" href="./shells/pokeball_01_white_rear_body.stl" download>⬇ 01 白色後殼主體 (.stl)</a>
+              <a class="button primary" href="./shells/pokeball_02_black_front_frame.stl" download>⬇ 02 黑色前框 (.stl)</a>
+              <a class="button secondary" href="./shells/pokeball_03_red_upper_inlay.stl" download>⬇ 03 紅色上半飾片 (.stl)</a>
+              <a class="button secondary" href="./shells/pokeball_04_white_lower_inlay.stl" download>⬇ 04 白色下半飾片 (.stl)</a>
+              <a class="button secondary" href="./shells/pokeball_05_desktop_pedestal.stl" download>⬇ 05 桌面底座 (.stl)</a>
             </div>
-            <div class="download-meta-links" id="shell-download-meta">
-              <a class="text-link" id="shell-readme-link" href="./shells/desktop_README.txt" download>下載此款列印說明 (.txt)</a>
+          </div>
+
+          <div class="studio-downloads" style="margin-top:0.85rem;padding-top:0.85rem;border-top:1px dashed rgba(0,146,221,0.22);">
+            <span class="control-label">需要補印萬用卡座（夾電路板三根腳＋放電池）？</span>
+            <div class="download-actions">
+              <a class="button secondary" href="./shells/00_three_socket_tray.stl" download>⬇ 萬用三腳卡座 (00_three_socket_tray.stl)</a>
+              <a class="text-link" href="./shells/pokeball_README_zh-TW.txt" download style="align-self:center;">查看裝配與列印說明 (.txt)</a>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- 4-Step X-MAKER JOY AI Printing Quest -->
-      <div class="quest-grid" aria-label="X-MAKER JOY AI 四步驟列印任務">
+      <!-- 4-Step Simple Assembly & Printing Flow -->
+      <div class="quest-grid" aria-label="組裝與列印四步驟">
         <article class="quest-card">
           <span class="quick-step badge-indigo">STEP 01</span>
-          <h3>下載解壓</h3>
-          <p>下載「桌座」或「包包掛件」ZIP，解壓取出實際 <code>.stl</code> 分件（不含 <code>_assembly</code> 參考檔）。</p>
+          <h3>直接點選下載</h3>
+          <p>免解壓縮，平板或電腦直接點擊上方個別 <code>.stl</code> 按鈕存檔（01 後殼與 02 前框請成對使用 V2 版）。</p>
         </article>
         <article class="quest-card">
           <span class="quick-step badge-sky">STEP 02</span>
-          <h3>匯入切片</h3>
-          <p>開啟 X-MAKER App 或 X-PRINT，選擇 <strong>X-MAKER JOY AI</strong>，確認單位 mm、比例 <strong>100% 勿縮放</strong>。</p>
+          <h3>匯入 X-MAKER 列印</h3>
+          <p>保留 STL 原有擺向、比例 <strong>100% 勿縮放</strong>；01 開口朝上、02 正面朝下（後續將補上圖文匯入教學）。</p>
         </article>
         <article class="quest-card">
           <span class="quick-step badge-amber">STEP 03</span>
-          <h3>45° 擺放設定</h3>
-          <p>後殼底面貼床並沿 Z 軸旋轉 <strong>45° 斜放</strong>（≤ 112.5 mm）；建議 PLA 層高 0.16–0.20 mm、填充 15–20%。</p>
+          <h3>裝好卡座與電路板</h3>
+          <p>先把<strong>電池</strong>放入萬用卡座，再將<strong>圓屏電路板三根腳</strong>穩穩夾進卡座固定。</p>
         </article>
         <article class="quest-card">
           <span class="quick-step badge-mint">STEP 04</span>
-          <h3>列印組裝</h3>
-          <p>放入主機與三孔托盤，對齊刻線逆時針旋轉 <strong>20°</strong> 免螺絲鎖定前框，插入防轉定位銷即可。</p>
+          <h3>放入外殼旋轉鎖定</h3>
+          <p>將卡座放進 01 後殼，對準刻線推入 02 前框並逆時針轉約 <strong>20°</strong> 即可免螺絲完成組裝！</p>
         </article>
       </div>
     </section>
