@@ -522,18 +522,75 @@ export function initShellStudio() {
   const resetBtn = document.getElementById("shell-reset-view");
   const specLabel = document.getElementById("shell-live-spec");
 
+  const SHELL_FILES = {
+    desktop: {
+      label: "通用桌座（3 件 STL · 最大 68×40×26 mm）",
+      desc: "極簡百搭、無任何葉子裝飾的通用圓屏前框＋透氣後蓋＋穩固雙腳桌面立架，平板點一下即可直接下載單件 STL。",
+      readme: "./shells/desktop_README.txt",
+      parts: [
+        { name: "前框", file: "desktop_bezel.stl", size: "66×66×10.5 mm", primary: true },
+        { name: "透氣後蓋", file: "desktop_rear_cap.stl", size: "66×66×10 mm" },
+        { name: "桌面立架", file: "desktop_stand.stl", size: "68×40×26 mm" },
+      ],
+    },
+    bag: {
+      label: "通用掛件（2 件 STL · 最大 66×81.5×9.5 mm）",
+      desc: "極簡圓潤、無任何葉子裝飾的通用前框＋頂部鑰匙圈掛環背蓋，掛書包或鑰匙串都剛剛好。",
+      readme: "./shells/bag_README.txt",
+      parts: [
+        { name: "前框", file: "bag_bezel.stl", size: "66×66×10.5 mm", primary: true },
+        { name: "掛環後蓋", file: "bag_rear_loop.stl", size: "66×81.5×9.5 mm" },
+      ],
+    },
+    "cat-ear": {
+      label: "貓耳桌面座（3 件 STL · 最大 72×44×28 mm）",
+      desc: "可愛立體貓耳前框＋透氣後蓋＋雙爪桌面立架（中間留有 USB-C 充電線開口）。",
+      readme: "./shells/cat_ear_README.txt",
+      parts: [
+        { name: "貓耳前框", file: "cat_ear_bezel.stl", size: "66×74×10.5 mm", primary: true },
+        { name: "透氣後蓋", file: "cat_ear_rear_cap.stl", size: "66×66×10 mm" },
+        { name: "雙爪立架", file: "cat_ear_cradle_base.stl", size: "72×44×28 mm" },
+      ],
+    },
+    "bear-wrist": {
+      label: "熊耳手腕套（2 件 STL · 最大 84×67×9.5 mm）",
+      desc: "加厚圓潤熊耳防摔前框＋左右 20 mm 錶帶孔背蓋，可穿過彈力錶帶當手環或掛書包。",
+      readme: "./shells/bear_wrist_README.txt",
+      parts: [
+        { name: "熊耳前框", file: "bear_wrist_bumper.stl", size: "68×72×12 mm", primary: true },
+        { name: "錶帶孔背蓋", file: "bear_wrist_strap_back.stl", size: "84×67×9.5 mm" },
+      ],
+    },
+    "flower-clip": {
+      label: "小花掛鉤殼（2 件 STL · 最大 85×85×10.5 mm）",
+      desc: "8 瓣波浪小花造型前框＋頂部強化鑰匙圈掛環背蓋，推薦奶油黃花瓣搭配海灣藍主機畫面！",
+      readme: "./shells/flower_clip_README.txt",
+      parts: [
+        { name: "小花前框", file: "flower_clip_bezel.stl", size: "85×85×10.5 mm", primary: true },
+        { name: "掛環後蓋", file: "flower_clip_rear_loop.stl", size: "67×83.5×9.5 mm" },
+      ],
+    },
+  };
+
   function updateSpecText() {
-    if (!specLabel) return;
+    const info = SHELL_FILES[state.mode] || SHELL_FILES.desktop;
     const colorName = SHELL_COLORS[state.color]?.name || "霧面白";
     const petName = PET_THEMES[state.pet]?.label || "布丁電鼠";
-    const modeName = {
-      desktop: "桌座外殼（6 件 STL · 45° 斜放 112.5 mm）",
-      bag: "包包掛件（5 件 STL · 45° 斜放 105.5 mm）",
-      "cat-ear": "貓耳桌面座（3 件 STL · 最大 72×44×28 mm）",
-      "bear-wrist": "熊耳手腕套（2 件 STL · 最大 84×67×9.5 mm）",
-      "flower-clip": "小花掛鉤殼（2 件 STL · 最大 85×85×10.5 mm）",
-    }[state.mode] || "桌座外殼";
-    specLabel.textContent = `${modeName} · ${colorName} · ${petName}`;
+    if (specLabel) specLabel.textContent = `${info.label} · ${colorName} · ${petName}`;
+
+    const dlTitle = document.querySelector("#shell-download-title");
+    const dlDesc = document.querySelector("#shell-download-desc");
+    const dlList = document.querySelector("#shell-download-list");
+    const readmeLink = document.querySelector("#shell-readme-link");
+    if (dlTitle) dlTitle.textContent = `下載「${info.label.split("（")[0]}」STL（免解壓縮，直接存）`;
+    if (dlDesc) dlDesc.textContent = info.desc;
+    if (readmeLink) readmeLink.href = info.readme;
+    if (dlList) {
+      dlList.innerHTML = info.parts.map((part) => {
+        const cls = part.primary ? "button primary" : "button secondary";
+        return `<a class="${cls}" href="./shells/${part.file}" download>⬇ ${part.name}（${part.size}）</a>`;
+      }).join("");
+    }
   }
 
   function syncPressed(buttons, attr, activeValue) {

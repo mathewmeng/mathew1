@@ -10,11 +10,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap">
-  <link rel="stylesheet" href="./style.css?v=2.63.0">
-  <script type="module" src="./app.js?v=2.63.0"></script>
-  <script type="module" src="./hero-toy.js?v=2.63.0"></script>
-  <script type="module" src="./game-library.js?v=2.63.0"></script>
-  <script type="module" src="./shell-studio.js?v=2.63.0"></script>
+  <link rel="stylesheet" href="./style.css?v=2.64.0">
+  <script type="module" src="./app.js?v=2.64.0"></script>
+  <script type="module" src="./hero-toy.js?v=2.64.0"></script>
+  <script type="module" src="./game-library.js?v=2.64.0"></script>
+  <script type="module" src="./shell-studio.js?v=2.64.0"></script>
 </head>
 <body>
   <a class="skip" href="#main">跳至主內容</a>
@@ -639,17 +639,15 @@
           </div>
 
           <div class="studio-downloads">
-            <span class="control-label">下載 X-MAKER JOY AI 專用 STL（≤ 120×120×120 mm）</span>
-            <div class="download-actions">
-              <a class="button primary" href="./shells/pocket-desktop-shell.zip" download>桌座外殼 ZIP（6 件 STL）</a>
-              <a class="button primary" href="./shells/pocket-bag-shell.zip" download>包包掛件 ZIP（5 件 STL）</a>
-              <a class="button secondary" href="./shells/pocket-cat-ear-shell.zip" download>貓耳桌面座 ZIP（3 件 STL）</a>
-              <a class="button secondary" href="./shells/pocket-bear-wrist-shell.zip" download>熊耳手腕套 ZIP（2 件 STL）</a>
-              <a class="button secondary" href="./shells/pocket-flower-clip-shell.zip" download>小花掛鉤殼 ZIP（2 件 STL）</a>
+            <span class="control-label" id="shell-download-title">下載目前外殼的 STL（免解壓縮，平板點一下就能存）</span>
+            <p class="shell-download-desc" id="shell-download-desc" style="margin:0.2rem 0 0.7rem;font-size:0.86rem;color:var(--ink-muted);line-height:1.5;">極簡百搭、無葉子裝飾的通用圓屏前框＋透氣後蓋＋雙腳桌面立架。</p>
+            <div class="download-actions" id="shell-download-list">
+              <a class="button primary" href="./shells/desktop_bezel.stl" download>⬇ 前框 (desktop_bezel.stl)</a>
+              <a class="button secondary" href="./shells/desktop_rear_cap.stl" download>⬇ 後蓋 (desktop_rear_cap.stl)</a>
+              <a class="button secondary" href="./shells/desktop_stand.stl" download>⬇ 桌面立架 (desktop_stand.stl)</a>
             </div>
-            <div class="download-meta-links">
-              <a class="text-link" href="./shells/printing.md" download>下載 X-MAKER JOY AI 列印參數表 (.md)</a>
-              <a class="text-link" href="./shells/README_zh-TW.txt" download>下載免螺絲裝配說明 (.txt)</a>
+            <div class="download-meta-links" id="shell-download-meta">
+              <a class="text-link" id="shell-readme-link" href="./shells/desktop_README.txt" download>下載此款列印說明 (.txt)</a>
             </div>
           </div>
         </div>
