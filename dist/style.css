@@ -386,6 +386,23 @@ body {
   color: var(--ink-subtle);
 }
 
+/* 5 New Full-Bleed Pet Theme Card Previews */
+.theme-preview.matcha-bunny { background: radial-gradient(circle at 50% 35%, #effce0, #b7e49e 68%, #85ba62); }
+.theme-preview.matcha-bunny i { background: #291c12; }
+.theme-preview.matcha-bunny b { background: #ff9bb5; }
+.theme-preview.peach-bear { background: radial-gradient(circle at 50% 35%, #ffe8cf, #ffc292 68%, #e68e55); }
+.theme-preview.peach-bear i { background: #3a1f14; }
+.theme-preview.peach-bear b { background: #4a2618; }
+.theme-preview.salt-whale { background: radial-gradient(circle at 50% 30%, #d6f2ff, #83cef9 68%, #3b9de0); }
+.theme-preview.salt-whale i { background: #0f2342; }
+.theme-preview.salt-whale b { background: #eef9ff; }
+.theme-preview.boba-penguin { background: radial-gradient(circle at 50% 30%, #fff2dd 0 42%, #c19263 43% 100%); }
+.theme-preview.boba-penguin i { background: #2b180c; }
+.theme-preview.boba-penguin b { background: #f59e0b; }
+.theme-preview.aurora-fox { background: radial-gradient(circle at 50% 30%, #e5dbff, #b49cfc 62%, #7c5ee0); }
+.theme-preview.aurora-fox i { background: #221242; }
+.theme-preview.aurora-fox b { background: #5eead4; }
+
 /* Unified Buttons */
 .button {
   display: inline-flex;

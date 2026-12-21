@@ -256,6 +256,66 @@ const PETS = [
       "運算分析顯示：保持好奇心，就能解開宇宙中最酷的科技謎題！",
     ],
   },
+  {
+    id: "matcha-bunny",
+    name: "抹茶兔",
+    badge: "療癒茶茶派",
+    accent: "#65a30d",
+    darkBg: false,
+    bg565: 0xd776,
+    lines: [
+      "蹦蹦～泡杯溫熱抹茶配點心，今天也要輕輕鬆鬆前進喔！",
+      "耳朵豎起來了！需要我陪你一起專心十分鐘嗎？",
+    ],
+  },
+  {
+    id: "peach-bear",
+    name: "蜜桃熊",
+    badge: "暖心應援團",
+    accent: "#fb923c",
+    darkBg: false,
+    bg565: 0xfd74,
+    lines: [
+      "抱抱～你今天已經做得很棒囉，休息一下再出發吧！",
+      "嗡嗡～蜂蜜能量滿格，隨時準備為你加油打氣！",
+    ],
+  },
+  {
+    id: "salt-whale",
+    name: "海鹽鯨",
+    badge: "海洋說書人",
+    accent: "#0ea5e9",
+    darkBg: false,
+    bg565: 0x8eb9,
+    lines: [
+      "呼嚕～像大海一樣慢慢深呼吸，煩惱會被海浪輕輕帶走喔！",
+      "藍鯨的心跳一次能傳很遠呢，我也在這裡陪著你～",
+    ],
+  },
+  {
+    id: "boba-penguin",
+    name: "奶茶企鵝",
+    badge: "珍珠元氣王",
+    accent: "#b45309",
+    darkBg: false,
+    bg565: 0xc52d,
+    lines: [
+      "呷哩～今天心情要半糖少冰還是全糖滿分呢？",
+      "搖搖晃晃小企鵝報到！做完作業記得喝口水喔！",
+    ],
+  },
+  {
+    id: "aurora-fox",
+    name: "極光狐",
+    badge: "星夜謎題家",
+    accent: "#8b5cf6",
+    darkBg: false,
+    bg565: 0xb4ff,
+    lines: [
+      "閃閃發亮！北極光帶來一個好問題：你猜貓咪和狐狸誰跑得快？",
+      "保持好奇心，每一天都藏著像極光一樣的小驚喜！",
+    ],
+  },
 ];
 
 // Interactive state
@@ -1734,6 +1794,148 @@ function drawCyberBot(look, eyeY, blink, happy, t, level, squish, blowing) {
   ctx.restore();
 }
 
+// 8. MatchaBunny (抹茶兔) — Full-Bleed Creamy Matcha Bunny Face
+function drawMatchaBunny(look, eyeY, blink, happy, t, squish, blowing) {
+  ctx.save();
+  const hy = 236 + squish * 0.55;
+  const bg = ctx.createRadialGradient(CX - 36, hy - 86, 28, CX, hy + 20, 260);
+  bg.addColorStop(0, "#effce0"); bg.addColorStop(0.55, "#c5e89e"); bg.addColorStop(1, "#85ba62");
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, 466, 466);
+  for (const side of [-1, 1]) {
+    const ex = CX + side * 134, ey = 54 + squish * 0.3;
+    const eg = ctx.createRadialGradient(ex, ey, 8, ex, ey, 68);
+    eg.addColorStop(0, "rgba(255, 182, 200, 0.85)"); eg.addColorStop(1, "rgba(255, 182, 200, 0)");
+    ctx.fillStyle = eg; ctx.beginPath(); ctx.ellipse(ex, ey, 62, 48, side * 0.35, 0, TAU); ctx.fill();
+  }
+  const snoutG = ctx.createRadialGradient(CX, hy + 68, 24, CX, hy + 128, 230);
+  snoutG.addColorStop(0, "#ffffff"); snoutG.addColorStop(0.68, "#f8fdf2"); snoutG.addColorStop(1, "#d9ecc8");
+  ctx.fillStyle = snoutG; ctx.beginPath(); ctx.ellipse(CX, hy + 140, 230, 140, 0, 0, TAU); ctx.fill();
+  drawSoftBlush(CX - 134, hy + 40, 46, 30, "255, 146, 168", blowing ? 0.72 : 0.52);
+  drawSoftBlush(CX + 134, hy + 40, 46, 30, "255, 146, 168", blowing ? 0.72 : 0.52);
+  for (const side of [-1, 1]) {
+    drawGlossyEye(CX + side * 88 + look, eyeY - 4, 30, 34, blink, {
+      side, blowing, happy, inkTop: "#38281c", inkBot: "#140d08", irisGlow: "#86efac", strokeCol: "#261a11", lookShiftX: look,
+    });
+  }
+  const ny = hy + 38;
+  ctx.fillStyle = "#ff9bb5"; ctx.beginPath(); ctx.ellipse(CX, ny, 14, 9, 0, 0, TAU); ctx.fill();
+  if (blowing) { ctx.fillStyle = "#2b1c12"; ctx.beginPath(); ctx.ellipse(CX, ny + 32, 11, 13, 0, 0, TAU); ctx.fill(); }
+  else drawSmoothSmileW(CX, ny + 18, 34, 17, "#2b1c12", 5.4);
+  ctx.restore();
+}
+
+// 9. PeachBear (蜜桃熊) — Full-Bleed Warm Honey-Peach Bear Face
+function drawPeachBear(look, eyeY, blink, happy, t, squish, blowing) {
+  ctx.save();
+  const hy = 236 + squish * 0.55;
+  const bg = ctx.createRadialGradient(CX - 36, hy - 86, 28, CX, hy + 20, 260);
+  bg.addColorStop(0, "#ffe8cf"); bg.addColorStop(0.55, "#ffc292"); bg.addColorStop(1, "#e68e55");
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, 466, 466);
+  const snoutG = ctx.createRadialGradient(CX, hy + 56, 20, CX, hy + 102, 175);
+  snoutG.addColorStop(0, "#fffdf8"); snoutG.addColorStop(0.7, "#ffeed8"); snoutG.addColorStop(1, "#f2c89c");
+  ctx.fillStyle = snoutG; ctx.beginPath(); ctx.ellipse(CX, hy + 82, 152, 108, 0, 0, TAU); ctx.fill();
+  drawSoftBlush(CX - 134, hy + 34, 46, 30, "244, 114, 114", blowing ? 0.72 : 0.5);
+  drawSoftBlush(CX + 134, hy + 34, 46, 30, "244, 114, 114", blowing ? 0.72 : 0.5);
+  for (const side of [-1, 1]) {
+    drawGlossyEye(CX + side * 88 + look, eyeY - 4, 29, 31, blink, {
+      side, blowing, happy, inkTop: "#422316", inkBot: "#170a05", irisGlow: "#fb923c", strokeCol: "#2b1610", lookShiftX: look,
+    });
+  }
+  const ny = hy + 42;
+  ctx.fillStyle = "#3a1f14"; ctx.beginPath(); ctx.ellipse(CX, ny, 22, 14, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,0.6)"; ctx.beginPath(); ctx.ellipse(CX - 6, ny - 4, 6, 3, -0.3, 0, TAU); ctx.fill();
+  if (blowing) { ctx.fillStyle = "#3a1f14"; ctx.beginPath(); ctx.ellipse(CX, ny + 36, 11, 12, 0, 0, TAU); ctx.fill(); }
+  else {
+    ctx.strokeStyle = "#3a1f14"; ctx.lineWidth = 5.4; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(CX, ny + 12); ctx.lineTo(CX, ny + 26); ctx.stroke();
+    drawSmoothSmileW(CX, ny + 26, 32, 16, "#3a1f14", 5.4);
+  }
+  ctx.restore();
+}
+
+// 10. SaltWhale (海鹽鯨) — Full-Bleed Sea-Salt Sky Whale Face
+function drawSaltWhale(look, eyeY, blink, happy, t, squish, blowing) {
+  ctx.save();
+  const hy = 236 + squish * 0.55;
+  const bg = ctx.createRadialGradient(CX - 36, hy - 86, 28, CX, hy + 20, 260);
+  bg.addColorStop(0, "#d6f2ff"); bg.addColorStop(0.55, "#83cef9"); bg.addColorStop(1, "#3b9de0");
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, 466, 466);
+  const bellyG = ctx.createRadialGradient(CX, hy + 115, 24, CX, hy + 150, 235);
+  bellyG.addColorStop(0, "#ffffff"); bellyG.addColorStop(0.75, "#eef9ff"); bellyG.addColorStop(1, "#c4e7fb");
+  ctx.fillStyle = bellyG; ctx.beginPath(); ctx.ellipse(CX, hy + 175, 240, 130, 0, 0, TAU); ctx.fill();
+  const dropBob = Math.sin(TAU * (t % 2400) / 2400) * 5;
+  drawCrossStar(CX - 110, 108 + dropBob, 7, 0.85, "#e0f7ff");
+  drawCrossStar(CX + 118, 96 - dropBob, 8, 0.9, "#e0f7ff");
+  drawSoftBlush(CX - 134, hy + 38, 46, 28, "255, 160, 180", blowing ? 0.68 : 0.48);
+  drawSoftBlush(CX + 134, hy + 38, 46, 28, "255, 160, 180", blowing ? 0.68 : 0.48);
+  for (const side of [-1, 1]) {
+    drawGlossyEye(CX + side * 98 + look, eyeY + 2, 27, 29, blink, {
+      side, blowing, happy, inkTop: "#142a4f", inkBot: "#081226", irisGlow: "#38bdf8", strokeCol: "#0f2342", lookShiftX: look,
+    });
+  }
+  const my = hy + 48;
+  ctx.strokeStyle = "#0f2342"; ctx.lineWidth = 5.4; ctx.lineCap = "round";
+  if (blowing) { ctx.fillStyle = "#0f2342"; ctx.beginPath(); ctx.arc(CX, my + 8, 12, 0, TAU); ctx.fill(); }
+  else { ctx.beginPath(); ctx.moveTo(CX - 34, my); ctx.quadraticCurveTo(CX, my + 24, CX + 34, my); ctx.stroke(); }
+  ctx.restore();
+}
+
+// 11. BobaPenguin (奶茶企鵝) — Full-Bleed Milk-Tea Cocoa & Cream Penguin Face
+function drawBobaPenguin(look, eyeY, blink, happy, t, squish, blowing) {
+  ctx.save();
+  const hy = 236 + squish * 0.55;
+  const bg = ctx.createRadialGradient(CX - 36, hy - 86, 28, CX, hy + 20, 260);
+  bg.addColorStop(0, "#e3c099"); bg.addColorStop(0.55, "#c19263"); bg.addColorStop(1, "#8f6138");
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, 466, 466);
+  const maskG = ctx.createRadialGradient(CX, hy + 30, 30, CX, hy + 80, 220);
+  maskG.addColorStop(0, "#fffef8"); maskG.addColorStop(0.7, "#fff2dd"); maskG.addColorStop(1, "#edd0aa");
+  ctx.fillStyle = maskG;
+  ctx.beginPath(); ctx.arc(160, hy - 12, 134, 0, TAU); ctx.arc(306, hy - 12, 134, 0, TAU);
+  ctx.fillRect(26, hy - 12, 414, 260); ctx.fill();
+  drawSoftBlush(CX - 134, hy + 42, 46, 28, "249, 140, 120", blowing ? 0.72 : 0.5);
+  drawSoftBlush(CX + 134, hy + 42, 46, 28, "249, 140, 120", blowing ? 0.72 : 0.5);
+  for (const side of [-1, 1]) {
+    drawGlossyEye(CX + side * 88 + look, eyeY - 4, 29, 32, blink, {
+      side, blowing, happy, inkTop: "#3d2515", inkBot: "#170b04", irisGlow: "#d97706", strokeCol: "#2b180c", lookShiftX: look,
+    });
+  }
+  const by = hy + 34;
+  const beakG = ctx.createLinearGradient(CX, by - 18, CX, by + 24);
+  beakG.addColorStop(0, "#ffd866"); beakG.addColorStop(1, "#f59e0b");
+  ctx.fillStyle = beakG; ctx.beginPath(); ctx.ellipse(CX, by, 40, 22, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,0.6)"; ctx.beginPath(); ctx.ellipse(CX - 12, by - 8, 12, 4.5, -0.2, 0, TAU); ctx.fill();
+  ctx.restore();
+}
+
+// 12. AuroraFox (極光狐) — Full-Bleed Lavender Twilight Fox Face
+function drawAuroraFox(look, eyeY, blink, happy, t, squish, blowing) {
+  ctx.save();
+  const hy = 236 + squish * 0.55;
+  const bg = ctx.createRadialGradient(CX - 36, hy - 86, 28, CX, hy + 20, 260);
+  bg.addColorStop(0, "#e5dbff"); bg.addColorStop(0.52, "#b49cfc"); bg.addColorStop(1, "#7c5ee0");
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, 466, 466);
+  const creamG = ctx.createRadialGradient(CX, hy + 82, 24, CX, hy + 138, 240);
+  creamG.addColorStop(0, "#ffffff"); creamG.addColorStop(0.7, "#f5f0ff"); creamG.addColorStop(1, "#d9cef7");
+  ctx.fillStyle = creamG;
+  ctx.beginPath(); ctx.arc(108, hy + 72, 148, 0, TAU); ctx.arc(358, hy + 72, 148, 0, TAU);
+  ctx.fillRect(0, hy + 76, 466, 180); ctx.fill();
+  drawCrossStar(CX - 134, 118, 8, 0.8 + 0.2 * Math.sin(t * 0.004), "#a7f3d0");
+  drawCrossStar(CX + 138, 110, 9, 0.8 + 0.2 * Math.cos(t * 0.004), "#a7f3d0");
+  drawSoftBlush(CX - 134, hy + 38, 46, 28, "244, 114, 182", blowing ? 0.72 : 0.5);
+  drawSoftBlush(CX + 134, hy + 38, 46, 28, "244, 114, 182", blowing ? 0.72 : 0.5);
+  for (const side of [-1, 1]) {
+    drawGlossyEye(CX + side * 88 + look, eyeY - 4, 29, 32, blink, {
+      side, blowing, happy, inkTop: "#311d5c", inkBot: "#120926", irisGlow: "#5eead4", strokeCol: "#221242", lookShiftX: look,
+    });
+  }
+  const ny = hy + 38;
+  ctx.fillStyle = "#221242";
+  ctx.beginPath(); ctx.moveTo(CX - 16, ny - 8); ctx.lineTo(CX + 16, ny - 8); ctx.quadraticCurveTo(CX, ny + 14, CX, ny + 14); ctx.closePath(); ctx.fill();
+  if (blowing) { ctx.fillStyle = "#221242"; ctx.beginPath(); ctx.ellipse(CX, ny + 34, 10, 12, 0, 0, TAU); ctx.fill(); }
+  else drawSmoothSmileW(CX, ny + 18, 34, 16, "#221242", 5.2);
+  ctx.restore();
+}
+
 // ==========================================
 // Exact drawBadge(x, y) from MascotFace.cpp (lines 1244-1304)
 // ==========================================
@@ -2024,6 +2226,16 @@ function drawFrame(now) {
     drawPudding(gaze, y - 20, blink, happy, sparkAge, heartAge, blowing);
   } else if (petId === "cyber-bot") {
     drawCyberBot(gaze, y, blink, happy, t, audioLevel, squish, blowing);
+  } else if (petId === "matcha-bunny") {
+    drawMatchaBunny(gaze, y - 4, blink, happy, t, squish, blowing);
+  } else if (petId === "peach-bear") {
+    drawPeachBear(gaze, y - 4, blink, happy, t, squish, blowing);
+  } else if (petId === "salt-whale") {
+    drawSaltWhale(gaze, y - 4, blink, happy, t, squish, blowing);
+  } else if (petId === "boba-penguin") {
+    drawBobaPenguin(gaze, y - 4, blink, happy, t, squish, blowing);
+  } else if (petId === "aurora-fox") {
+    drawAuroraFox(gaze, y - 4, blink, happy, t, squish, blowing);
   }
 
   // MascotFace.cpp overlays

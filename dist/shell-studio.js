@@ -526,9 +526,13 @@ export function initShellStudio() {
     if (!specLabel) return;
     const colorName = SHELL_COLORS[state.color]?.name || "霧面白";
     const petName = PET_THEMES[state.pet]?.label || "布丁電鼠";
-    const modeName = state.mode === "desktop"
-      ? "桌座外殼（6 件 STL · 45° 斜放 112.5 mm）"
-      : "包包掛件（5 件 STL · 45° 斜放 105.5 mm）";
+    const modeName = {
+      desktop: "桌座外殼（6 件 STL · 45° 斜放 112.5 mm）",
+      bag: "包包掛件（5 件 STL · 45° 斜放 105.5 mm）",
+      "cat-ear": "貓耳桌面座（3 件 STL · 最大 72×44×28 mm）",
+      "bear-wrist": "熊耳手腕套（2 件 STL · 最大 84×67×9.5 mm）",
+      "flower-clip": "小花掛鉤殼（2 件 STL · 最大 85×85×10.5 mm）",
+    }[state.mode] || "桌座外殼";
     specLabel.textContent = `${modeName} · ${colorName} · ${petName}`;
   }
 
@@ -667,8 +671,8 @@ export function initShellStudio() {
       };
     }
 
-    // 1. Desktop Pedestal Stand (behind/below shell)
-    if (state.mode === "desktop") {
+    // 1. Desktop / Cat-Ear Pedestal Stand (behind/below shell)
+    if (state.mode === "desktop" || state.mode === "cat-ear") {
       ctx.save();
       const basePos = discCenter(-0.28);
       const standY = basePos.y + radius * 1.04;
@@ -697,8 +701,8 @@ export function initShellStudio() {
       ctx.restore();
     }
 
-    // 2. Bag Charm Integrated Top Loop + Carabiner Ring
-    if (state.mode === "bag") {
+    // 2. Bag Charm / Flower-Clip Integrated Top Loop + Carabiner Ring
+    if (state.mode === "bag" || state.mode === "flower-clip") {
       ctx.save();
       const topPos = discCenter(-0.18);
       const loopX = topPos.x;
@@ -731,7 +735,76 @@ export function initShellStudio() {
       ctx.restore();
     }
 
-    // 3. Main Volumetric Shell Body (layered extruded rounded cylinder)
+    // 2b. Bear Wrist Strap Lugs (left & right 20mm strap mounts)
+    if (state.mode === "bear-wrist") {
+      ctx.save();
+      const lugCenter = discCenter(-0.12);
+      const scaleX = Math.max(0.35, cosY);
+      const lugW = radius * 0.28 * scaleX;
+      const lugH = radius * 0.56;
+      ctx.fillStyle = palette.dark;
+      ctx.beginPath();
+      ctx.roundRect(lugCenter.x - radius * 1.12 * scaleX - lugW * 0.2, lugCenter.y - lugH / 2, lugW, lugH, 8);
+      ctx.roundRect(lugCenter.x + radius * 1.12 * scaleX - lugW * 0.8, lugCenter.y - lugH / 2, lugW, lugH, 8);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 2c. Cute Sculpted Ears / Flower Petals behind front bezel
+    if (state.mode === "cat-ear") {
+      ctx.save();
+      const earPos = discCenter(0.18);
+      const sx = Math.max(0.35, cosY);
+      const sy = Math.max(0.45, cosP);
+      for (const side of [-1, 1]) {
+        ctx.fillStyle = palette.base;
+        ctx.beginPath();
+        ctx.moveTo(earPos.x + side * radius * 0.3 * sx, earPos.y - radius * 0.8 * sy);
+        ctx.lineTo(earPos.x + side * radius * 0.72 * sx, earPos.y - radius * 1.32 * sy);
+        ctx.lineTo(earPos.x + side * radius * 0.88 * sx, earPos.y - radius * 0.45 * sy);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = palette.rim;
+        ctx.beginPath();
+        ctx.moveTo(earPos.x + side * radius * 0.44 * sx, earPos.y - radius * 0.84 * sy);
+        ctx.lineTo(earPos.x + side * radius * 0.68 * sx, earPos.y - radius * 1.14 * sy);
+        ctx.lineTo(earPos.x + side * radius * 0.78 * sx, earPos.y - radius * 0.62 * sy);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    } else if (state.mode === "bear-wrist") {
+      ctx.save();
+      const earPos = discCenter(0.18);
+      const sx = Math.max(0.35, cosY);
+      const sy = Math.max(0.45, cosP);
+      for (const side of [-1, 1]) {
+        ctx.fillStyle = palette.base;
+        ctx.beginPath();
+        ctx.ellipse(earPos.x + side * radius * 0.72 * sx, earPos.y - radius * 0.82 * sy, radius * 0.32 * sx, radius * 0.32 * sy, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = palette.light;
+        ctx.beginPath();
+        ctx.ellipse(earPos.x + side * radius * 0.72 * sx, earPos.y - radius * 0.82 * sy, radius * 0.16 * sx, radius * 0.16 * sy, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    } else if (state.mode === "flower-clip") {
+      ctx.save();
+      const flPos = discCenter(0.2);
+      const sx = Math.max(0.35, cosY);
+      const sy = Math.max(0.45, cosP);
+      for (let i = 0; i < 8; i++) {
+        const ang = (i * Math.PI) / 4;
+        const px = flPos.x + Math.cos(ang) * radius * 0.94 * sx;
+        const py = flPos.y + Math.sin(ang) * radius * 0.94 * sy;
+        ctx.fillStyle = i % 2 === 0 ? palette.light : palette.base;
+        ctx.beginPath();
+        ctx.ellipse(px, py, radius * 0.32 * sx, radius * 0.32 * sy, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
     const layers = 18;
     const scaleX = Math.max(0.35, cosY);
     const scaleY = Math.max(0.45, cosP);
