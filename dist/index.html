@@ -10,10 +10,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap">
-  <link rel="stylesheet" href="./style.css?v=2.65.0">
-  <script type="module" src="./app.js?v=2.65.0"></script>
-  <script type="module" src="./hero-toy.js?v=2.65.0"></script>
-  <script type="module" src="./game-library.js?v=2.65.0"></script>
+  <link rel="stylesheet" href="./style.css?v=2.66.0">
+  <script type="module" src="./app.js?v=2.66.0"></script>
+  <script type="module" src="./hero-toy.js?v=2.66.0"></script>
+  <script type="module" src="./game-library.js?v=2.66.0"></script>
 </head>
 <body>
   <a class="skip" href="#main">跳至主內容</a>
@@ -633,7 +633,7 @@
         <article class="quest-card">
           <span class="quick-step badge-sky">STEP 02</span>
           <h3>匯入 X-MAKER 列印</h3>
-          <p>保留 STL 原有擺向、比例 <strong>100% 勿縮放</strong>；01 開口朝上、02 正面朝下（後續將補上圖文匯入教學）。</p>
+          <p>保留 STL 原有擺向、比例 <strong>100% 勿縮放</strong>；01 開口朝上、02 正面朝下（請見下方手機與平板／電腦圖影教學）。</p>
         </article>
         <article class="quest-card">
           <span class="quick-step badge-amber">STEP 03</span>
@@ -644,6 +644,32 @@
           <span class="quick-step badge-mint">STEP 04</span>
           <h3>放入外殼旋轉鎖定</h3>
           <p>將卡座放進 01 後殼，對準刻線推入 02 前框並逆時針轉約 <strong>20°</strong> 即可免螺絲完成組裝！</p>
+        </article>
+      </div>
+
+      <!-- X-MAKER Import Visual & Video Guide (Phone + Tablet / PC) -->
+      <div class="xmaker-guide" style="margin-top:1.5rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:1.1rem;align-items:start;">
+        <article class="quest-card" style="display:flex;flex-direction:column;gap:0.75rem;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;">
+            <span class="quick-step badge-indigo">平板／電腦</span>
+            <span style="font-size:0.78rem;color:var(--ink-subtle);font-weight:700;">影片操作示範</span>
+          </div>
+          <h3>平板與電腦匯入 STL 教學</h3>
+          <p style="margin:0;font-size:0.86rem;color:var(--ink-muted);line-height:1.55;">平板版與電腦版 X-MAKER 的匯入介面相同，直接播放下方影片跟著操作即可選擇剛剛下載的 <code>.stl</code> 檔案開始列印（請確認比例 <strong>100% 勿縮放</strong>）。</p>
+          <video controls playsinline preload="metadata" style="width:100%;max-height:420px;border-radius:14px;background:#0f172a;border:1px solid var(--border);">
+            <source src="./shells/xmaker_tablet_import.mp4" type="video/mp4">
+            您的瀏覽器不支援直接播放影片，請<a href="./shells/xmaker_tablet_import.mp4" download>點此下載影片</a>。
+          </video>
+        </article>
+
+        <article class="quest-card" style="display:flex;flex-direction:column;gap:0.75rem;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;">
+            <span class="quick-step badge-sky">手機 App</span>
+            <span style="font-size:0.78rem;color:var(--ink-subtle);font-weight:700;">按鈕位置標示</span>
+          </div>
+          <h3>手機匯入 STL 位置</h3>
+          <p style="margin:0;font-size:0.86rem;color:var(--ink-muted);line-height:1.55;">打開 X-MAKER 手機 App，先點底部導覽列的 <strong>「創造」</strong> 進入創意工坊，再點選畫面左側的 <strong>「導入模型（打印自己的玩具）」</strong> 即可選取下載好的 <code>.stl</code> 檔！</p>
+          <img src="./shells/xmaker_mobile_import.jpg" alt="X-MAKER 手機版匯入 STL 教學：點選底部創造分頁後，點左邊的導入模型（打印自己的玩具）" style="width:100%;max-height:420px;object-fit:contain;border-radius:14px;background:#f8fafc;border:1px solid var(--border);">
         </article>
       </div>
     </section>
