@@ -525,53 +525,37 @@ export function initShellStudio() {
   const SHELL_FILES = {
     pokeball: {
       label: "精靈球桌面殼",
-      desc: "把電路板與電池先裝進萬用卡座，再放進後殼並扣上前框旋轉鎖定。",
-    },
-    desktop: {
-      label: "通用桌座（3 件 STL · 最大 68×40×26 mm）",
-      desc: "極簡百搭、無任何葉子裝飾的通用圓屏前框＋透氣後蓋＋穩固雙腳桌面立架，平板點一下即可直接下載單件 STL。",
-      readme: "./shells/desktop_README.txt",
+      order: "組裝順序：<strong>電路板＋電池</strong> → 裝進 <strong>萬用卡座</strong> → 放進 <strong>後殼</strong> → 扣上 <strong>前框</strong> 逆時針轉約 20° 鎖定。",
+      readme: "./shells/精靈球-說明.txt",
+      readmeName: "精靈球-說明.txt",
       parts: [
-        { name: "前框", file: "desktop_bezel.stl", size: "66×66×10.5 mm", primary: true },
-        { name: "透氣後蓋", file: "desktop_rear_cap.stl", size: "66×66×10 mm" },
-        { name: "桌面立架", file: "desktop_stand.stl", size: "68×40×26 mm" },
+        { name: "精靈球-後殼", file: "精靈球-後殼.stl", dot: "#ffffff", border: "#94a3b8" },
+        { name: "精靈球-前框", file: "精靈球-前框.stl", dot: "#1e293b", border: "#0f172a" },
+        { name: "精靈球-紅飾片", file: "精靈球-紅飾片.stl", dot: "#ef4444", border: "#b91c1c" },
+        { name: "精靈球-白飾片", file: "精靈球-白飾片.stl", dot: "#ffffff", border: "#94a3b8" },
+        { name: "精靈球-底座", file: "精靈球-底座.stl", dot: "#1e293b", border: "#0f172a" },
+      ],
+    },
+    capsule: {
+      label: "太空艙小圓球",
+      order: "組裝順序：<strong>電路板＋電池</strong> → 裝進 <strong>萬用卡座</strong> → 放進 <strong>後殼</strong> → 扣上 <strong>前框</strong> 轉約 20° → 扣上 <strong>裝飾環</strong> 放上 <strong>底座</strong>。",
+      readme: "./shells/太空艙-說明.txt",
+      readmeName: "太空艙-說明.txt",
+      parts: [
+        { name: "太空艙-後殼", file: "太空艙-後殼.stl", dot: "#ffffff", border: "#94a3b8" },
+        { name: "太空艙-前框", file: "太空艙-前框.stl", dot: "#0092dd", border: "#0369a1" },
+        { name: "太空艙-裝飾環", file: "太空艙-裝飾環.stl", dot: "#fef08a", border: "#ca8a04" },
+        { name: "太空艙-底座", file: "太空艙-底座.stl", dot: "#334155", border: "#0f172a" },
       ],
     },
     bag: {
-      label: "通用掛件（2 件 STL · 最大 66×81.5×9.5 mm）",
-      desc: "極簡圓潤、無任何葉子裝飾的通用前框＋頂部鑰匙圈掛環背蓋，掛書包或鑰匙串都剛剛好。",
-      readme: "./shells/bag_README.txt",
+      label: "基礎版背包掛飾",
+      order: "組裝順序：<strong>電路板＋電池</strong> → 裝進 <strong>萬用卡座</strong> → 放進 <strong>後殼</strong> → 扣上 <strong>前框</strong> 逆時針轉約 20° 即可掛上背包。",
+      readme: "./shells/背包掛飾-說明.txt",
+      readmeName: "背包掛飾-說明.txt",
       parts: [
-        { name: "前框", file: "bag_bezel.stl", size: "66×66×10.5 mm", primary: true },
-        { name: "掛環後蓋", file: "bag_rear_loop.stl", size: "66×81.5×9.5 mm" },
-      ],
-    },
-    "cat-ear": {
-      label: "貓耳桌面座（3 件 STL · 最大 72×44×28 mm）",
-      desc: "可愛立體貓耳前框＋透氣後蓋＋雙爪桌面立架（中間留有 USB-C 充電線開口）。",
-      readme: "./shells/cat_ear_README.txt",
-      parts: [
-        { name: "貓耳前框", file: "cat_ear_bezel.stl", size: "66×74×10.5 mm", primary: true },
-        { name: "透氣後蓋", file: "cat_ear_rear_cap.stl", size: "66×66×10 mm" },
-        { name: "雙爪立架", file: "cat_ear_cradle_base.stl", size: "72×44×28 mm" },
-      ],
-    },
-    "bear-wrist": {
-      label: "熊耳手腕套（2 件 STL · 最大 84×67×9.5 mm）",
-      desc: "加厚圓潤熊耳防摔前框＋左右 20 mm 錶帶孔背蓋，可穿過彈力錶帶當手環或掛書包。",
-      readme: "./shells/bear_wrist_README.txt",
-      parts: [
-        { name: "熊耳前框", file: "bear_wrist_bumper.stl", size: "68×72×12 mm", primary: true },
-        { name: "錶帶孔背蓋", file: "bear_wrist_strap_back.stl", size: "84×67×9.5 mm" },
-      ],
-    },
-    "flower-clip": {
-      label: "小花掛鉤殼（2 件 STL · 最大 85×85×10.5 mm）",
-      desc: "8 瓣波浪小花造型前框＋頂部強化鑰匙圈掛環背蓋，推薦奶油黃花瓣搭配海灣藍主機畫面！",
-      readme: "./shells/flower_clip_README.txt",
-      parts: [
-        { name: "小花前框", file: "flower_clip_bezel.stl", size: "85×85×10.5 mm", primary: true },
-        { name: "掛環後蓋", file: "flower_clip_rear_loop.stl", size: "67×83.5×9.5 mm" },
+        { name: "背包掛飾-後殼", file: "背包掛飾-後殼.stl", dot: "#ffffff", border: "#94a3b8" },
+        { name: "背包掛飾-前框", file: "背包掛飾-前框.stl", dot: "#0092dd", border: "#0369a1" },
       ],
     },
   };
@@ -579,6 +563,21 @@ export function initShellStudio() {
   function updateSpecText() {
     const info = SHELL_FILES[state.mode] || SHELL_FILES.pokeball;
     if (specLabel) specLabel.textContent = info.label;
+    const orderEl = document.querySelector("#shell-assembly-order");
+    const dlList = document.querySelector("#shell-download-list");
+    const readmeLink = document.querySelector("#shell-readme-link");
+    if (orderEl) orderEl.innerHTML = info.order;
+    if (readmeLink) {
+      readmeLink.href = info.readme;
+      readmeLink.setAttribute("download", info.readmeName);
+    }
+    if (dlList) {
+      dlList.innerHTML = info.parts.map((part) => (
+        `<a class="button secondary" href="./shells/${part.file}" download="${part.file}">` +
+        `<span style="width:12px;height:12px;border-radius:50%;background:${part.dot};border:1.5px solid ${part.border};flex-shrink:0;" aria-hidden="true"></span>` +
+        `${part.name}</a>`
+      )).join("");
+    }
   }
 
   function syncPressed(buttons, attr, activeValue) {
@@ -716,8 +715,8 @@ export function initShellStudio() {
       };
     }
 
-    // 1. Desktop / Cat-Ear / Pokeball Pedestal Stand (behind/below shell)
-    if (state.mode === "desktop" || state.mode === "cat-ear" || state.mode === "pokeball") {
+    // 1. Desktop / Capsule / Pokeball Pedestal Stand (behind/below shell)
+    if (state.mode === "desktop" || state.mode === "capsule" || state.mode === "pokeball") {
       ctx.save();
       const basePos = discCenter(-0.28);
       const standY = basePos.y + radius * 1.04;
@@ -958,6 +957,66 @@ export function initShellStudio() {
 
       // Live animated round pet screen inside Pokeball!
       drawPetScreen(ctx, radius * 0.64, state.pet, t);
+    } else if (state.mode === "capsule") {
+      // Twin cute astronaut mini-antennas peeking above capsule rim
+      for (const side of [-1, 1]) {
+        const ang = -Math.PI / 2 + side * 0.72;
+        const bx = Math.cos(ang) * radius * 0.88;
+        const by = Math.sin(ang) * radius * 0.88;
+        const tx = Math.cos(ang) * radius * 1.18;
+        const ty = Math.sin(ang) * radius * 1.18;
+        ctx.strokeStyle = "#fff496";
+        ctx.lineWidth = radius * 0.1;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(bx, by);
+        ctx.lineTo(tx, ty);
+        ctx.stroke();
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath();
+        ctx.arc(tx, ty, radius * 0.11, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Bay-blue outer bezel
+      const blueG = ctx.createLinearGradient(-radius, -radius, radius, radius);
+      blueG.addColorStop(0, "#38bdf8");
+      blueG.addColorStop(0.55, "#0092dd");
+      blueG.addColorStop(1, "#0369a1");
+      ctx.fillStyle = blueG;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 0.99, 0, Math.PI * 2);
+      ctx.fill();
+      // Butter-yellow snap-in visor ring
+      ctx.fillStyle = "#fff799";
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 0.89, 0, Math.PI * 2);
+      ctx.fill();
+      // Deep bezel inner rim
+      ctx.fillStyle = "#0369a1";
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 0.70, 0, Math.PI * 2);
+      ctx.fill();
+      // Bottom subtle capsule sensor pill
+      ctx.fillStyle = "#0092dd";
+      ctx.beginPath();
+      ctx.roundRect(-radius * 0.14, radius * 0.76, radius * 0.28, radius * 0.06, 4);
+      ctx.fill();
+      drawPetScreen(ctx, radius * 0.64, state.pet, t);
+    } else if (state.mode === "bag") {
+      // Minimalist bay-blue chamfered front ring for compact bag charm
+      const bagG = ctx.createLinearGradient(-radius, -radius, radius, radius);
+      bagG.addColorStop(0, "#38bdf8");
+      bagG.addColorStop(0.55, "#0092dd");
+      bagG.addColorStop(1, "#0369a1");
+      ctx.fillStyle = bagG;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 0.98, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#070910";
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 0.73, 0, Math.PI * 2);
+      ctx.fill();
+      drawPetScreen(ctx, radius * 0.68, state.pet, t);
     } else {
       // Outer specular highlight ring
       ctx.strokeStyle = palette.rim;
