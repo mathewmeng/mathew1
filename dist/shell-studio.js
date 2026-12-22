@@ -590,6 +590,17 @@ export function initShellStudio() {
         { name: "太空艙-底座", file: "太空艙-底座.stl", dot: "#334155", border: "#0f172a" },
       ],
     },
+    "desktop:basic": {
+      label: "基礎款 · 桌面版",
+      order: "組裝順序：<strong>電路板＋電池</strong> → 裝進 <strong>萬用卡座</strong> → 放進 <strong>後殼</strong> → 扣上 <strong>前框</strong> 逆時針轉約 20° → 放上 <strong>底座</strong>。",
+      readme: "./shells/精靈球-說明.txt",
+      readmeName: "基礎款桌面版-說明.txt",
+      parts: [
+        { name: "基礎款-後殼", file: "精靈球-後殼.stl", dot: "#ffffff", border: "#94a3b8" },
+        { name: "基礎款-前框", file: "背包掛飾-前框.stl", dot: "#0092dd", border: "#0369a1" },
+        { name: "基礎款-底座", file: "精靈球-底座.stl", dot: "#1e293b", border: "#0f172a" },
+      ],
+    },
     "bag:basic": {
       label: "基礎款 · 背包掛件",
       order: "組裝順序：<strong>電路板＋電池</strong> → 裝進 <strong>萬用卡座</strong> → 放進 <strong>後殼</strong> → 扣上 <strong>前框</strong> 逆時針轉約 20° 即可掛上背包。",

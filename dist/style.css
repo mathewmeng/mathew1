@@ -2306,8 +2306,8 @@ body {
 }
 
 .studio-downloads {
-  margin-top: auto;
-  padding-top: 0.85rem;
+  margin-top: 0.2rem;
+  padding-top: 0.75rem;
   border-top: 1px solid var(--border);
   display: flex;
   flex-direction: column;
