@@ -209,18 +209,6 @@ const PETS = [
     ],
   },
   {
-    id: "cloud-capy",
-    name: "雲朵小水豚",
-    badge: "療癒系大師",
-    accent: "#38bdf8",
-    darkBg: false,
-    bg565: 0x867f,
-    lines: [
-      "慢慢來～頭頂的小橘子穩穩的，今天的一切都會很順利喔。",
-      "深呼吸、放鬆肩膀，跟我一起看看天空飄過的軟綿綿白雲吧～",
-    ],
-  },
-  {
     id: "pixel-sprite",
     name: "像素精靈",
     badge: "8-bit 街機魂",
