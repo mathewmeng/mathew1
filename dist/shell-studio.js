@@ -70,7 +70,50 @@ function drawPetScreen(ctx, r, petId, t) {
   const eyeScaleY = isBlinking ? 0.14 : 1;
   const bob = Math.sin(t * 2.4) * (r * 0.03);
 
-  if (petId === "pudding") {
+  if (petId === "matcha-bunny") {
+    const bg = ctx.createRadialGradient(0, -r * 0.2, r * 0.1, 0, 0, r);
+    bg.addColorStop(0, "#effce0"); bg.addColorStop(0.6, "#c5e89e"); bg.addColorStop(1, "#85ba62");
+    ctx.fillStyle = bg; ctx.fillRect(-r, -r, r * 2, r * 2);
+    ctx.fillStyle = "#f8fdf2"; ctx.beginPath(); ctx.ellipse(0, r * 0.56, r * 0.96, r * 0.56, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "rgba(255,146,168,0.55)";
+    ctx.beginPath(); ctx.ellipse(-r * 0.54, r * 0.16 + bob, r * 0.18, r * 0.11, 0, 0, Math.PI * 2);
+    ctx.ellipse(r * 0.54, r * 0.16 + bob, r * 0.18, r * 0.11, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#261a11";
+    for (const sx of [-1, 1]) { ctx.save(); ctx.translate(sx * r * 0.34, -r * 0.06 + bob); ctx.scale(1, eyeScaleY); ctx.beginPath(); ctx.ellipse(0, 0, r * 0.13, r * 0.15, 0, 0, Math.PI * 2); ctx.fill(); if (!isBlinking) { ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(-r * 0.04, -r * 0.05, r * 0.05, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#261a11"; } ctx.restore(); }
+    ctx.fillStyle = "#ff9bb5"; ctx.beginPath(); ctx.ellipse(0, r * 0.14 + bob, r * 0.07, r * 0.045, 0, 0, Math.PI * 2); ctx.fill();
+  } else if (petId === "peach-bear") {
+    const bg = ctx.createRadialGradient(0, -r * 0.2, r * 0.1, 0, 0, r);
+    bg.addColorStop(0, "#ffe8cf"); bg.addColorStop(0.6, "#ffc292"); bg.addColorStop(1, "#e68e55");
+    ctx.fillStyle = bg; ctx.fillRect(-r, -r, r * 2, r * 2);
+    ctx.fillStyle = "#fff8ee"; ctx.beginPath(); ctx.ellipse(0, r * 0.36, r * 0.62, r * 0.44, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#2b1610";
+    for (const sx of [-1, 1]) { ctx.save(); ctx.translate(sx * r * 0.34, -r * 0.08 + bob); ctx.scale(1, eyeScaleY); ctx.beginPath(); ctx.arc(0, 0, r * 0.13, 0, Math.PI * 2); ctx.fill(); if (!isBlinking) { ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(-r * 0.04, -r * 0.05, r * 0.045, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#2b1610"; } ctx.restore(); }
+    ctx.fillStyle = "#3a1f14"; ctx.beginPath(); ctx.ellipse(0, r * 0.18 + bob, r * 0.11, r * 0.07, 0, 0, Math.PI * 2); ctx.fill();
+  } else if (petId === "salt-whale") {
+    const bg = ctx.createRadialGradient(0, -r * 0.2, r * 0.1, 0, 0, r);
+    bg.addColorStop(0, "#d6f2ff"); bg.addColorStop(0.6, "#83cef9"); bg.addColorStop(1, "#3b9de0");
+    ctx.fillStyle = bg; ctx.fillRect(-r, -r, r * 2, r * 2);
+    ctx.fillStyle = "#eef9ff"; ctx.beginPath(); ctx.ellipse(0, r * 0.66, r * 0.98, r * 0.52, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#0f2342";
+    for (const sx of [-1, 1]) { ctx.save(); ctx.translate(sx * r * 0.38, -r * 0.04 + bob); ctx.scale(1, eyeScaleY); ctx.beginPath(); ctx.arc(0, 0, r * 0.12, 0, Math.PI * 2); ctx.fill(); if (!isBlinking) { ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(-r * 0.035, -r * 0.045, r * 0.045, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#0f2342"; } ctx.restore(); }
+    ctx.strokeStyle = "#0f2342"; ctx.lineWidth = r * 0.045; ctx.lineCap = "round"; ctx.beginPath(); ctx.arc(0, r * 0.1 + bob, r * 0.18, 0.2, Math.PI - 0.2); ctx.stroke();
+  } else if (petId === "boba-penguin") {
+    const bg = ctx.createRadialGradient(0, -r * 0.2, r * 0.1, 0, 0, r);
+    bg.addColorStop(0, "#e3c099"); bg.addColorStop(0.6, "#c19263"); bg.addColorStop(1, "#8f6138");
+    ctx.fillStyle = bg; ctx.fillRect(-r, -r, r * 2, r * 2);
+    ctx.fillStyle = "#fff6e5"; ctx.beginPath(); ctx.arc(-r * 0.32, r * 0.06, r * 0.58, 0, Math.PI * 2); ctx.arc(r * 0.32, r * 0.06, r * 0.58, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#2b180c";
+    for (const sx of [-1, 1]) { ctx.save(); ctx.translate(sx * r * 0.34, -r * 0.06 + bob); ctx.scale(1, eyeScaleY); ctx.beginPath(); ctx.arc(0, 0, r * 0.13, 0, Math.PI * 2); ctx.fill(); if (!isBlinking) { ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(-r * 0.04, -r * 0.05, r * 0.045, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#2b180c"; } ctx.restore(); }
+    ctx.fillStyle = "#f59e0b"; ctx.beginPath(); ctx.ellipse(0, r * 0.16 + bob, r * 0.19, r * 0.1, 0, 0, Math.PI * 2); ctx.fill();
+  } else if (petId === "aurora-fox") {
+    const bg = ctx.createRadialGradient(0, -r * 0.2, r * 0.1, 0, 0, r);
+    bg.addColorStop(0, "#e5dbff"); bg.addColorStop(0.55, "#b49cfc"); bg.addColorStop(1, "#7c5ee0");
+    ctx.fillStyle = bg; ctx.fillRect(-r, -r, r * 2, r * 2);
+    ctx.fillStyle = "#f7f3ff"; ctx.beginPath(); ctx.arc(-r * 0.48, r * 0.38, r * 0.62, 0, Math.PI * 2); ctx.arc(r * 0.48, r * 0.38, r * 0.62, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#221242";
+    for (const sx of [-1, 1]) { ctx.save(); ctx.translate(sx * r * 0.34, -r * 0.06 + bob); ctx.scale(1, eyeScaleY); ctx.beginPath(); ctx.ellipse(0, 0, r * 0.13, r * 0.15, 0, 0, Math.PI * 2); ctx.fill(); if (!isBlinking) { ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(-r * 0.04, -r * 0.05, r * 0.05, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#221242"; } ctx.restore(); }
+    ctx.fillStyle = "#221242"; ctx.beginPath(); ctx.moveTo(-r * 0.08, r * 0.12 + bob); ctx.lineTo(r * 0.08, r * 0.12 + bob); ctx.lineTo(0, r * 0.23 + bob); ctx.closePath(); ctx.fill();
+  } else if (petId === "pudding") {
     const bg = ctx.createRadialGradient(0, -r * 0.25, r * 0.1, 0, 0, r);
     bg.addColorStop(0, "#fef08a");
     bg.addColorStop(0.7, "#facc15");
@@ -503,28 +546,27 @@ export function initShellStudio() {
   if (!ctx) return;
 
   const state = {
-    mode: "pokeball",
-    color: "white",
-    pet: "pudding",
-    yaw: -0.32, // radians
-    pitch: 0.16,
-    targetYaw: -0.32,
-    targetPitch: 0.16,
+    mount: "desktop", // "desktop" | "bag"
+    style: "pokeball", // "pokeball" | "capsule" | "basic"
+    pet: "shiba-astro",
+    yaw: -0.34,
+    pitch: 0.14,
+    targetYaw: -0.34,
+    targetPitch: 0.14,
     dragging: false,
     lastX: 0,
     lastY: 0,
-    autoIdleTime: 0,
   };
 
-  const modeButtons = document.querySelectorAll("[data-shell-mode]");
-  const colorButtons = document.querySelectorAll("[data-shell-color]");
+  const mountButtons = document.querySelectorAll("[data-shell-mount]");
+  const styleButtons = document.querySelectorAll("[data-shell-style]");
   const petButtons = document.querySelectorAll("[data-shell-pet]");
   const resetBtn = document.getElementById("shell-reset-view");
   const specLabel = document.getElementById("shell-live-spec");
 
-  const SHELL_FILES = {
-    pokeball: {
-      label: "精靈球桌面殼",
+  const SHELL_MATRIX = {
+    "desktop:pokeball": {
+      label: "精靈球 · 桌面版",
       order: "組裝順序：<strong>電路板＋電池</strong> → 裝進 <strong>萬用卡座</strong> → 放進 <strong>後殼</strong> → 扣上 <strong>前框</strong> 逆時針轉約 20° 鎖定。",
       readme: "./shells/精靈球-說明.txt",
       readmeName: "精靈球-說明.txt",
@@ -536,8 +578,8 @@ export function initShellStudio() {
         { name: "精靈球-底座", file: "精靈球-底座.stl", dot: "#1e293b", border: "#0f172a" },
       ],
     },
-    capsule: {
-      label: "太空艙小圓球",
+    "desktop:capsule": {
+      label: "太空艙 · 桌面版",
       order: "組裝順序：<strong>電路板＋電池</strong> → 裝進 <strong>萬用卡座</strong> → 放進 <strong>後殼</strong> → 扣上 <strong>前框</strong> 轉約 20° → 扣上 <strong>裝飾環</strong> 放上 <strong>底座</strong>。",
       readme: "./shells/太空艙-說明.txt",
       readmeName: "太空艙-說明.txt",
@@ -548,8 +590,8 @@ export function initShellStudio() {
         { name: "太空艙-底座", file: "太空艙-底座.stl", dot: "#334155", border: "#0f172a" },
       ],
     },
-    bag: {
-      label: "基礎版背包掛飾",
+    "bag:basic": {
+      label: "基礎款 · 背包掛件",
       order: "組裝順序：<strong>電路板＋電池</strong> → 裝進 <strong>萬用卡座</strong> → 放進 <strong>後殼</strong> → 扣上 <strong>前框</strong> 逆時針轉約 20° 即可掛上背包。",
       readme: "./shells/背包掛飾-說明.txt",
       readmeName: "背包掛飾-說明.txt",
@@ -560,23 +602,32 @@ export function initShellStudio() {
     },
   };
 
+  const STYLE_NAMES = { pokeball: "精靈球", capsule: "太空艙", basic: "基礎款" };
+  const MOUNT_NAMES = { desktop: "桌面版", bag: "背包掛件" };
+
   function updateSpecText() {
-    const info = SHELL_FILES[state.mode] || SHELL_FILES.pokeball;
-    if (specLabel) specLabel.textContent = info.label;
+    const key = `${state.mount}:${state.style}`;
+    const info = SHELL_MATRIX[key];
+    if (specLabel) specLabel.textContent = info ? info.label : `${STYLE_NAMES[state.style]} · ${MOUNT_NAMES[state.mount]}（準備中）`;
     const orderEl = document.querySelector("#shell-assembly-order");
     const dlList = document.querySelector("#shell-download-list");
     const readmeLink = document.querySelector("#shell-readme-link");
-    if (orderEl) orderEl.innerHTML = info.order;
-    if (readmeLink) {
-      readmeLink.href = info.readme;
-      readmeLink.setAttribute("download", info.readmeName);
-    }
-    if (dlList) {
-      dlList.innerHTML = info.parts.map((part) => (
-        `<a class="button secondary" href="./shells/${part.file}" download="${part.file}">` +
-        `<span style="width:12px;height:12px;border-radius:50%;background:${part.dot};border:1.5px solid ${part.border};flex-shrink:0;" aria-hidden="true"></span>` +
-        `${part.name}</a>`
-      )).join("");
+    if (info) {
+      if (orderEl) orderEl.innerHTML = info.order;
+      if (readmeLink) { readmeLink.href = info.readme; readmeLink.setAttribute("download", info.readmeName); readmeLink.hidden = false; }
+      if (dlList) {
+        dlList.innerHTML = info.parts.map((part) => (
+          `<a class="button secondary" href="./shells/${part.file}" download="${part.file}">` +
+          `<span style="width:12px;height:12px;border-radius:50%;background:${part.dot};border:1.5px solid ${part.border};flex-shrink:0;" aria-hidden="true"></span>` +
+          `${part.name}</a>`
+        )).join("");
+      }
+    } else {
+      if (orderEl) orderEl.innerHTML = `上方可先預覽 <strong>${STYLE_NAMES[state.style]}（${MOUNT_NAMES[state.mount]}）</strong> 的模擬外觀，此組合檔案將於試印確認後開放下載！`;
+      if (readmeLink) readmeLink.hidden = true;
+      if (dlList) {
+        dlList.innerHTML = `<span style="display:inline-flex;align-items:center;padding:0.55rem 1rem;border-radius:999px;background:rgba(255,255,255,0.72);border:1.5px dashed rgba(0,146,221,0.38);color:var(--ink-muted);font-size:0.86rem;font-weight:700;">⏳ 此款正在規劃試印中，歡迎先下載已驗證款式！</span>`;
+      }
     }
   }
 
@@ -587,18 +638,18 @@ export function initShellStudio() {
     });
   }
 
-  modeButtons.forEach(btn => {
+  mountButtons.forEach(btn => {
     btn.addEventListener("click", () => {
-      state.mode = btn.dataset.shellMode;
-      syncPressed(modeButtons, "shellMode", state.mode);
+      state.mount = btn.dataset.shellMount;
+      syncPressed(mountButtons, "shellMount", state.mount);
       updateSpecText();
     });
   });
 
-  colorButtons.forEach(btn => {
+  styleButtons.forEach(btn => {
     btn.addEventListener("click", () => {
-      state.color = btn.dataset.shellColor;
-      syncPressed(colorButtons, "shellColor", state.color);
+      state.style = btn.dataset.shellStyle;
+      syncPressed(styleButtons, "shellStyle", state.style);
       updateSpecText();
     });
   });
@@ -660,7 +711,7 @@ export function initShellStudio() {
     state.yaw += (state.targetYaw - state.yaw) * 0.12;
     state.pitch += (state.targetPitch - state.pitch) * 0.12;
 
-    const palette = SHELL_COLORS[state.color] || SHELL_COLORS.white;
+    const palette = SHELL_COLORS.white;
 
     ctx.save();
     ctx.scale(dpr, dpr);
@@ -684,7 +735,7 @@ export function initShellStudio() {
 
     // Subtle 120x120mm build plate grid hint at bottom
     const cx = cssW * 0.5;
-    const cy = cssH * (state.mode === "desktop" ? 0.46 : 0.52);
+    const cy = cssH * (state.mount === "desktop" ? 0.46 : 0.54);
     const radius = Math.min(cssW, cssH) * 0.305;
     const floatY = Math.sin(t * 1.8) * 3.5;
 
@@ -695,7 +746,7 @@ export function initShellStudio() {
 
     // Contact shadow on ocean studio floor
     ctx.save();
-    const shadowY = state.mode === "desktop" ? cy + radius * 1.24 : cy + radius * 1.18;
+    const shadowY = state.mount === "desktop" ? cy + radius * 1.24 : cy + radius * 1.18;
     const shadowGrad = ctx.createRadialGradient(cx + sinY * 14, shadowY, 8, cx + sinY * 14, shadowY, radius * 1.15);
     shadowGrad.addColorStop(0, "rgba(2, 19, 36, 0.72)");
     shadowGrad.addColorStop(0.6, "rgba(2, 19, 36, 0.28)");
@@ -715,38 +766,48 @@ export function initShellStudio() {
       };
     }
 
-    // 1. Desktop / Capsule / Pokeball Pedestal Stand (behind/below shell)
-    if (state.mode === "desktop" || state.mode === "capsule" || state.mode === "pokeball") {
+    // 1. Realistic Pedestal Stand (Desktop mode)
+    if (state.mount === "desktop") {
       ctx.save();
-      const basePos = discCenter(-0.28);
+      const basePos = discCenter(-0.26);
       const standY = basePos.y + radius * 1.04;
-      const standW = radius * 1.12;
-      const standH = radius * 0.32;
+      const standW = state.style === "capsule" ? radius * 1.24 : radius * 1.12;
+      const standH = radius * 0.31;
+      const standColTop = state.style === "capsule" ? "#475569" : "#334155";
+      const standColMid = state.style === "capsule" ? "#2d3f54" : "#1f2937";
+      const standColDark = "#0f172a";
 
-      // Pedestal neck
-      ctx.fillStyle = palette.standDark;
+      // Grounded contact shadow beneath stand
+      ctx.fillStyle = "rgba(2, 10, 24, 0.55)";
       ctx.beginPath();
-      ctx.roundRect(basePos.x - radius * 0.26, basePos.y + radius * 0.58, radius * 0.52, radius * 0.48, 10);
+      ctx.ellipse(basePos.x, standY + 18, standW * 1.06, standH * 1.1, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Pedestal base disc (3D extruded)
-      for (let i = 7; i >= 0; i--) {
-        const yOff = i * 1.8;
-        ctx.fillStyle = i === 0 ? palette.light : i < 3 ? palette.base : palette.dark;
+      // White/matching mounting foot sitting into the stand socket
+      ctx.fillStyle = "#dbe4f0";
+      ctx.beginPath();
+      ctx.roundRect(basePos.x - radius * 0.42, basePos.y + radius * 0.72, radius * 0.84, radius * 0.36, 6);
+      ctx.fill();
+
+      // Beveled extruded elliptical orbit-ring baseplate
+      for (let i = 8; i >= 0; i--) {
+        const yOff = i * 1.7;
+        ctx.fillStyle = i === 0 ? standColTop : i < 4 ? standColMid : standColDark;
         ctx.beginPath();
-        ctx.ellipse(basePos.x, standY + yOff, standW * (0.86 + 0.14 * cosY), standH * (0.75 + 0.25 * Math.abs(sinP)), 0, 0, Math.PI * 2);
+        ctx.ellipse(basePos.x, standY + yOff, standW * (0.86 + 0.14 * cosY), standH * (0.76 + 0.24 * Math.abs(sinP)), 0, 0, Math.PI * 2);
         ctx.fill();
       }
-      ctx.strokeStyle = palette.rim;
-      ctx.lineWidth = 1.2;
+      // Subtle planetary-ring bevel rim line
+      ctx.strokeStyle = state.style === "capsule" ? "rgba(148, 197, 255, 0.35)" : "rgba(255,255,255,0.18)";
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.ellipse(basePos.x, standY, standW * (0.86 + 0.14 * cosY), standH * (0.75 + 0.25 * Math.abs(sinP)), 0, 0, Math.PI * 2);
+      ctx.ellipse(basePos.x, standY + 1, standW * (0.83 + 0.14 * cosY), standH * (0.72 + 0.22 * Math.abs(sinP)), 0, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }
 
-    // 2. Bag Charm / Flower-Clip Integrated Top Loop + Carabiner Ring
-    if (state.mode === "bag" || state.mode === "flower-clip") {
+    // 2. Bag Charm Integrated Top Loop + Brushed Metal Carabiner Ring
+    if (state.mount === "bag") {
       ctx.save();
       const topPos = discCenter(-0.18);
       const loopX = topPos.x;
@@ -779,72 +840,23 @@ export function initShellStudio() {
       ctx.restore();
     }
 
-    // 2b. Bear Wrist Strap Lugs (left & right 20mm strap mounts)
-    if (state.mode === "bear-wrist") {
+    // 2b. Space Capsule sculpted rear shoulder comm-pods (exact 55° & 135° matching real STL!)
+    if (state.style === "capsule") {
       ctx.save();
-      const lugCenter = discCenter(-0.12);
-      const scaleX = Math.max(0.35, cosY);
-      const lugW = radius * 0.28 * scaleX;
-      const lugH = radius * 0.56;
-      ctx.fillStyle = palette.dark;
-      ctx.beginPath();
-      ctx.roundRect(lugCenter.x - radius * 1.12 * scaleX - lugW * 0.2, lugCenter.y - lugH / 2, lugW, lugH, 8);
-      ctx.roundRect(lugCenter.x + radius * 1.12 * scaleX - lugW * 0.8, lugCenter.y - lugH / 2, lugW, lugH, 8);
-      ctx.fill();
-      ctx.restore();
-    }
-
-    // 2c. Cute Sculpted Ears / Flower Petals behind front bezel
-    if (state.mode === "cat-ear") {
-      ctx.save();
-      const earPos = discCenter(0.18);
+      const podPos = discCenter(-0.18);
       const sx = Math.max(0.35, cosY);
       const sy = Math.max(0.45, cosP);
-      for (const side of [-1, 1]) {
-        ctx.fillStyle = palette.base;
+      for (const deg of [55, 135]) {
+        const rad = (-deg * Math.PI) / 180;
+        const px = podPos.x + Math.cos(rad) * radius * 0.99 * sx;
+        const py = podPos.y + Math.sin(rad) * radius * 0.99 * sy;
+        const pg = ctx.createRadialGradient(px - 4, py - 4, 2, px, py, radius * 0.18);
+        pg.addColorStop(0, "#ffffff");
+        pg.addColorStop(0.65, "#dce4ef");
+        pg.addColorStop(1, "#94a3b8");
+        ctx.fillStyle = pg;
         ctx.beginPath();
-        ctx.moveTo(earPos.x + side * radius * 0.3 * sx, earPos.y - radius * 0.8 * sy);
-        ctx.lineTo(earPos.x + side * radius * 0.72 * sx, earPos.y - radius * 1.32 * sy);
-        ctx.lineTo(earPos.x + side * radius * 0.88 * sx, earPos.y - radius * 0.45 * sy);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = palette.rim;
-        ctx.beginPath();
-        ctx.moveTo(earPos.x + side * radius * 0.44 * sx, earPos.y - radius * 0.84 * sy);
-        ctx.lineTo(earPos.x + side * radius * 0.68 * sx, earPos.y - radius * 1.14 * sy);
-        ctx.lineTo(earPos.x + side * radius * 0.78 * sx, earPos.y - radius * 0.62 * sy);
-        ctx.closePath();
-        ctx.fill();
-      }
-      ctx.restore();
-    } else if (state.mode === "bear-wrist") {
-      ctx.save();
-      const earPos = discCenter(0.18);
-      const sx = Math.max(0.35, cosY);
-      const sy = Math.max(0.45, cosP);
-      for (const side of [-1, 1]) {
-        ctx.fillStyle = palette.base;
-        ctx.beginPath();
-        ctx.ellipse(earPos.x + side * radius * 0.72 * sx, earPos.y - radius * 0.82 * sy, radius * 0.32 * sx, radius * 0.32 * sy, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = palette.light;
-        ctx.beginPath();
-        ctx.ellipse(earPos.x + side * radius * 0.72 * sx, earPos.y - radius * 0.82 * sy, radius * 0.16 * sx, radius * 0.16 * sy, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
-    } else if (state.mode === "flower-clip") {
-      ctx.save();
-      const flPos = discCenter(0.2);
-      const sx = Math.max(0.35, cosY);
-      const sy = Math.max(0.45, cosP);
-      for (let i = 0; i < 8; i++) {
-        const ang = (i * Math.PI) / 4;
-        const px = flPos.x + Math.cos(ang) * radius * 0.94 * sx;
-        const py = flPos.y + Math.sin(ang) * radius * 0.94 * sy;
-        ctx.fillStyle = i % 2 === 0 ? palette.light : palette.base;
-        ctx.beginPath();
-        ctx.ellipse(px, py, radius * 0.32 * sx, radius * 0.32 * sy, 0, 0, Math.PI * 2);
+        ctx.ellipse(px, py, radius * 0.14 * sx, radius * 0.16 * sy, 0, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.restore();
@@ -910,145 +922,132 @@ export function initShellStudio() {
     ctx.translate(frontPos.x, frontPos.y);
     ctx.scale(scaleX, scaleY);
 
-    if (state.mode === "pokeball") {
+    if (state.style === "pokeball") {
       // Iconic matte black outer frame ring
       ctx.fillStyle = "#111827";
       ctx.beginPath();
       ctx.arc(0, 0, radius * 0.99, 0, Math.PI * 2);
       ctx.fill();
 
-      // Red upper inlay arc
+      // Red upper inlay arc with molded specular highlight
       const redG = ctx.createLinearGradient(-radius, -radius, radius, 0);
-      redG.addColorStop(0, "#ef4444");
-      redG.addColorStop(0.55, "#dc2626");
+      redG.addColorStop(0, "#f87171");
+      redG.addColorStop(0.35, "#dc2626");
       redG.addColorStop(1, "#991b1b");
       ctx.fillStyle = redG;
       ctx.beginPath();
-      ctx.arc(0, 0, radius * 0.94, Math.PI + 0.08, Math.PI * 2 - 0.08);
-      ctx.arc(0, 0, radius * 0.72, Math.PI * 2 - 0.08, Math.PI + 0.08, true);
+      ctx.arc(0, 0, radius * 0.93, Math.PI + 0.08, Math.PI * 2 - 0.08);
+      ctx.arc(0, 0, radius * 0.68, Math.PI * 2 - 0.08, Math.PI + 0.08, true);
       ctx.closePath();
       ctx.fill();
 
-      // White lower inlay arc
+      // White lower inlay arc with soft matte shading
       const whiteG = ctx.createLinearGradient(-radius, 0, radius, radius);
       whiteG.addColorStop(0, "#ffffff");
-      whiteG.addColorStop(0.65, "#f1f5f9");
+      whiteG.addColorStop(0.65, "#e2e8f0");
       whiteG.addColorStop(1, "#cbd5e1");
       ctx.fillStyle = whiteG;
       ctx.beginPath();
-      ctx.arc(0, 0, radius * 0.94, 0.08, Math.PI - 0.08);
-      ctx.arc(0, 0, radius * 0.72, Math.PI - 0.08, 0.08, true);
+      ctx.arc(0, 0, radius * 0.93, 0.08, Math.PI - 0.08);
+      ctx.arc(0, 0, radius * 0.68, Math.PI - 0.08, 0.08, true);
       ctx.closePath();
       ctx.fill();
 
-      // Center divider ring & cute bottom Pokeball button
-      ctx.fillStyle = "#111827";
+      // Recessed inner black bezel & lower circular emblem ring
+      ctx.fillStyle = "#0f172a";
       ctx.beginPath();
-      ctx.arc(0, 0, radius * 0.72, 0, Math.PI * 2);
+      ctx.arc(0, 0, radius * 0.69, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = "#111827";
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 2.4;
       ctx.beginPath();
-      ctx.arc(0, radius * 0.83, radius * 0.14, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#f8fafc";
-      ctx.beginPath();
-      ctx.arc(0, radius * 0.83, radius * 0.095, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.arc(0, radius * 0.81, radius * 0.115, 0, Math.PI * 2);
+      ctx.stroke();
 
-      // Live animated round pet screen inside Pokeball!
-      drawPetScreen(ctx, radius * 0.64, state.pet, t);
-    } else if (state.mode === "capsule") {
-      // Twin cute astronaut mini-antennas peeking above capsule rim
-      for (const side of [-1, 1]) {
-        const ang = -Math.PI / 2 + side * 0.72;
-        const bx = Math.cos(ang) * radius * 0.88;
-        const by = Math.sin(ang) * radius * 0.88;
-        const tx = Math.cos(ang) * radius * 1.18;
-        const ty = Math.sin(ang) * radius * 1.18;
-        ctx.strokeStyle = "#fff496";
-        ctx.lineWidth = radius * 0.1;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(bx, by);
-        ctx.lineTo(tx, ty);
-        ctx.stroke();
-        ctx.fillStyle = "#fef08a";
-        ctx.beginPath();
-        ctx.arc(tx, ty, radius * 0.11, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      // Bay-blue outer bezel
+      drawPetScreen(ctx, radius * 0.61, state.pet, t);
+    } else if (state.style === "capsule") {
+      // Exact molded Space Capsule geometry: deep bay-blue tapered front bezel collar
       const blueG = ctx.createLinearGradient(-radius, -radius, radius, radius);
       blueG.addColorStop(0, "#38bdf8");
-      blueG.addColorStop(0.55, "#0092dd");
-      blueG.addColorStop(1, "#0369a1");
+      blueG.addColorStop(0.42, "#0092dd");
+      blueG.addColorStop(1, "#075985");
       ctx.fillStyle = blueG;
       ctx.beginPath();
       ctx.arc(0, 0, radius * 0.99, 0, Math.PI * 2);
       ctx.fill();
-      // Butter-yellow snap-in visor ring
-      ctx.fillStyle = "#fff799";
+
+      // Twin flat-top stubby astronaut antennas integrated cleanly on butter-yellow visor rim (±42°)
+      for (const side of [-1, 1]) {
+        const ang = -Math.PI / 2 + side * (42 * Math.PI / 180);
+        const bx = Math.cos(ang) * radius * 0.84;
+        const by = Math.sin(ang) * radius * 0.84;
+        const tx = Math.cos(ang) * radius * 1.07;
+        const ty = Math.sin(ang) * radius * 1.07;
+        ctx.strokeStyle = "#ece378";
+        ctx.lineWidth = radius * 0.115;
+        ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(tx, ty); ctx.stroke();
+        ctx.fillStyle = "#f9f19c";
+        ctx.beginPath(); ctx.arc(tx, ty, radius * 0.105, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "rgba(180, 140, 20, 0.25)";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
+      // Matte butter-yellow flat front visor bezel (r = 0.92..0.60, exact real proportion!)
+      const yelG = ctx.createLinearGradient(-radius * 0.8, -radius * 0.8, radius * 0.8, radius * 0.8);
+      yelG.addColorStop(0, "#fff9b0");
+      yelG.addColorStop(0.55, "#f5eb85");
+      yelG.addColorStop(1, "#d9cb5f");
+      ctx.fillStyle = yelG;
       ctx.beginPath();
-      ctx.arc(0, 0, radius * 0.89, 0, Math.PI * 2);
+      ctx.arc(0, 0, radius * 0.91, 0, Math.PI * 2);
       ctx.fill();
-      // Deep bezel inner rim
-      ctx.fillStyle = "#0369a1";
+
+      // Clean bottom recessed sensor pill (matches exact real STL!)
+      ctx.fillStyle = "#0b5c8a";
       ctx.beginPath();
-      ctx.arc(0, 0, radius * 0.70, 0, Math.PI * 2);
+      ctx.roundRect(-radius * 0.15, radius * 0.72, radius * 0.30, radius * 0.068, 4);
       ctx.fill();
-      // Bottom subtle capsule sensor pill
-      ctx.fillStyle = "#0092dd";
+
+      // Deep inner bay-blue stepped rim framing the OLED screen
+      ctx.fillStyle = "#0284c7";
       ctx.beginPath();
-      ctx.roundRect(-radius * 0.14, radius * 0.76, radius * 0.28, radius * 0.06, 4);
+      ctx.arc(0, 0, radius * 0.62, 0, Math.PI * 2);
       ctx.fill();
-      drawPetScreen(ctx, radius * 0.64, state.pet, t);
-    } else if (state.mode === "bag") {
-      // Minimalist bay-blue chamfered front ring for compact bag charm
+      ctx.fillStyle = "#060b16";
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 0.56, 0, Math.PI * 2);
+      ctx.fill();
+
+      drawPetScreen(ctx, radius * 0.54, state.pet, t);
+    } else {
+      // Minimalist basic shell: sleek bay-blue chamfered ring
       const bagG = ctx.createLinearGradient(-radius, -radius, radius, radius);
       bagG.addColorStop(0, "#38bdf8");
-      bagG.addColorStop(0.55, "#0092dd");
+      bagG.addColorStop(0.45, "#0092dd");
       bagG.addColorStop(1, "#0369a1");
       ctx.fillStyle = bagG;
       ctx.beginPath();
-      ctx.arc(0, 0, radius * 0.98, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#070910";
-      ctx.beginPath();
-      ctx.arc(0, 0, radius * 0.73, 0, Math.PI * 2);
-      ctx.fill();
-      drawPetScreen(ctx, radius * 0.68, state.pet, t);
-    } else {
-      // Outer specular highlight ring
-      ctx.strokeStyle = palette.rim;
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
       ctx.arc(0, 0, radius * 0.96, 0, Math.PI * 2);
-      ctx.stroke();
-
-      // Inner recessed decorative bezel
-      const bezelGrad = ctx.createLinearGradient(-radius, -radius, radius, radius);
-      bezelGrad.addColorStop(0, palette.dark);
-      bezelGrad.addColorStop(1, palette.light);
-      ctx.fillStyle = bezelGrad;
-      ctx.beginPath();
-      ctx.arc(0, 0, radius * 0.84, 0, Math.PI * 2);
       ctx.fill();
-
-      // True-black OLED screen housing rim
       ctx.fillStyle = "#070910";
       ctx.beginPath();
-      ctx.arc(0, 0, radius * 0.78, 0, Math.PI * 2);
+      ctx.arc(0, 0, radius * 0.65, 0, Math.PI * 2);
       ctx.fill();
-
-      // Live animated round pet screen!
-      drawPetScreen(ctx, radius * 0.74, state.pet, t);
-
-      // Subtle safety-key indicator dot at top-left bezel
-      ctx.fillStyle = palette.accent;
-      ctx.beginPath();
-      ctx.arc(-radius * 0.65, -radius * 0.65, radius * 0.055, 0, Math.PI * 2);
-      ctx.fill();
+      drawPetScreen(ctx, radius * 0.61, state.pet, t);
     }
+
+    // Subtle 2.5D curved glass glare across the active screen
+    const screenR = state.style === "capsule" ? radius * 0.54 : radius * 0.61;
+    const glare = ctx.createLinearGradient(-screenR, -screenR, screenR * 0.4, screenR * 0.3);
+    glare.addColorStop(0, "rgba(255,255,255,0.22)");
+    glare.addColorStop(0.45, "rgba(255,255,255,0.03)");
+    glare.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = glare;
+    ctx.beginPath();
+    ctx.arc(0, 0, screenR, 0, Math.PI * 2);
+    ctx.fill();
 
     ctx.restore();
     ctx.restore();

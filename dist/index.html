@@ -10,11 +10,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap">
-  <link rel="stylesheet" href="./style.css?v=2.70.0">
-  <script type="module" src="./app.js?v=2.70.0"></script>
-  <script type="module" src="./hero-toy.js?v=2.70.0"></script>
-  <script type="module" src="./game-library.js?v=2.70.0"></script>
-  <script type="module" src="./shell-studio.js?v=2.70.0"></script>
+  <link rel="stylesheet" href="./style.css?v=2.71.0">
+  <script type="module" src="./app.js?v=2.71.0"></script>
+  <script type="module" src="./hero-toy.js?v=2.71.0"></script>
+  <script type="module" src="./game-library.js?v=2.71.0"></script>
+  <script type="module" src="./shell-studio.js?v=2.71.0"></script>
 </head>
 <body>
   <a class="skip" href="#main">跳至主內容</a>
@@ -64,7 +64,7 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
         <p class="eyebrow"><span class="sparkle" aria-hidden="true">✦</span> POCKET PET ARCADE · 口袋圓屏寵物機</p>
-        <h1 id="hero-title">你的隨身圓屏寵物機</h1>
+        <h1 id="hero-title">打造專屬 AI 寵物機</h1>
         <p class="intro">接上 USB-C，一鍵換裝 20 款互動寵物、加裝體感小遊戲，長按寵物就能免費 AI 語音聊天，還能印出專屬 3D 外殼。</p>
         <div class="hero-actions">
           <a class="button primary" href="#library">探索遊戲與寵物</a>
@@ -591,22 +591,49 @@
           <p class="studio-live-spec" id="shell-live-spec" role="status">精靈球桌面殼</p>
         </div>
 
-        <!-- Right: Core Tray + Shell Selector & Uniform Color-Coded Filament Buttons -->
+        <!-- Right: Form + Style + Screen Pet Preview + Filament Color Downloads -->
         <div class="studio-controls">
           <div class="control-group">
-            <span class="control-label">1. 選擇外殼</span>
-            <div class="segmented" role="group" aria-label="外殼款式" style="flex-wrap:wrap">
-              <button type="button" data-shell-mode="pokeball" aria-pressed="true">精靈球桌面殼</button>
-              <button type="button" data-shell-mode="capsule" aria-pressed="false">太空艙小圓球</button>
-              <button type="button" data-shell-mode="bag" aria-pressed="false">基礎版背包掛飾</button>
+            <span class="control-label">1. 選擇型態</span>
+            <div class="segmented" role="group" aria-label="外殼型態">
+              <button type="button" data-shell-mount="desktop" aria-pressed="true">桌面版</button>
+              <button type="button" data-shell-mount="bag" aria-pressed="false">背包掛件</button>
             </div>
-            <p id="shell-assembly-order" style="margin:0.5rem 0 0;font-size:0.84rem;color:var(--ink-muted);line-height:1.5;">
-              組裝順序：<strong>電路板＋電池</strong> → 裝進 <strong>萬用卡座</strong> → 放進 <strong>後殼</strong> → 扣上 <strong>前框</strong> 逆時針轉約 20° 鎖定。
-            </p>
           </div>
 
+          <div class="control-group">
+            <span class="control-label">2. 選擇造型</span>
+            <div class="segmented" role="group" aria-label="外殼造型" style="flex-wrap:wrap">
+              <button type="button" data-shell-style="pokeball" aria-pressed="true">精靈球</button>
+              <button type="button" data-shell-style="capsule" aria-pressed="false">太空艙</button>
+              <button type="button" data-shell-style="basic" aria-pressed="false">基礎款</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label">3. 選擇螢幕桌面模擬</span>
+            <div class="pet-chip-row" role="group" aria-label="螢幕桌面預覽">
+              <button type="button" class="pet-chip" data-shell-pet="shiba-astro" aria-pressed="true">星際柴犬</button>
+              <button type="button" class="pet-chip" data-shell-pet="pudding" aria-pressed="false">布丁電鼠</button>
+              <button type="button" class="pet-chip" data-shell-pet="berry-mochi" aria-pressed="false">草莓麻糬貓</button>
+              <button type="button" class="pet-chip" data-shell-pet="mint-dino" aria-pressed="false">薄荷恐龍</button>
+              <button type="button" class="pet-chip" data-shell-pet="cloud-capy" aria-pressed="false">雲朵小水豚</button>
+              <button type="button" class="pet-chip" data-shell-pet="pixel-sprite" aria-pressed="false">像素精靈</button>
+              <button type="button" class="pet-chip" data-shell-pet="matcha-bunny" aria-pressed="false">抹茶兔</button>
+              <button type="button" class="pet-chip" data-shell-pet="peach-bear" aria-pressed="false">蜜桃熊</button>
+              <button type="button" class="pet-chip" data-shell-pet="salt-whale" aria-pressed="false">海鹽鯨</button>
+              <button type="button" class="pet-chip" data-shell-pet="boba-penguin" aria-pressed="false">奶茶企鵝</button>
+              <button type="button" class="pet-chip" data-shell-pet="aurora-fox" aria-pressed="false">極光狐</button>
+              <button type="button" class="pet-chip" data-shell-pet="cyber-bot" aria-pressed="false">霓虹賽博機</button>
+            </div>
+          </div>
+
+          <p id="shell-assembly-order" style="margin:0.2rem 0 0.65rem;font-size:0.84rem;color:var(--ink-muted);line-height:1.5;">
+            組裝順序：<strong>電路板＋電池</strong> → 裝進 <strong>萬用卡座</strong> → 放進 <strong>後殼</strong> → 扣上 <strong>前框</strong> 逆時針轉約 20° 鎖定。
+          </p>
+
           <div class="studio-downloads">
-            <span class="control-label">2. 下載外殼零件（圓點為建議列印顏色）</span>
+            <span class="control-label">4. 下載外殼零件（圓點為建議列印顏色）</span>
             <div class="download-actions" id="shell-download-list">
               <a class="button secondary" href="./shells/精靈球-後殼.stl" download="精靈球-後殼.stl"><span style="width:12px;height:12px;border-radius:50%;background:#ffffff;border:1.5px solid #94a3b8;flex-shrink:0;" aria-hidden="true"></span>精靈球-後殼</a>
               <a class="button secondary" href="./shells/精靈球-前框.stl" download="精靈球-前框.stl"><span style="width:12px;height:12px;border-radius:50%;background:#1e293b;border:1.5px solid #0f172a;flex-shrink:0;" aria-hidden="true"></span>精靈球-前框</a>
