@@ -49,6 +49,7 @@ const PET_THEMES = {
   "berry-mochi": { label: "草莓麻糬貓" },
   "cyber-bot": { label: "霓虹賽博機" },
   "cloud-capy": { label: "雲朵小水豚" },
+  "capybara-zen": { label: "卡皮巴拉" },
   "shiba-astro": { label: "星際柴犬" },
   "mint-dino": { label: "薄荷恐龍" },
   "pixel-sprite": { label: "像素精靈" },
@@ -70,7 +71,50 @@ function drawPetScreen(ctx, r, petId, t) {
   const eyeScaleY = isBlinking ? 0.14 : 1;
   const bob = Math.sin(t * 2.4) * (r * 0.03);
 
-  if (petId === "matcha-bunny") {
+  if (petId === "capybara-zen") {
+    // Poster-accurate deadpan honey-tan Capybara full-bleed face!
+    const bg = ctx.createRadialGradient(0, -r * 0.2, r * 0.1, 0, 0, r * 1.05);
+    bg.addColorStop(0, "#f2c68b"); bg.addColorStop(0.65, "#dfa566"); bg.addColorStop(1, "#c48446");
+    ctx.fillStyle = bg; ctx.fillRect(-r, -r, r * 2, r * 2);
+
+    // Darker cocoa rounded snout oval at lower center
+    const sn = ctx.createRadialGradient(0, r * 0.26, r * 0.08, 0, r * 0.36, r * 0.44);
+    sn.addColorStop(0, "#a97149"); sn.addColorStop(1, "#855231");
+    ctx.fillStyle = sn;
+    ctx.beginPath(); ctx.ellipse(0, r * 0.34 + bob * 0.4, r * 0.42, r * 0.33, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Soft warm cheek shading
+    ctx.fillStyle = "rgba(218, 128, 92, 0.26)";
+    ctx.beginPath(); ctx.ellipse(-r * 0.54, r * 0.26 + bob * 0.4, r * 0.18, r * 0.11, 0, 0, Math.PI * 2);
+    ctx.ellipse(r * 0.54, r * 0.26 + bob * 0.4, r * 0.18, r * 0.11, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Iconic deadpan half-lidded side-eye with flat slightly angled brows
+    ctx.fillStyle = "#1c110b";
+    for (const sx of [-1, 1]) {
+      const ex = sx * r * 0.36, ey = -r * 0.08 + bob * 0.4;
+      if (isBlinking) {
+        ctx.strokeStyle = "#1c110b"; ctx.lineWidth = r * 0.055; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(ex - r * 0.12, ey); ctx.lineTo(ex + r * 0.12, ey); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.ellipse(ex, ey + r * 0.02, r * 0.1, r * 0.075, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.arc(ex - r * 0.028, ey + r * 0.01, r * 0.022, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#e0a566";
+        ctx.fillRect(ex - r * 0.13, ey - r * 0.09, r * 0.26, r * 0.085);
+        ctx.strokeStyle = "#1c110b"; ctx.lineWidth = r * 0.052; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(ex - sx * r * 0.13, ey + r * 0.01); ctx.lineTo(ex + sx * r * 0.12, ey - r * 0.025); ctx.stroke();
+        ctx.fillStyle = "#1c110b";
+      }
+    }
+
+    // Crisp poster Y-shaped nose & mouth line
+    ctx.strokeStyle = "#2b160c"; ctx.lineWidth = r * 0.048; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.075, r * 0.16 + bob * 0.4); ctx.lineTo(0, r * 0.24 + bob * 0.4); ctx.lineTo(r * 0.075, r * 0.16 + bob * 0.4);
+    ctx.moveTo(0, r * 0.24 + bob * 0.4); ctx.lineTo(0, r * 0.42 + bob * 0.4);
+    ctx.moveTo(-r * 0.075, r * 0.49 + bob * 0.4); ctx.lineTo(0, r * 0.42 + bob * 0.4); ctx.lineTo(r * 0.075, r * 0.49 + bob * 0.4);
+    ctx.stroke();
+  } else if (petId === "matcha-bunny") {
     const bg = ctx.createRadialGradient(0, -r * 0.2, r * 0.1, 0, 0, r);
     bg.addColorStop(0, "#effce0"); bg.addColorStop(0.6, "#c5e89e"); bg.addColorStop(1, "#85ba62");
     ctx.fillStyle = bg; ctx.fillRect(-r, -r, r * 2, r * 2);
@@ -595,6 +639,18 @@ export function initShellStudio() {
         { name: "太空艙-底座", file: "太空艙-底座.stl", dot: "#334155", border: "#0f172a" },
       ],
     },
+    "desktop:capybara": {
+      label: "卡皮巴拉 · 桌面版",
+      order: "組裝順序：<strong>電路板＋電池</strong> → 裝進 <strong>萬用卡座</strong> → 放進 <strong>後殼</strong> → 扣上 <strong>前框</strong> 逆時針轉約 20° → 裝上 <strong>小橘子</strong> 放上 <strong>底座</strong>。",
+      readme: "./shells/卡皮巴拉-說明.txt",
+      readmeName: "卡皮巴拉-說明.txt",
+      parts: [
+        { name: "卡皮巴拉-後殼", file: "卡皮巴拉-後殼.stl", dot: "#c69362", border: "#8d6138" },
+        { name: "卡皮巴拉-前框", file: "卡皮巴拉-前框.stl", dot: "#c69362", border: "#8d6138" },
+        { name: "卡皮巴拉-小橘子", file: "卡皮巴拉-小橘子.stl", dot: "#f97316", border: "#c2410c" },
+        { name: "卡皮巴拉-底座", file: "卡皮巴拉-底座.stl", dot: "#cbd5e1", border: "#64748b" },
+      ],
+    },
     "desktop:basic": {
       label: "基礎款 · 桌面版",
       order: "組裝順序：<strong>電路板＋電池</strong> → 裝進 <strong>萬用卡座</strong> → 放進 <strong>後殼</strong> → 扣上 <strong>前框</strong> 逆時針轉約 20° → 放上 <strong>底座</strong>。",
@@ -618,7 +674,7 @@ export function initShellStudio() {
     },
   };
 
-  const STYLE_NAMES = { pokeball: "精靈球", capsule: "太空艙", basic: "基礎款" };
+  const STYLE_NAMES = { pokeball: "精靈球", capsule: "太空艙", capybara: "卡皮巴拉", basic: "基礎款" };
   const MOUNT_NAMES = { desktop: "桌面版", bag: "背包掛件" };
 
   function updateSpecText() {
@@ -789,9 +845,9 @@ export function initShellStudio() {
       const standY = basePos.y + radius * 1.04;
       const standW = state.style === "capsule" ? radius * 1.24 : radius * 1.12;
       const standH = radius * 0.31;
-      const standColTop = state.style === "capsule" ? "#475569" : "#334155";
-      const standColMid = state.style === "capsule" ? "#2d3f54" : "#1f2937";
-      const standColDark = "#0f172a";
+      const standColTop = state.style === "capybara" ? "#b8bcc2" : (state.style === "capsule" ? "#475569" : "#334155");
+      const standColMid = state.style === "capybara" ? "#949aa3" : (state.style === "capsule" ? "#2d3f54" : "#1f2937");
+      const standColDark = state.style === "capybara" ? "#646b75" : "#0f172a";
 
       // Grounded contact shadow beneath stand
       ctx.fillStyle = "rgba(2, 10, 24, 0.55)";
@@ -896,7 +952,10 @@ export function initShellStudio() {
         pos.x + rx,
         pos.y + ry
       );
-      if (i === 0) {
+      if (state.style === "capybara") {
+        if (i === 0) { grad.addColorStop(0, "#e3bc91"); grad.addColorStop(0.55, "#c69362"); grad.addColorStop(1, "#a77447"); }
+        else { grad.addColorStop(0, "#c69362"); grad.addColorStop(0.6, "#a77447"); grad.addColorStop(1, "#7c522d"); }
+      } else if (i === 0) {
         grad.addColorStop(0, palette.light);
         grad.addColorStop(0.55, palette.base);
         grad.addColorStop(1, palette.mid);
@@ -1037,6 +1096,41 @@ export function initShellStudio() {
       ctx.fill();
 
       drawPetScreen(ctx, radius * 0.54, state.pet, t);
+    } else if (state.style === "capybara") {
+      // Cute rounded bear-like capybara ears on upper rim (±44°)
+      for (const side of [-1, 1]) {
+        const ang = -Math.PI / 2 + side * (44 * Math.PI / 180);
+        const ex = Math.cos(ang) * radius * 0.96;
+        const ey = Math.sin(ang) * radius * 0.96;
+        const eg = ctx.createRadialGradient(ex - 4, ey - 4, 2, ex, ey, radius * 0.24);
+        eg.addColorStop(0, "#e2ba90"); eg.addColorStop(0.65, "#c69362"); eg.addColorStop(1, "#94653b");
+        ctx.fillStyle = eg;
+        ctx.beginPath(); ctx.arc(ex, ey, radius * 0.22, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#8c5c35";
+        ctx.beginPath(); ctx.arc(ex, ey + 2, radius * 0.11, 0, Math.PI * 2); ctx.fill();
+      }
+      // Glossy orange tangerine perched right on top center!
+      const og = ctx.createRadialGradient(-radius * 0.05, -radius * 1.15, 2, 0, -radius * 1.07, radius * 0.23);
+      og.addColorStop(0, "#fde047"); og.addColorStop(0.45, "#f97316"); og.addColorStop(1, "#c2410c");
+      ctx.fillStyle = og;
+      ctx.beginPath(); ctx.ellipse(0, -radius * 1.08, radius * 0.23, radius * 0.19, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,0.45)";
+      ctx.beginPath(); ctx.ellipse(-radius * 0.07, -radius * 1.15, radius * 0.06, radius * 0.03, -0.4, 0, Math.PI * 2); ctx.fill();
+
+      // Matte caramel-tan rounded front bezel matching poster
+      const cg = ctx.createRadialGradient(-radius * 0.25, -radius * 0.25, radius * 0.1, 0, 0, radius);
+      cg.addColorStop(0, "#e5bf96"); cg.addColorStop(0.55, "#c69362"); cg.addColorStop(1, "#9c6d43");
+      ctx.fillStyle = cg;
+      ctx.beginPath(); ctx.arc(0, 0, radius * 0.99, 0, Math.PI * 2); ctx.fill();
+
+      // Recessed horizontal pill at bottom center
+      ctx.fillStyle = "#7a512d";
+      ctx.beginPath(); ctx.roundRect(-radius * 0.15, radius * 0.72, radius * 0.30, radius * 0.07, 4); ctx.fill();
+
+      // Crisp inner black ring framing OLED screen
+      ctx.fillStyle = "#1a110b";
+      ctx.beginPath(); ctx.arc(0, 0, radius * 0.65, 0, Math.PI * 2); ctx.fill();
+      drawPetScreen(ctx, radius * 0.60, state.pet, t);
     } else {
       // Minimalist basic shell: sleek bay-blue chamfered ring
       const bagG = ctx.createLinearGradient(-radius, -radius, radius, radius);

@@ -316,6 +316,18 @@ const PETS = [
       "保持好奇心，每一天都藏著像極光一樣的小驚喜！",
     ],
   },
+  {
+    id: "capybara-zen",
+    name: "卡皮巴拉",
+    badge: "佛系小橘子",
+    accent: "#f97316",
+    darkBg: false,
+    bg565: 0xe54c,
+    lines: [
+      "……我也要摸摸！摸完心情馬上變超好喔。",
+      "不管發生什麼事，先發個呆、再慢慢來就對了。",
+    ],
+  },
 ];
 
 // Interactive state
@@ -1936,6 +1948,58 @@ function drawAuroraFox(look, eyeY, blink, happy, t, squish, blowing) {
   ctx.restore();
 }
 
+// 13. CapybaraZen (卡皮巴拉) — Poster-accurate deadpan honey-tan Capybara full-bleed face!
+function drawCapybaraZen(look, eyeY, blink, happy, t, squish, blowing) {
+  ctx.save();
+  const hy = 236 + squish * 0.55;
+  const bg = ctx.createRadialGradient(CX - 30, hy - 80, 26, CX, hy + 20, 260);
+  bg.addColorStop(0, "#f2c68b"); bg.addColorStop(0.62, "#dfa566"); bg.addColorStop(1, "#c48446");
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, 466, 466);
+
+  // Darker cocoa rounded snout oval at lower center
+  const sn = ctx.createRadialGradient(CX, hy + 68, 18, CX, hy + 96, 118);
+  sn.addColorStop(0, "#a97149"); sn.addColorStop(1, "#855231");
+  ctx.fillStyle = sn;
+  ctx.beginPath(); ctx.ellipse(CX, hy + 86, 106, 84, 0, 0, TAU); ctx.fill();
+
+  drawSoftBlush(CX - 134, hy + 44, 42, 26, "218, 128, 92", blowing ? 0.55 : 0.34);
+  drawSoftBlush(CX + 134, hy + 44, 42, 26, "218, 128, 92", blowing ? 0.55 : 0.34);
+
+  // Iconic deadpan half-lidded eyes with slightly angled flat brows
+  for (const side of [-1, 1]) {
+    const ex = CX + side * 88 + look * 0.65;
+    const ey = eyeY - 4 + squish * 0.5;
+    if (blowing) {
+      drawSmoothSquintEye(ex, ey, side > 0, "#2b160c");
+    } else if (happy) {
+      ctx.strokeStyle = "#2b160c"; ctx.lineWidth = 7.5; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(ex - 28, ey + 6); ctx.quadraticCurveTo(ex, ey - 16, ex + 28, ey + 6); ctx.stroke();
+    } else if (blink < 0.25) {
+      ctx.strokeStyle = "#2b160c"; ctx.lineWidth = 7; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(ex - 30, ey); ctx.lineTo(ex + 30, ey); ctx.stroke();
+    } else {
+      ctx.fillStyle = "#1c110b";
+      ctx.beginPath(); ctx.ellipse(ex, ey + 6, 24, 18, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(ex - 6, ey + 4, 5, 0, TAU); ctx.fill();
+      ctx.fillStyle = "#e0a566";
+      ctx.fillRect(ex - 30, ey - 22, 60, 22);
+      ctx.strokeStyle = "#1c110b"; ctx.lineWidth = 10; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(ex - side * 30, ey + 3); ctx.lineTo(ex + side * 28, ey - 5); ctx.stroke();
+    }
+  }
+
+  // Crisp poster Y-shaped nose & mouth line
+  const ny = hy + 46;
+  ctx.strokeStyle = "#2b160c"; ctx.lineWidth = 9; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.beginPath();
+  ctx.moveTo(CX - 18, ny); ctx.lineTo(CX, ny + 18); ctx.lineTo(CX + 18, ny);
+  ctx.moveTo(CX, ny + 18); ctx.lineTo(CX, ny + 62);
+  ctx.moveTo(CX - 18, ny + 80); ctx.lineTo(CX, ny + 62); ctx.lineTo(CX + 18, ny + 80);
+  ctx.stroke();
+  ctx.restore();
+}
+
 // ==========================================
 // Exact drawBadge(x, y) from MascotFace.cpp (lines 1244-1304)
 // ==========================================
@@ -2236,6 +2300,8 @@ function drawFrame(now) {
     drawBobaPenguin(gaze, y - 4, blink, happy, t, squish, blowing);
   } else if (petId === "aurora-fox") {
     drawAuroraFox(gaze, y - 4, blink, happy, t, squish, blowing);
+  } else if (petId === "capybara-zen") {
+    drawCapybaraZen(gaze, y - 4, blink, happy, t, squish, blowing);
   }
 
   // MascotFace.cpp overlays
