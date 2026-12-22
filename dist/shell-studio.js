@@ -72,48 +72,47 @@ function drawPetScreen(ctx, r, petId, t) {
   const bob = Math.sin(t * 2.4) * (r * 0.03);
 
   if (petId === "capybara-zen") {
-    // Poster-accurate deadpan honey-tan Capybara full-bleed face!
+    // Cute, warm, sweet-smiling Capybara full-bleed face!
     const bg = ctx.createRadialGradient(0, -r * 0.2, r * 0.1, 0, 0, r * 1.05);
-    bg.addColorStop(0, "#f2c68b"); bg.addColorStop(0.65, "#dfa566"); bg.addColorStop(1, "#c48446");
+    bg.addColorStop(0, "#f5cc96"); bg.addColorStop(0.65, "#e3aa6e"); bg.addColorStop(1, "#c8894c");
     ctx.fillStyle = bg; ctx.fillRect(-r, -r, r * 2, r * 2);
 
-    // Darker cocoa rounded snout oval at lower center
-    const sn = ctx.createRadialGradient(0, r * 0.26, r * 0.08, 0, r * 0.36, r * 0.44);
-    sn.addColorStop(0, "#a97149"); sn.addColorStop(1, "#855231");
+    // Soft warm milk-cocoa snout oval
+    const sn = ctx.createRadialGradient(0, r * 0.26, r * 0.08, 0, r * 0.36, r * 0.46);
+    sn.addColorStop(0, "#ba855c"); sn.addColorStop(1, "#94623e");
     ctx.fillStyle = sn;
-    ctx.beginPath(); ctx.ellipse(0, r * 0.34 + bob * 0.4, r * 0.42, r * 0.33, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(0, r * 0.34 + bob * 0.4, r * 0.44, r * 0.34, 0, 0, Math.PI * 2); ctx.fill();
 
-    // Soft warm cheek shading
-    ctx.fillStyle = "rgba(218, 128, 92, 0.26)";
-    ctx.beginPath(); ctx.ellipse(-r * 0.54, r * 0.26 + bob * 0.4, r * 0.18, r * 0.11, 0, 0, Math.PI * 2);
-    ctx.ellipse(r * 0.54, r * 0.26 + bob * 0.4, r * 0.18, r * 0.11, 0, 0, Math.PI * 2); ctx.fill();
+    // Sweet rosy peach cheeks
+    ctx.fillStyle = "rgba(255, 134, 132, 0.52)";
+    ctx.beginPath(); ctx.ellipse(-r * 0.56, r * 0.24 + bob * 0.4, r * 0.19, r * 0.12, 0, 0, Math.PI * 2);
+    ctx.ellipse(r * 0.56, r * 0.24 + bob * 0.4, r * 0.19, r * 0.12, 0, 0, Math.PI * 2); ctx.fill();
 
-    // Iconic deadpan half-lidded side-eye with flat slightly angled brows
-    ctx.fillStyle = "#1c110b";
+    // Cute glossy rounded bean eyes (NO grumpy angled brows!)
+    ctx.fillStyle = "#2b160c";
     for (const sx of [-1, 1]) {
-      const ex = sx * r * 0.36, ey = -r * 0.08 + bob * 0.4;
-      if (isBlinking) {
-        ctx.strokeStyle = "#1c110b"; ctx.lineWidth = r * 0.055; ctx.lineCap = "round";
-        ctx.beginPath(); ctx.moveTo(ex - r * 0.12, ey); ctx.lineTo(ex + r * 0.12, ey); ctx.stroke();
-      } else {
-        ctx.beginPath(); ctx.ellipse(ex, ey + r * 0.02, r * 0.1, r * 0.075, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath(); ctx.arc(ex - r * 0.028, ey + r * 0.01, r * 0.022, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#e0a566";
-        ctx.fillRect(ex - r * 0.13, ey - r * 0.09, r * 0.26, r * 0.085);
-        ctx.strokeStyle = "#1c110b"; ctx.lineWidth = r * 0.052; ctx.lineCap = "round";
-        ctx.beginPath(); ctx.moveTo(ex - sx * r * 0.13, ey + r * 0.01); ctx.lineTo(ex + sx * r * 0.12, ey - r * 0.025); ctx.stroke();
-        ctx.fillStyle = "#1c110b";
+      ctx.save();
+      ctx.translate(sx * r * 0.36, -r * 0.06 + bob * 0.4);
+      ctx.scale(1, eyeScaleY);
+      ctx.beginPath(); ctx.ellipse(0, 0, r * 0.13, r * 0.115, 0, 0, Math.PI * 2); ctx.fill();
+      if (!isBlinking) {
+        ctx.fillStyle = "#fff";
+        ctx.beginPath(); ctx.arc(-r * 0.04, -r * 0.035, r * 0.042, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(r * 0.045, r * 0.03, r * 0.02, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#2b160c";
       }
+      ctx.restore();
     }
 
-    // Crisp poster Y-shaped nose & mouth line
-    ctx.strokeStyle = "#2b160c"; ctx.lineWidth = r * 0.048; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    // Cute button nose + soft smiling 'w' mouth
+    ctx.fillStyle = "#2b160c";
+    ctx.beginPath(); ctx.ellipse(0, r * 0.18 + bob * 0.4, r * 0.095, r * 0.06, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#2b160c"; ctx.lineWidth = r * 0.042; ctx.lineCap = "round";
     ctx.beginPath();
-    ctx.moveTo(-r * 0.075, r * 0.16 + bob * 0.4); ctx.lineTo(0, r * 0.24 + bob * 0.4); ctx.lineTo(r * 0.075, r * 0.16 + bob * 0.4);
-    ctx.moveTo(0, r * 0.24 + bob * 0.4); ctx.lineTo(0, r * 0.42 + bob * 0.4);
-    ctx.moveTo(-r * 0.075, r * 0.49 + bob * 0.4); ctx.lineTo(0, r * 0.42 + bob * 0.4); ctx.lineTo(r * 0.075, r * 0.49 + bob * 0.4);
+    ctx.moveTo(0, r * 0.24 + bob * 0.4); ctx.lineTo(0, r * 0.33 + bob * 0.4);
     ctx.stroke();
+    ctx.beginPath(); ctx.arc(-r * 0.075, r * 0.34 + bob * 0.4, r * 0.075, 0.15, Math.PI - 0.15); ctx.stroke();
+    ctx.beginPath(); ctx.arc(r * 0.075, r * 0.34 + bob * 0.4, r * 0.075, 0.15, Math.PI - 0.15); ctx.stroke();
   } else if (petId === "matcha-bunny") {
     const bg = ctx.createRadialGradient(0, -r * 0.2, r * 0.1, 0, 0, r);
     bg.addColorStop(0, "#effce0"); bg.addColorStop(0.6, "#c5e89e"); bg.addColorStop(1, "#85ba62");

@@ -1936,55 +1936,44 @@ function drawAuroraFox(look, eyeY, blink, happy, t, squish, blowing) {
   ctx.restore();
 }
 
-// 13. CapybaraZen (卡皮巴拉) — Poster-accurate deadpan honey-tan Capybara full-bleed face!
+// 13. CapybaraZen (卡皮巴拉) — cute, warm, sweet-smiling full-bleed Capybara face!
 function drawCapybaraZen(look, eyeY, blink, happy, t, squish, blowing) {
   ctx.save();
   const hy = 236 + squish * 0.55;
   const bg = ctx.createRadialGradient(CX - 30, hy - 80, 26, CX, hy + 20, 260);
-  bg.addColorStop(0, "#f2c68b"); bg.addColorStop(0.62, "#dfa566"); bg.addColorStop(1, "#c48446");
+  bg.addColorStop(0, "#f5cc96"); bg.addColorStop(0.62, "#e3aa6e"); bg.addColorStop(1, "#c8894c");
   ctx.fillStyle = bg; ctx.fillRect(0, 0, 466, 466);
 
-  // Darker cocoa rounded snout oval at lower center
-  const sn = ctx.createRadialGradient(CX, hy + 68, 18, CX, hy + 96, 118);
-  sn.addColorStop(0, "#a97149"); sn.addColorStop(1, "#855231");
+  // Soft warm milk-cocoa rounded snout oval
+  const sn = ctx.createRadialGradient(CX, hy + 68, 18, CX, hy + 96, 122);
+  sn.addColorStop(0, "#ba855c"); sn.addColorStop(1, "#94623e");
   ctx.fillStyle = sn;
-  ctx.beginPath(); ctx.ellipse(CX, hy + 86, 106, 84, 0, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(CX, hy + 86, 112, 86, 0, 0, TAU); ctx.fill();
 
-  drawSoftBlush(CX - 134, hy + 44, 42, 26, "218, 128, 92", blowing ? 0.55 : 0.34);
-  drawSoftBlush(CX + 134, hy + 44, 42, 26, "218, 128, 92", blowing ? 0.55 : 0.34);
+  // Sweet generous rosy peach cheeks
+  drawSoftBlush(CX - 134, hy + 42, 48, 30, "255, 134, 132", blowing ? 0.7 : 0.52);
+  drawSoftBlush(CX + 134, hy + 42, 48, 30, "255, 134, 132", blowing ? 0.7 : 0.52);
 
-  // Iconic deadpan half-lidded eyes with slightly angled flat brows
+  // Cute glossy rounded bean eyes (NO grumpy angled brows!)
   for (const side of [-1, 1]) {
-    const ex = CX + side * 88 + look * 0.65;
-    const ey = eyeY - 4 + squish * 0.5;
-    if (blowing) {
-      drawSmoothSquintEye(ex, ey, side > 0, "#2b160c");
-    } else if (happy) {
-      ctx.strokeStyle = "#2b160c"; ctx.lineWidth = 7.5; ctx.lineCap = "round";
-      ctx.beginPath(); ctx.moveTo(ex - 28, ey + 6); ctx.quadraticCurveTo(ex, ey - 16, ex + 28, ey + 6); ctx.stroke();
-    } else if (blink < 0.25) {
-      ctx.strokeStyle = "#2b160c"; ctx.lineWidth = 7; ctx.lineCap = "round";
-      ctx.beginPath(); ctx.moveTo(ex - 30, ey); ctx.lineTo(ex + 30, ey); ctx.stroke();
-    } else {
-      ctx.fillStyle = "#1c110b";
-      ctx.beginPath(); ctx.ellipse(ex, ey + 6, 24, 18, 0, 0, TAU); ctx.fill();
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath(); ctx.arc(ex - 6, ey + 4, 5, 0, TAU); ctx.fill();
-      ctx.fillStyle = "#e0a566";
-      ctx.fillRect(ex - 30, ey - 22, 60, 22);
-      ctx.strokeStyle = "#1c110b"; ctx.lineWidth = 10; ctx.lineCap = "round";
-      ctx.beginPath(); ctx.moveTo(ex - side * 30, ey + 3); ctx.lineTo(ex + side * 28, ey - 5); ctx.stroke();
-    }
+    drawGlossyEye(CX + side * 88 + look * 0.65, eyeY - 4 + squish * 0.5, 28, 25, blink, {
+      side, blowing, happy, inkTop: "#4a2a19", inkBot: "#1c0e07", irisGlow: "#f59e0b", strokeCol: "#2b160c", lookShiftX: look * 0.6,
+    });
   }
 
-  // Crisp poster Y-shaped nose & mouth line
+  // Cute rounded button nose + gentle smiling 'w' mouth
   const ny = hy + 46;
-  ctx.strokeStyle = "#2b160c"; ctx.lineWidth = 9; ctx.lineCap = "round"; ctx.lineJoin = "round";
-  ctx.beginPath();
-  ctx.moveTo(CX - 18, ny); ctx.lineTo(CX, ny + 18); ctx.lineTo(CX + 18, ny);
-  ctx.moveTo(CX, ny + 18); ctx.lineTo(CX, ny + 62);
-  ctx.moveTo(CX - 18, ny + 80); ctx.lineTo(CX, ny + 62); ctx.lineTo(CX + 18, ny + 80);
-  ctx.stroke();
+  ctx.fillStyle = "#2b160c";
+  ctx.beginPath(); ctx.ellipse(CX, ny, 20, 12, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,0.65)";
+  ctx.beginPath(); ctx.ellipse(CX - 6, ny - 4, 5.5, 2.8, -0.3, 0, TAU); ctx.fill();
+  if (blowing) {
+    ctx.fillStyle = "#2b160c"; ctx.beginPath(); ctx.ellipse(CX, ny + 36, 11, 12, 0, 0, TAU); ctx.fill();
+  } else {
+    ctx.strokeStyle = "#2b160c"; ctx.lineWidth = 5.6; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(CX, ny + 12); ctx.lineTo(CX, ny + 26); ctx.stroke();
+    drawSmoothSmileW(CX, ny + 26, 32, 16, "#2b160c", 5.6);
+  }
   ctx.restore();
 }
 
