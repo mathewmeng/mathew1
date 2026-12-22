@@ -88,20 +88,23 @@ function drawPetScreen(ctx, r, petId, t) {
     ctx.beginPath(); ctx.ellipse(-r * 0.56, r * 0.24 + bob * 0.4, r * 0.19, r * 0.12, 0, 0, Math.PI * 2);
     ctx.ellipse(r * 0.56, r * 0.24 + bob * 0.4, r * 0.19, r * 0.12, 0, 0, Math.PI * 2); ctx.fill();
 
-    // Cute glossy rounded bean eyes (NO grumpy angled brows!)
+    // Signature cute chill capybara eyes: level flat upper eyelid line (NOT slanted grumpy!)
     ctx.fillStyle = "#2b160c";
     for (const sx of [-1, 1]) {
-      ctx.save();
-      ctx.translate(sx * r * 0.36, -r * 0.06 + bob * 0.4);
-      ctx.scale(1, eyeScaleY);
-      ctx.beginPath(); ctx.ellipse(0, 0, r * 0.13, r * 0.115, 0, 0, Math.PI * 2); ctx.fill();
-      if (!isBlinking) {
+      const ex = sx * r * 0.36, ey = -r * 0.06 + bob * 0.4;
+      if (isBlinking) {
+        ctx.strokeStyle = "#2b160c"; ctx.lineWidth = r * 0.055; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(ex - r * 0.13, ey); ctx.lineTo(ex + r * 0.13, ey); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.ellipse(ex, ey + r * 0.025, r * 0.1, r * 0.08, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = "#fff";
-        ctx.beginPath(); ctx.arc(-r * 0.04, -r * 0.035, r * 0.042, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(r * 0.045, r * 0.03, r * 0.02, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(ex - r * 0.03, ey + r * 0.025, r * 0.026, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#e3aa6e";
+        ctx.fillRect(ex - r * 0.14, ey - r * 0.09, r * 0.28, r * 0.09);
+        ctx.strokeStyle = "#2b160c"; ctx.lineWidth = r * 0.05; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(ex - r * 0.14, ey); ctx.lineTo(ex + r * 0.14, ey); ctx.stroke();
         ctx.fillStyle = "#2b160c";
       }
-      ctx.restore();
     }
 
     // Cute button nose + soft smiling 'w' mouth

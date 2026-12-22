@@ -1954,11 +1954,28 @@ function drawCapybaraZen(look, eyeY, blink, happy, t, squish, blowing) {
   drawSoftBlush(CX - 134, hy + 42, 48, 30, "255, 134, 132", blowing ? 0.7 : 0.52);
   drawSoftBlush(CX + 134, hy + 42, 48, 30, "255, 134, 132", blowing ? 0.7 : 0.52);
 
-  // Cute glossy rounded bean eyes (NO grumpy angled brows!)
+  // Signature cute chill capybara eyes: level flat upper eyelid line (NOT slanted grumpy!)
   for (const side of [-1, 1]) {
-    drawGlossyEye(CX + side * 88 + look * 0.65, eyeY - 4 + squish * 0.5, 28, 25, blink, {
-      side, blowing, happy, inkTop: "#4a2a19", inkBot: "#1c0e07", irisGlow: "#f59e0b", strokeCol: "#2b160c", lookShiftX: look * 0.6,
-    });
+    const ex = CX + side * 88 + look * 0.65;
+    const ey = eyeY - 2 + squish * 0.5;
+    if (blowing) {
+      drawSmoothSquintEye(ex, ey, side > 0, "#2b160c");
+    } else if (happy) {
+      ctx.strokeStyle = "#2b160c"; ctx.lineWidth = 7.5; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(ex - 28, ey + 6); ctx.quadraticCurveTo(ex, ey - 16, ex + 28, ey + 6); ctx.stroke();
+    } else if (blink < 0.25) {
+      ctx.strokeStyle = "#2b160c"; ctx.lineWidth = 7.5; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(ex - 30, ey); ctx.lineTo(ex + 30, ey); ctx.stroke();
+    } else {
+      ctx.fillStyle = "#2b160c";
+      ctx.beginPath(); ctx.ellipse(ex, ey + 5, 22, 18, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(ex - 6, ey + 5, 5, 0, TAU); ctx.fill();
+      ctx.fillStyle = "#e3aa6e";
+      ctx.fillRect(ex - 30, ey - 20, 60, 20);
+      ctx.strokeStyle = "#2b160c"; ctx.lineWidth = 9; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(ex - 29, ey); ctx.lineTo(ex + 29, ey); ctx.stroke();
+    }
   }
 
   // Cute rounded button nose + gentle smiling 'w' mouth
