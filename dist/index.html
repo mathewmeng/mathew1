@@ -10,12 +10,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap">
-  <link rel="stylesheet" href="./style.css?v=2.80.0">
-  <script type="module" src="./app.js?v=2.80.0"></script>
-  <script type="module" src="./hero-toy.js?v=2.80.0"></script>
-  <script type="module" src="./game-library.js?v=2.80.0"></script>
-  <script type="module" src="./shell-studio.js?v=2.80.0"></script>
-  <script type="module" src="./music-tool.js?v=2.80.0"></script>
+  <link rel="stylesheet" href="./style.css?v=2.81.0">
+  <script type="module" src="./app.js?v=2.81.0"></script>
+  <script type="module" src="./hero-toy.js?v=2.81.0"></script>
+  <script type="module" src="./game-library.js?v=2.81.0"></script>
+  <script type="module" src="./shell-studio.js?v=2.81.0"></script>
+  <script type="module" src="./music-tool.js?v=2.81.0"></script>
 </head>
 <body>
   <a class="skip" href="#main">跳至主內容</a>
@@ -448,7 +448,7 @@
         <div>
           <span class="section-kicker">MUSIC PLAYER</span>
           <h2 id="music-title">灌音樂到寵物機</h2>
-          <p>新版已內建預設「<strong>音樂播放</strong>」APP，收錄 2 首真實歌曲 30 秒副歌（<strong>APT.</strong>、<strong>Golden</strong>）。想放自己的歌有兩種超簡單方法：<strong>① 直接把 <code>.mp3</code> 丟進記憶卡 <code>/music/</code> 資料夾</strong>，或 <strong>② 用下方工具把 MP3／WAV／M4A 轉成 30 秒 WAV 檔</strong>再放進 <code>/music/</code>（載入更快、不限來源格式）！</p>
+          <p>新版已內建預設「<strong>音樂播放</strong>」APP，收錄 2 首真實歌曲 30 秒副歌（<strong>APT.</strong>、<strong>Golden</strong>）。插上 USB 就能直接把自己的歌<strong>一鍵轉檔並上傳到寵物機記憶卡</strong>，也支援下載 WAV 檔手動放入 <code>/music/</code>！</p>
         </div>
       </div>
       <div style="background:var(--surface,#fff);border:2px solid var(--bay-blue,#0092DD);border-radius:24px;padding:1.5rem;display:grid;gap:1rem;max-width:760px;">
@@ -459,10 +459,18 @@
             <input id="music-max-sec" type="number" min="5" max="30" value="30" style="width:3.5rem;padding:0.25rem;border:1px solid #cbd5e1;border-radius:8px;">
             秒
           </label>
-          <button id="music-convert-btn" type="button" class="button primary" disabled>轉檔下載 WAV</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.7rem;align-items:center;">
+          <button id="music-upload-btn" type="button" class="button primary" disabled>轉檔並上傳到寵物機</button>
+          <button id="music-convert-btn" type="button" class="button secondary" disabled>僅下載 WAV</button>
+          <button id="music-list-btn" type="button" class="button secondary">讀取記憶卡曲目</button>
+        </div>
+        <div id="music-progress-wrap" hidden style="height:10px;border-radius:999px;background:#e2e8f0;overflow:hidden;">
+          <div id="music-progress-bar" style="height:100%;width:0%;background:var(--bay-blue,#0092DD);transition:width 0.12s linear;"></div>
         </div>
         <audio id="music-preview" controls hidden style="width:100%;"></audio>
-        <p id="music-convert-status" style="margin:0;font-size:0.9rem;color:var(--ink-muted,#475569);">全程在你的瀏覽器本機轉檔，不會上傳任何音檔到外部伺服器。支援電腦、Mac 與 iPad。</p>
+        <p id="music-convert-status" style="margin:0;font-size:0.9rem;color:var(--ink-muted,#475569);">接上 USB-C（電腦版 Chrome／Edge）即可直接寫入記憶卡 <code>/music/</code>；也支援 iPad／手機僅轉檔下載。</p>
+        <ul id="music-sd-list" hidden style="margin:0;padding:0;list-style:none;display:grid;gap:0.5rem;"></ul>
       </div>
     </section>
 
