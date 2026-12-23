@@ -10,12 +10,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap">
-  <link rel="stylesheet" href="./style.css?v=2.79.0">
-  <script type="module" src="./app.js?v=2.79.0"></script>
-  <script type="module" src="./hero-toy.js?v=2.79.0"></script>
-  <script type="module" src="./game-library.js?v=2.79.0"></script>
-  <script type="module" src="./shell-studio.js?v=2.79.0"></script>
-  <script type="module" src="./music-tool.js?v=2.79.0"></script>
+  <link rel="stylesheet" href="./style.css?v=2.80.0">
+  <script type="module" src="./app.js?v=2.80.0"></script>
+  <script type="module" src="./hero-toy.js?v=2.80.0"></script>
+  <script type="module" src="./game-library.js?v=2.80.0"></script>
+  <script type="module" src="./shell-studio.js?v=2.80.0"></script>
+  <script type="module" src="./music-tool.js?v=2.80.0"></script>
 </head>
 <body>
   <a class="skip" href="#main">跳至主內容</a>
@@ -577,7 +577,7 @@
         <div>
           <span class="section-kicker">MUSIC PLAYER</span>
           <h2 id="music-title">灌音樂到寵物機</h2>
-          <p>新版已內建預設「<strong>音樂播放</strong>」APP，並附上 4 首可愛曲子（星光搖籃曲、布丁漫步、水豚溫泉、晴天進行曲）。想放自己的歌，只要在下方選擇 MP3／WAV／M4A 轉成寵物機專用的 WAV 檔，放進記憶卡的 <code>/music/</code> 資料夾即可播放！</p>
+          <p>新版已內建預設「<strong>音樂播放</strong>」APP，收錄 2 首真實歌曲 30 秒副歌（<strong>APT.</strong>、<strong>Golden</strong>）。想放自己的歌有兩種超簡單方法：<strong>① 直接把 <code>.mp3</code> 丟進記憶卡 <code>/music/</code> 資料夾</strong>，或 <strong>② 用下方工具把 MP3／WAV／M4A 轉成 30 秒 WAV 檔</strong>再放進 <code>/music/</code>（載入更快、不限來源格式）！</p>
         </div>
       </div>
       <div style="background:var(--surface,#fff);border:2px solid var(--bay-blue,#0092DD);border-radius:24px;padding:1.5rem;display:grid;gap:1rem;max-width:760px;">
@@ -585,7 +585,7 @@
           <input id="music-file-input" type="file" accept="audio/*" style="font-size:0.95rem;">
           <label style="font-size:0.9rem;color:var(--ink-muted,#475569);">
             截取前
-            <input id="music-max-sec" type="number" min="5" max="20" value="20" style="width:3.5rem;padding:0.25rem;border:1px solid #cbd5e1;border-radius:8px;">
+            <input id="music-max-sec" type="number" min="5" max="30" value="30" style="width:3.5rem;padding:0.25rem;border:1px solid #cbd5e1;border-radius:8px;">
             秒
           </label>
           <button id="music-convert-btn" type="button" class="button primary" disabled>轉檔下載 WAV</button>

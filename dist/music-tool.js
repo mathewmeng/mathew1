@@ -82,7 +82,7 @@
     convertBtn.disabled = true;
     setStatus("轉檔中…");
     try {
-      const maxSec = Math.max(5, Math.min(20, Number(maxSecInput?.value) || 20));
+      const maxSec = Math.max(5, Math.min(30, Number(maxSecInput?.value) || 30));
       const arr = await file.arrayBuffer();
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       const ctx = new AudioCtx();
@@ -98,7 +98,7 @@
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(dlUrl), 4000);
-      setStatus(`完成！已下載 ${baseName}.wav（${Math.round(wavBlob.size / 1024)} KB），請放進記憶卡的 /music/ 資料夾。`, true);
+      setStatus(`完成！已下載 ${baseName}.wav（${Math.round(wavBlob.size / 1024)} KB），請放進記憶卡的 /music/ 資料夾；也可以直接把 MP3 放進 /music/！`, true);
     } catch (err) {
       console.error(err);
       setStatus("無法讀取這個音檔，請換 MP3、WAV 或 M4A 試試看。");
