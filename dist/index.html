@@ -10,11 +10,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap">
-  <link rel="stylesheet" href="./style.css?v=2.78.0">
-  <script type="module" src="./app.js?v=2.78.0"></script>
-  <script type="module" src="./hero-toy.js?v=2.78.0"></script>
-  <script type="module" src="./game-library.js?v=2.78.0"></script>
-  <script type="module" src="./shell-studio.js?v=2.78.0"></script>
+  <link rel="stylesheet" href="./style.css?v=2.79.0">
+  <script type="module" src="./app.js?v=2.79.0"></script>
+  <script type="module" src="./hero-toy.js?v=2.79.0"></script>
+  <script type="module" src="./game-library.js?v=2.79.0"></script>
+  <script type="module" src="./shell-studio.js?v=2.79.0"></script>
+  <script type="module" src="./music-tool.js?v=2.79.0"></script>
 </head>
 <body>
   <a class="skip" href="#main">跳至主內容</a>
@@ -27,10 +28,10 @@
       </a>
       <nav aria-label="主要導覽">
         <a href="#library">遊戲與 APP</a>
-        <a href="#pet-pack">首頁寵物</a>
+        <a href="#pet-pack">有聲寵物</a>
+        <a href="#music-uploader">灌音樂</a>
         <a href="./ai-setup.html">AI 配對</a>
         <a href="#shell-studio">3D 外殼</a>
-        <a href="#curriculum">STEAM 課程</a>
         <a href="#system">系統更新</a>
       </nav>
       <div class="usb-control" id="usb-control">
@@ -393,9 +394,9 @@
     <section class="section reveal" id="pet-pack" aria-labelledby="pet-title">
       <div class="section-head">
         <div>
-          <span class="section-kicker">HOME SCREEN PETS</span>
-          <h2 id="pet-title">切換首頁互動寵物</h2>
-          <p>內建 15 款互動寵物（含 7 款滿版大改造）。除了用網頁 USB 一鍵換裝，現在也能免電腦直接在圓屏「設定」裡左右切換。</p>
+          <span class="section-kicker">SOUND-READY PETS</span>
+          <h2 id="pet-title">切換有聲互動寵物</h2>
+          <p>目前開放 3 款已加入專屬音效與 AI 語音朗讀的角色（布丁電鼠、卡皮巴拉、經典機器人）。其他桌布正在逐一製作新音效，完成後將陸續開放！</p>
         </div>
       </div>
 
@@ -420,16 +421,16 @@
           <button class="button primary" data-pet-theme="pudding" data-pet-version="7" type="button" aria-label="一鍵安裝布丁電鼠" disabled>一鍵安裝</button>
         </article>
 
-        <article class="theme-card theme-card-featured" id="berry-mochi" data-pet-group="full">
-          <span class="featured-pill">2.30 新款</span>
+        <article class="theme-card theme-card-featured" id="berry-mochi" data-pet-group="full" hidden>
+          <span class="featured-pill">音效製作中</span>
           <div class="theme-preview berry-mochi" aria-hidden="true"><i></i><i></i><b></b></div>
           <h3>草莓麻糬貓</h3>
           <p>滿版櫻花粉＋貓耳與高光大眼，摸頭呼嚕冒愛心、吹氣鼓臉頰、大喊炸毛！</p>
           <button class="button primary" data-pet-theme="berry-mochi" data-pet-version="8" type="button" aria-label="一鍵安裝草莓麻糬貓" disabled>一鍵安裝</button>
         </article>
 
-        <article class="theme-card theme-card-featured" id="cyber-bot" data-pet-group="full">
-          <span class="featured-pill">2.30 新款</span>
+        <article class="theme-card theme-card-featured" id="cyber-bot" data-pet-group="full" hidden>
+          <span class="featured-pill">音效製作中</span>
           <div class="theme-preview cyber-bot" aria-hidden="true"><i></i><i></i><b></b></div>
           <h3>霓虹賽博機</h3>
           <p>滿版深藍紫科技網格＋青色全息面罩，說話時面罩側邊即時跳動霓虹聲波條！</p>
@@ -437,14 +438,14 @@
         </article>
 
         <article class="theme-card theme-card-featured" id="cloud-capy" data-pet-group="full">
-          <span class="featured-pill">海報同款</span>
+          <span class="featured-pill">已含音效</span>
           <div class="theme-preview cloud-capy" aria-hidden="true"><i></i><i></i><b></b></div>
           <h3>卡皮巴拉</h3>
-          <p>暖蜂蜜棕滿版大臉搭配圓滾滾發亮大眼與暖甜微笑，超療癒！</p>
+          <p>暖蜂蜜棕滿版大臉＋療癒軟萌叫聲與水波晃動音效，支援 AI 語音朗讀！</p>
           <button class="button primary" data-pet-theme="cloud-capy" data-pet-version="8" type="button" aria-label="一鍵安裝卡皮巴拉" disabled>一鍵安裝</button>
         </article>
 
-        <article class="theme-card theme-card-featured" id="shiba-astro" data-pet-group="full">
+        <article class="theme-card theme-card-featured" id="shiba-astro" data-pet-group="full" hidden>
           <span class="featured-pill">全新滿版</span>
           <div class="theme-preview shiba-astro" aria-hidden="true"><i></i><i></i><b></b></div>
           <h3>星際柴犬</h3>
@@ -452,7 +453,7 @@
           <button class="button primary" data-pet-theme="shiba-astro" data-pet-version="8" type="button" aria-label="一鍵安裝星際柴犬" disabled>一鍵安裝</button>
         </article>
 
-        <article class="theme-card theme-card-featured" id="mint-dino" data-pet-group="full">
+        <article class="theme-card theme-card-featured" id="mint-dino" data-pet-group="full" hidden>
           <span class="featured-pill">全新滿版</span>
           <div class="theme-preview mint-dino" aria-hidden="true"><i></i><i></i><b></b></div>
           <h3>薄荷恐龍</h3>
@@ -460,7 +461,7 @@
           <button class="button primary" data-pet-theme="mint-dino" data-pet-version="8" type="button" aria-label="一鍵安裝薄荷恐龍" disabled>一鍵安裝</button>
         </article>
 
-        <article class="theme-card theme-card-featured" id="pixel-sprite" data-pet-group="full">
+        <article class="theme-card theme-card-featured" id="pixel-sprite" data-pet-group="full" hidden>
           <span class="featured-pill">全新滿版</span>
           <div class="theme-preview pixel-sprite" aria-hidden="true"><i></i><i></i><b></b></div>
           <h3>像素精靈</h3>
@@ -468,7 +469,7 @@
           <button class="button primary" data-pet-theme="pixel-sprite" data-pet-version="8" type="button" aria-label="一鍵安裝像素精靈" disabled>一鍵安裝</button>
         </article>
 
-        <article class="theme-card theme-card-featured" id="matcha-bunny" data-pet-group="full">
+        <article class="theme-card theme-card-featured" id="matcha-bunny" data-pet-group="full" hidden>
           <span class="featured-pill">全新滿版</span>
           <div class="theme-preview matcha-bunny" aria-hidden="true"><i></i><i></i><b></b></div>
           <h3>抹茶兔</h3>
@@ -476,7 +477,7 @@
           <button class="button primary" data-pet-theme="matcha-bunny" data-pet-version="8" type="button" aria-label="一鍵安裝抹茶兔" disabled>一鍵安裝</button>
         </article>
 
-        <article class="theme-card theme-card-featured" id="peach-bear" data-pet-group="full">
+        <article class="theme-card theme-card-featured" id="peach-bear" data-pet-group="full" hidden>
           <span class="featured-pill">全新滿版</span>
           <div class="theme-preview peach-bear" aria-hidden="true"><i></i><i></i><b></b></div>
           <h3>蜜桃熊</h3>
@@ -484,7 +485,7 @@
           <button class="button primary" data-pet-theme="peach-bear" data-pet-version="8" type="button" aria-label="一鍵安裝蜜桃熊" disabled>一鍵安裝</button>
         </article>
 
-        <article class="theme-card theme-card-featured" id="salt-whale" data-pet-group="full">
+        <article class="theme-card theme-card-featured" id="salt-whale" data-pet-group="full" hidden>
           <span class="featured-pill">全新滿版</span>
           <div class="theme-preview salt-whale" aria-hidden="true"><i></i><i></i><b></b></div>
           <h3>海鹽鯨</h3>
@@ -492,7 +493,7 @@
           <button class="button primary" data-pet-theme="salt-whale" data-pet-version="8" type="button" aria-label="一鍵安裝海鹽鯨" disabled>一鍵安裝</button>
         </article>
 
-        <article class="theme-card theme-card-featured" id="boba-penguin" data-pet-group="full">
+        <article class="theme-card theme-card-featured" id="boba-penguin" data-pet-group="full" hidden>
           <span class="featured-pill">全新滿版</span>
           <div class="theme-preview boba-penguin" aria-hidden="true"><i></i><i></i><b></b></div>
           <h3>奶茶企鵝</h3>
@@ -500,7 +501,7 @@
           <button class="button primary" data-pet-theme="boba-penguin" data-pet-version="8" type="button" aria-label="一鍵安裝奶茶企鵝" disabled>一鍵安裝</button>
         </article>
 
-        <article class="theme-card theme-card-featured" id="aurora-fox" data-pet-group="full">
+        <article class="theme-card theme-card-featured" id="aurora-fox" data-pet-group="full" hidden>
           <span class="featured-pill">全新滿版</span>
           <div class="theme-preview aurora-fox" aria-hidden="true"><i></i><i></i><b></b></div>
           <h3>極光狐</h3>
@@ -508,49 +509,49 @@
           <button class="button primary" data-pet-theme="aurora-fox" data-pet-version="8" type="button" aria-label="一鍵安裝極光狐" disabled>一鍵安裝</button>
         </article>
 
-        <article class="theme-card" id="ember-orb" data-pet-group="classic">
+        <article class="theme-card" id="ember-orb" data-pet-group="classic" hidden>
           <div class="theme-preview ember-orb" aria-hidden="true"><i></i><i></i><b></b></div>
           <h3>赤曜球</h3>
           <p>暖金色眼睛旁有赤紅光弧，中央的曜石會輕輕跳動。</p>
           <button class="button secondary" data-pet-theme="ember-orb" data-pet-version="3" type="button" aria-label="一鍵安裝赤曜球" disabled>一鍵安裝</button>
         </article>
 
-        <article class="theme-card" data-pet-group="classic">
+        <article class="theme-card" data-pet-group="classic" hidden>
           <div class="theme-preview rabbit" aria-hidden="true"><i></i><i></i><b></b></div>
           <h3>棉花糖兔兔</h3>
           <p>可愛長耳朵會左右輕晃。</p>
           <button class="button secondary" data-pet-theme="rabbit" data-pet-version="2" type="button" aria-label="一鍵安裝棉花糖兔兔" disabled>一鍵安裝</button>
         </article>
 
-        <article class="theme-card" data-pet-group="classic">
+        <article class="theme-card" data-pet-group="classic" hidden>
           <div class="theme-preview axolotl" aria-hidden="true"><i></i><i></i><b></b></div>
           <h3>泡泡六角恐龍</h3>
           <p>兩側粉色外鰓會輕輕擺動。</p>
           <button class="button secondary" data-pet-theme="axolotl" data-pet-version="2" type="button" aria-label="一鍵安裝泡泡六角恐龍" disabled>一鍵安裝</button>
         </article>
 
-        <article class="theme-card" data-pet-group="classic">
+        <article class="theme-card" data-pet-group="classic" hidden>
           <div class="theme-preview ghost" aria-hidden="true"><i></i><i></i><b></b></div>
           <h3>月光小幽靈</h3>
           <p>圓圓的發光身體會慢慢漂浮。</p>
           <button class="button secondary" data-pet-theme="ghost" data-pet-version="2" type="button" aria-label="一鍵安裝月光小幽靈" disabled>一鍵安裝</button>
         </article>
 
-        <article class="theme-card" data-pet-group="classic">
+        <article class="theme-card" data-pet-group="classic" hidden>
           <div class="theme-preview cat" aria-hidden="true"><i></i><i></i><b></b><em></em></div>
           <h3>蜜桃貓咪</h3>
           <p>蜜桃色眼睛、尖耳和細鬍鬚。</p>
           <button class="button secondary" data-pet-theme="cat" type="button" aria-label="一鍵安裝蜜桃貓咪" disabled>一鍵安裝</button>
         </article>
 
-        <article class="theme-card" data-pet-group="classic">
+        <article class="theme-card" data-pet-group="classic" hidden>
           <div class="theme-preview dog" aria-hidden="true"><i></i><i></i><b></b><em></em></div>
           <h3>奶油狗狗</h3>
           <p>可愛垂耳，開心時會吐舌頭。</p>
           <button class="button secondary" data-pet-theme="dog" type="button" aria-label="一鍵安裝奶油狗狗" disabled>一鍵安裝</button>
         </article>
 
-        <article class="theme-card" data-pet-group="classic">
+        <article class="theme-card" data-pet-group="classic" hidden>
           <div class="theme-preview aurora" aria-hidden="true"><i></i><i></i><b></b><em></em></div>
           <h3>極光星光</h3>
           <p>薄荷色眼睛旁有閃爍星光。</p>
@@ -558,15 +559,40 @@
         </article>
 
         <article class="theme-card" data-pet-group="classic">
+          <span class="featured-pill">已含音效</span>
           <div class="theme-preview classic" aria-hidden="true"><i></i><i></i></div>
-          <h3>經典機器人</h3>
-          <p>極簡黑底上兩隻清澈發光眼睛。</p>
+          <h3>經典機器人（基礎款）</h3>
+          <p>清脆雙音提示與活潑互動音效，支援 AI 語音朗讀。</p>
           <button class="button secondary" data-pet-theme="robot" type="button" aria-label="切回經典機器人" disabled>切回經典</button>
         </article>
       </div>
       <p class="empty-state" id="pet-empty" role="status" hidden>已選分類沒有項目。</p>
 
       <p id="pet-status" class="pet-status" role="status">使用電腦版 Chrome 或 Edge。需要新版韌體時，請前往<a href="#system" class="text-link">系統更新</a>。</p>
+    </section>
+
+    <!-- Section: Music Uploader (Browser MP3/WAV/M4A -> SD /music/*.wav) -->
+    <section class="section reveal" id="music-uploader" aria-labelledby="music-title">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">MUSIC PLAYER</span>
+          <h2 id="music-title">灌音樂到寵物機</h2>
+          <p>新版已內建預設「<strong>音樂播放</strong>」APP，並附上 4 首可愛曲子（星光搖籃曲、布丁漫步、水豚溫泉、晴天進行曲）。想放自己的歌，只要在下方選擇 MP3／WAV／M4A 轉成寵物機專用的 WAV 檔，放進記憶卡的 <code>/music/</code> 資料夾即可播放！</p>
+        </div>
+      </div>
+      <div style="background:var(--surface,#fff);border:2px solid var(--bay-blue,#0092DD);border-radius:24px;padding:1.5rem;display:grid;gap:1rem;max-width:760px;">
+        <div style="display:flex;flex-wrap:wrap;gap:0.8rem;align-items:center;">
+          <input id="music-file-input" type="file" accept="audio/*" style="font-size:0.95rem;">
+          <label style="font-size:0.9rem;color:var(--ink-muted,#475569);">
+            截取前
+            <input id="music-max-sec" type="number" min="5" max="20" value="20" style="width:3.5rem;padding:0.25rem;border:1px solid #cbd5e1;border-radius:8px;">
+            秒
+          </label>
+          <button id="music-convert-btn" type="button" class="button primary" disabled>轉檔下載 WAV</button>
+        </div>
+        <audio id="music-preview" controls hidden style="width:100%;"></audio>
+        <p id="music-convert-status" style="margin:0;font-size:0.9rem;color:var(--ink-muted,#475569);">全程在你的瀏覽器本機轉檔，不會上傳任何音檔到外部伺服器。支援電腦、Mac 與 iPad。</p>
+      </div>
     </section>
 
     <!-- Section: 3D Shell Studio (Clean Direct Chinese STL Downloads) -->
@@ -614,18 +640,8 @@
           <div class="control-group">
             <span class="control-label">3. 選擇螢幕桌面模擬</span>
             <div class="pet-chip-row" role="group" aria-label="螢幕桌面預覽">
-              <button type="button" class="pet-chip" data-shell-pet="shiba-astro" aria-pressed="true">星際柴犬</button>
-              <button type="button" class="pet-chip" data-shell-pet="pudding" aria-pressed="false">布丁電鼠</button>
-              <button type="button" class="pet-chip" data-shell-pet="berry-mochi" aria-pressed="false">草莓麻糬貓</button>
-              <button type="button" class="pet-chip" data-shell-pet="mint-dino" aria-pressed="false">薄荷恐龍</button>
+              <button type="button" class="pet-chip" data-shell-pet="pudding" aria-pressed="true">布丁電鼠</button>
               <button type="button" class="pet-chip" data-shell-pet="capybara-zen" aria-pressed="false">卡皮巴拉</button>
-              <button type="button" class="pet-chip" data-shell-pet="pixel-sprite" aria-pressed="false">像素精靈</button>
-              <button type="button" class="pet-chip" data-shell-pet="matcha-bunny" aria-pressed="false">抹茶兔</button>
-              <button type="button" class="pet-chip" data-shell-pet="peach-bear" aria-pressed="false">蜜桃熊</button>
-              <button type="button" class="pet-chip" data-shell-pet="salt-whale" aria-pressed="false">海鹽鯨</button>
-              <button type="button" class="pet-chip" data-shell-pet="boba-penguin" aria-pressed="false">奶茶企鵝</button>
-              <button type="button" class="pet-chip" data-shell-pet="aurora-fox" aria-pressed="false">極光狐</button>
-              <button type="button" class="pet-chip" data-shell-pet="cyber-bot" aria-pressed="false">霓虹賽博機</button>
             </div>
           </div>
 

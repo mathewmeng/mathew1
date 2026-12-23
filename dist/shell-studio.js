@@ -599,7 +599,7 @@ export function initShellStudio() {
   const state = {
     mount: "desktop", // "desktop" | "bag"
     style: "pokeball", // "pokeball" | "capsule" | "basic"
-    pet: "shiba-astro",
+    pet: "pudding",
     yaw: -0.34,
     pitch: 0.14,
     targetYaw: -0.34,
