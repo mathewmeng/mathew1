@@ -27,6 +27,27 @@
     progressBar.style.width = `${Math.max(0, Math.min(100, pct))}%`;
   };
 
+  function utf8ToBase64Limited(str, maxBytes = 60) {
+    let bytes = enc.encode(str);
+    if (bytes.length > maxBytes) {
+      let len = maxBytes;
+      while (len > 0 && (bytes[len] & 0xc0) === 0x80) len--;
+      bytes = bytes.subarray(0, len);
+    }
+    return bytesToBase64(bytes);
+  }
+
+  function base64ToUtf8(b64) {
+    try {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return dec.decode(bytes);
+    } catch {
+      return "";
+    }
+  }
+
   function safeDeviceFileName(origName, ext = "wav") {
     const stem = origName.replace(/\.[^.]+$/, "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 24);
     if (stem.length >= 2) return `${stem}.${ext}`;
@@ -184,11 +205,13 @@
         setStatus("正在本機轉檔成 16 kHz 單聲道 WAV…");
         const wavBytes = await encodeWav16kBytes(file, maxSec);
         const deviceName = safeDeviceFileName(file.name, "wav");
+        const displayTitle = (file.name.replace(/\.[^.]+$/, "").trim() || deviceName.replace(/\.[^.]+$/, "")).slice(0, 20);
+        const titleB64 = utf8ToBase64Limited(displayTitle, 60);
         setStatus("請在瀏覽器彈出視窗選擇寵物機（USB）…");
         await withSerialPort(async (sendCmd) => {
           const hello = await sendCmd("HELLO", 4000);
           if (!hello.ok) throw new Error(mapErr(hello.msg));
-          const begin = await sendCmd(`MUSIC_BEGIN ${deviceName} ${wavBytes.length}`, 6000);
+          const begin = await sendCmd(`MUSIC_BEGIN ${deviceName} ${wavBytes.length} ${titleB64}`, 6000);
           if (!begin.ok) throw new Error(mapErr(begin.msg));
 
           const chunkSize = 540; // 720 base64 chars -> fits safely inside 1024-byte line buffer
@@ -212,7 +235,7 @@
           }
         });
         setProgress(100, true);
-        setStatus(`上傳成功！已存入記憶卡 /music/${deviceName}，打開寵物機「音樂播放」就會看到。`, "ok");
+        setStatus(`上傳成功！已存入記憶卡「${displayTitle}」，打開寵物機「音樂播放」就會看到。`, "ok");
       } catch (err) {
         console.error(err);
         setProgress(0, false);
@@ -267,7 +290,8 @@
             .filter(l => l.startsWith("MUSIC "))
             .map(l => {
               const parts = l.split(/\s+/);
-              return { name: parts[1], size: Number(parts[2]) || 0 };
+              const title = parts[3] ? base64ToUtf8(parts[3]) : "";
+              return { name: parts[1], size: Number(parts[2]) || 0, title: title || parts[1].replace(/\.[^.]+$/, "") };
             });
         });
         sdListEl.innerHTML = "";
@@ -279,7 +303,14 @@
         for (const tr of tracks) {
           const li = document.createElement("li");
           li.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:0.55rem 0.9rem;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc;font-size:0.9rem;";
-          li.innerHTML = `<span><strong>${tr.name}</strong> <span style="color:#64748b">(${Math.round(tr.size / 1024)} KB)</span></span>`;
+          const info = document.createElement("span");
+          const strong = document.createElement("strong");
+          strong.textContent = tr.title;
+          const meta = document.createElement("span");
+          meta.style.color = "#64748b";
+          meta.textContent = ` (${Math.round(tr.size / 1024)} KB)`;
+          info.append(strong, meta);
+          li.appendChild(info);
           const del = document.createElement("button");
           del.type = "button";
           del.className = "button secondary";
@@ -293,7 +324,7 @@
                 if (!r.ok) throw new Error(mapErr(r.msg));
               });
               li.remove();
-              setStatus(`已從記憶卡刪除 ${tr.name}`, "ok");
+              setStatus(`已從記憶卡刪除「${tr.title}」`, "ok");
             } catch (e) {
               del.disabled = false;
               setStatus(e?.message || "刪除失敗", "err");
