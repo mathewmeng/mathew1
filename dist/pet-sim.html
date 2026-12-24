@@ -29,35 +29,45 @@
   .shell.pokeball{background:linear-gradient(180deg,#ef4444 0%,#ef4444 46%,#1e293b 46%,#1e293b 54%,#f8fafc 54%,#f8fafc 100%);border:5px solid #1e293b;}
   .shell.capsule{background:radial-gradient(circle at 32% 28%,#7dd3fc,#0092dd 62%,#0369a1);border:6px solid #e2e8f0;}
   .shell.capybara{background:radial-gradient(circle at 36% 32%,#e8be92,#c69362 72%,#9a6b40);border:5px solid #8d6138;}
-  .ear,.orange{display:none;position:absolute;pointer-events:none;}
-  .shell.capybara .ear{display:block;top:-12px;width:44px;height:44px;border-radius:50%;background:#b98352;border:5px solid #8d6138;z-index:-1;}
+  .ear,.orange{display:none !important;position:absolute;pointer-events:none;}
+  .shell.capybara .ear{display:block !important;top:-12px;width:44px;height:44px;border-radius:50%;background:#b98352;border:5px solid #8d6138;z-index:-1;}
   .shell.capybara .ear.l{left:14px;}.shell.capybara .ear.r{right:14px;}
-  .shell.capybara .orange{display:block;top:-28px;left:50%;transform:translateX(-50%);width:42px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fdba74,#f97316 65%,#ea580c);border:3px solid #c2410c;box-shadow:0 3px 6px rgba(0,0,0,.15);}
+  .shell.capybara .orange{display:block !important;top:-28px;left:50%;transform:translateX(-50%);width:42px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fdba74,#f97316 65%,#ea580c);border:3px solid #c2410c;box-shadow:0 3px 6px rgba(0,0,0,.15);}
   .shell.capybara .orange::after{content:"";position:absolute;top:-5px;left:50%;width:12px;height:7px;background:#22c55e;border-radius:8px 0 8px 0;transform:rotate(-15deg);}
+  .shell.capsule{background:radial-gradient(circle at 32% 28%,#7dd3fc,#0092dd 62%,#0369a1);border:6px solid #e2e8f0;box-shadow:0 16px 34px rgba(0,146,221,.28),inset 0 0 0 3px rgba(255,255,255,.35);}
   .screen{width:142px;height:142px;border-radius:50%;overflow:hidden;position:relative;border:4px solid #0f172a;display:flex;align-items:center;justify-content:center;background:#070910;}
   /* Full-bleed Pet Faces */
   .face{width:100%;height:100%;position:relative;display:flex;align-items:center;justify-content:center;transition:background .2s;}
-  .face.pudding{background:radial-gradient(circle at 40% 30%,#fef08a,#facc15 68%,#eab308);}
+  .face.pudding{background:radial-gradient(circle at 42% 28%,#fff7a8 0%,#fde047 58%,#facc15 100%);}
   .face.capy{background:radial-gradient(circle at 40% 30%,#e8c298,#c89260 72%,#a46f41);}
   .face.robot{background:#070910;}
   .eye{position:absolute;top:46px;transition:all .14s;}
   .eye.l{left:34px;}.eye.r{right:34px;}
-  .face.pudding .eye{width:18px;height:22px;border-radius:50%;background:#3f2a14;}
-  .face.pudding .eye::after{content:"";position:absolute;top:4px;left:4px;width:6px;height:6px;border-radius:50%;background:#fff;}
+  .face.pudding .eye{width:23px;height:23px;border-radius:50%;background:#1c1917;top:42px;box-shadow:inset 0 -2px 3px rgba(255,255,255,.15);}
+  .face.pudding .eye.l{left:28px;}.face.pudding .eye.r{right:28px;}
+  .face.pudding .eye::after{content:"";position:absolute;top:3px;left:4px;width:9px;height:9px;border-radius:50%;background:#fff;}
+  .face.pudding .eye::before{content:"";position:absolute;bottom:4px;right:4px;width:4px;height:4px;border-radius:50%;background:#fff;opacity:.85;}
   .face.capy .eye{width:22px;height:6px;border-radius:4px;background:#3e2718;top:52px;}
   .face.robot .eye{width:22px;height:18px;border-radius:6px;background:#38bdf8;box-shadow:0 0 12px #38bdf8;top:50px;}
-  .face.happy .eye{height:7px !important;border-radius:99px !important;transform:rotate(0) !important;top:52px !important;}
-  .face.angry.pudding .eye.l{transform:rotate(18deg);}
-  .face.angry.pudding .eye.r{transform:rotate(-18deg);}
+  .face.happy .eye{height:7px !important;border-radius:99px !important;transform:rotate(0) !important;top:50px !important;}
+  .face.happy .eye::after,.face.happy .eye::before{display:none;}
+  .face.angry.pudding .eye.l{transform:rotate(20deg);}
+  .face.angry.pudding .eye.r{transform:rotate(-20deg);}
+  .nose{display:none;position:absolute;top:63px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:5px solid #1c1917;}
+  .face.pudding .nose{display:block;}
   .cheek{position:absolute;top:70px;width:22px;height:14px;border-radius:50%;opacity:.75;}
   .cheek.l{left:14px;}.cheek.r{right:14px;}
-  .face.pudding .cheek{background:#f97316;}
+  .face.pudding .cheek{background:radial-gradient(circle at 38% 35%,#ff6b6b,#ef4444 80%);width:28px;height:28px;top:68px;opacity:.92;box-shadow:0 0 8px rgba(239,68,68,.35);}
+  .face.pudding .cheek.l{left:8px;}.face.pudding .cheek.r{right:8px;}
   .face.capy .cheek{background:#fb7185;opacity:.45;}
   .face.robot .cheek{background:#f472b6;width:14px;height:6px;top:74px;left:22px;box-shadow:0 0 8px #f472b6;}
   .face.robot .cheek.r{left:auto;right:22px;}
   .mouth{position:absolute;top:78px;left:50%;transform:translateX(-50%);width:24px;height:12px;border-bottom:4px solid #3f2a14;border-radius:0 0 16px 16px;}
+  .face.pudding .mouth{width:34px;height:16px;top:72px;border:none;display:flex;align-items:flex-start;justify-content:center;}
+  .face.pudding .mouth::before,.face.pudding .mouth::after{content:"";width:16px;height:11px;border-bottom:3.5px solid #1c1917;border-radius:0 0 12px 12px;margin:0 -1.5px;}
   .face.robot .mouth{border-color:#38bdf8;width:18px;height:8px;}
   .face.angry .mouth{border-bottom:none;border-top:4px solid #3f2a14;border-radius:16px 16px 0 0;top:84px;}
+  .face.angry.pudding .mouth::before,.face.angry.pudding .mouth::after{border-bottom:none;border-top:3.5px solid #1c1917;border-radius:12px 12px 0 0;margin-top:6px;}
   .face.robot.angry .mouth{border-color:#f43f5e;}
   .face.talk .mouth{animation:talk .22s ease-in-out infinite alternate;}
   @keyframes talk{from{height:6px;}to{height:15px;}}
@@ -91,6 +101,7 @@
             <span class="heart" id="heart">💛</span>
             <span class="bolt l">⚡</span><span class="bolt r">⚡</span>
             <span class="eye l"></span><span class="eye r"></span>
+            <span class="nose"></span>
             <span class="cheek l"></span><span class="cheek r"></span>
             <span class="mouth"></span>
           </div>
@@ -208,14 +219,24 @@
     }
     moodTimer = setTimeout(() => faceEl.classList.remove('angry'), 1100);
   }
+  function pickCuteTaiwanVoice() {
+    const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+    const twVoices = voices.filter(v => /zh[-_]TW/i.test(v.lang));
+    const prefer = twVoices.find(v => /Google|HsiaoChen|HsiaoYu|Mei-?Jia|Yating|Hanhan/i.test(v.name));
+    if (prefer) return prefer;
+    if (twVoices.length) return twVoices[0];
+    return voices.find(v => /^zh/i.test(v.lang)) || null;
+  }
   function speak(text) {
     try {
       if (!('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
+      const v = pickCuteTaiwanVoice();
+      if (v) u.voice = v;
       u.lang = 'zh-TW';
-      u.rate = 1.05;
-      u.pitch = curPet === 'pudding' ? 1.25 : (curPet === 'capy' ? 0.92 : 1.05);
+      u.rate = curPet === 'capy' ? 0.96 : 1.08;
+      u.pitch = curPet === 'pudding' ? 1.32 : (curPet === 'capy' ? 1.04 : 1.16);
       u.onend = () => faceEl.classList.remove('talk');
       window.speechSynthesis.speak(u);
     } catch {}
