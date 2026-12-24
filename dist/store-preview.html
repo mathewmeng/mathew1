@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>專屬商店網頁預覽</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;overflow:hidden;font-family:'Noto Sans TC','Microsoft JhengHei',Arial,sans-serif;background:transparent;color:#063b63;}
+  body{padding:2px 2px 10px;}
+  .win{background:#fffdf5;border:2.5px solid #0092dd;border-radius:22px;overflow:hidden;box-shadow:0 10px 26px rgba(0,146,221,.16);width:100%;}
+  .bar{background:#fffcb9;border-bottom:2px solid #0092dd;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:16px;color:#063b63;}
+  .dot{width:28px;height:28px;border-radius:50%;background:linear-gradient(145deg,#38bdf8,#0092dd);display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;box-shadow:0 3px 0 #006ca6;}
+  .status{font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:#e0f4ff;border:1.5px solid #0092dd;color:#006ca6;}
+  .nav{display:flex;gap:6px;padding:10px 12px 0;flex-wrap:wrap;}
+  .ntab{flex:1 1 72px;border:1.5px solid #bae6fd;background:#fff;color:#265375;font:inherit;font-size:13px;font-weight:800;padding:7px 8px;border-radius:11px;cursor:pointer;box-shadow:0 2px 0 #cbd5e1;transition:.14s;text-align:center;}
+  .ntab.on{background:#0092dd;border-color:#006ca6;color:#fff;box-shadow:0 2px 0 #006ca6;}
+  .ntab:active{transform:translateY(2px);}
+  .body{padding:12px;}
+  .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;}
+  .grid.two{grid-template-columns:repeat(2,minmax(0,1fr));}
+  @media (max-width:480px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+  .tile{background:#fff;border:2px solid #bae6fd;border-radius:15px;padding:11px 9px;text-align:center;box-shadow:0 3px 0 rgba(0,146,221,.12);}
+  .tile .ico{width:46px;height:46px;border-radius:50%;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-size:24px;border:2px solid rgba(0,0,0,.08);}
+  .tile .nm{font-size:13.5px;font-weight:900;color:#0f172a;line-height:1.3;}
+  .tile .sub{font-size:11.5px;color:#467396;margin-top:3px;line-height:1.35;}
+  .tag{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;background:#fffcb9;border:1px solid #0092dd;color:#063b63;}
+  .tag.pink{background:#ffe4e6;border-color:#ff5c8a;color:#be123c;}
+  .tag.green{background:#d1fae5;border-color:#10b981;color:#047857;}
+  .pane{display:none;}
+  .pane.on{display:block;}
+  .foot{background:#e0f4ff;border-top:1.5px solid #bae6fd;padding:8px 12px;text-align:center;font-size:12px;font-weight:800;color:#0369a1;}
+  .music-row{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #bae6fd;border-radius:14px;padding:9px 11px;margin-bottom:8px;}
+  .music-row:last-child{margin-bottom:0;}
+  .disc{width:36px;height:36px;border-radius:50%;background:conic-gradient(#ff5c8a,#fde047,#38bdf8,#ff5c8a);display:flex;align-items:center;justify-content:center;flex:0 0 auto;border:2px solid #0f172a;}
+  .disc::after{content:"";width:10px;height:10px;border-radius:50%;background:#fff;}
+  .mmeta{flex:1;min-width:0;text-align:left;}
+  .mmeta b{display:block;font-size:13.5px;color:#0f172a;}
+  .mmeta span{font-size:11.5px;color:#467396;}
+</style>
+</head>
+<body>
+<div class="win">
+  <div class="bar">
+    <div class="brand"><span class="dot">🐾</span>AI 寵物機專屬商店（示意預覽）</div>
+    <span class="status">回家連 Wi-Fi 持續更新</span>
+  </div>
+  <div class="nav">
+    <button class="ntab on" data-t="pet" type="button">🐾 有聲寵物</button>
+    <button class="ntab" data-t="app" type="button">🎮 遊戲＆APP</button>
+    <button class="ntab" data-t="music" type="button">🎵 灌入音樂</button>
+    <button class="ntab" data-t="shell" type="button">🖨️ 3D 外殼</button>
+  </div>
+  <div class="body">
+    <div class="pane on" id="p-pet">
+      <div class="grid">
+        <div class="tile"><div class="ico" style="background:#fde047;">⚡</div><div class="nm">布丁電鼠</div><div class="sub">撒嬌叫聲＋放電音</div><span class="tag">含 AI 語音</span></div>
+        <div class="tile"><div class="ico" style="background:#d8a36c;">🍊</div><div class="nm">卡皮巴拉</div><div class="sub">溫泉療癒系語氣</div><span class="tag">含 AI 語音</span></div>
+        <div class="tile"><div class="ico" style="background:#0f172a;color:#38bdf8;">🤖</div><div class="nm">經典機器人</div><div class="sub">可愛電子音效</div><span class="tag">含 AI 語音</span></div>
+      </div>
+    </div>
+    <div class="pane" id="p-app">
+      <div class="grid two">
+        <div class="tile"><div class="ico" style="background:#ffe4e6;">🎵</div><div class="nm">音樂播放</div><div class="sub">內建真實歌曲＋自訂記憶卡</div><span class="tag pink">預設 APP</span></div>
+        <div class="tile"><div class="ico" style="background:#fef3c7;">🎲</div><div class="nm">幸運骰子</div><div class="sub">輕輕搖晃就擲出結果</div><span class="tag">含音效</span></div>
+        <div class="tile"><div class="ico" style="background:#e0f2fe;">⏰</div><div class="nm">鬧鐘提醒</div><div class="sub">溫和鈴聲提醒時間</div><span class="tag">預設 APP</span></div>
+        <div class="tile"><div class="ico" style="background:#d1fae5;">🫧</div><div class="nm">聲波泡泡</div><div class="sub">吹氣變大、破掉有水滴音</div><span class="tag green">持續擴充</span></div>
+      </div>
+    </div>
+    <div class="pane" id="p-music">
+      <div class="music-row"><div class="disc"></div><div class="mmeta"><b>APT. （副歌 30 秒）</b><span>已內建・開機即可播放</span></div><span class="tag green">內建</span></div>
+      <div class="music-row"><div class="disc" style="background:conic-gradient(#38bdf8,#818cf8,#fde047,#38bdf8);"></div><div class="mmeta"><b>Golden （副歌 30 秒）</b><span>已內建・開機即可播放</span></div><span class="tag green">內建</span></div>
+      <div class="music-row"><div class="disc" style="background:conic-gradient(#34d399,#fde047,#ff5c8a,#34d399);"></div><div class="mmeta"><b>自訂歌曲＋中文歌名</b><span>插上 USB 就能一鍵灌入記憶卡</span></div><span class="tag pink">自由新增</span></div>
+    </div>
+    <div class="pane" id="p-shell">
+      <div class="grid">
+        <div class="tile"><div class="ico" style="background:linear-gradient(180deg,#ef4444 48%,#fff 52%);">⚪</div><div class="nm">精靈球</div><div class="sub">桌面版／背包掛件</div><span class="tag green">免費 STL</span></div>
+        <div class="tile"><div class="ico" style="background:#38bdf8;">🚀</div><div class="nm">太空艙</div><div class="sub">桌面版／背包掛件</div><span class="tag green">免費 STL</span></div>
+        <div class="tile"><div class="ico" style="background:#d8a36c;">🧡</div><div class="nm">卡皮巴拉</div><div class="sub">含小橘子配件</div><span class="tag green">免費 STL</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">系列性創作生態：課後可持續更新、分享作品，並下載其他學員設計的 3D 外殼！</div>
+</div>
+<script>
+document.querySelectorAll('.ntab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const id = btn.dataset.t;
+    document.querySelectorAll('.ntab').forEach(b => b.classList.toggle('on', b === btn));
+    document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === `p-${id}`));
+  });
+});
+</script>
+</body>
+</html>
