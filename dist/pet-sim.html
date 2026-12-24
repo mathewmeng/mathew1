@@ -7,8 +7,14 @@
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   html,body{margin:0;padding:0;overflow:hidden;font-family:'Noto Sans TC','Microsoft JhengHei',Arial,sans-serif;background:transparent;color:#1e293b;}
-  .card{background:linear-gradient(155deg,#f0f9ff 0%,#fff 55%,#fffbeb 100%);border:2px solid #dbeafe;border-radius:22px;padding:14px 16px 14px;box-shadow:0 8px 22px rgba(0,146,221,.10);width:100%;max-width:100%;margin:0 auto;}
+  body{padding:2px 2px 10px;}
+  .card{background:linear-gradient(155deg,#f0f9ff 0%,#fff 55%,#fffbeb 100%);border:2.5px solid #38bdf8;border-radius:22px;padding:14px 16px 14px;box-shadow:0 8px 22px rgba(0,146,221,.14);width:100%;max-width:100%;margin:0 auto;}
   .head{text-align:center;margin-bottom:10px;}
+  .live-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:999px;background:#ff5c8a;color:#fff;font-size:12px;font-weight:900;letter-spacing:.04em;box-shadow:0 4px 12px rgba(255,92,138,.32);margin-bottom:5px;animation:pillPulse 2.2s ease-in-out infinite;}
+  @keyframes pillPulse{0%,100%{transform:scale(1);box-shadow:0 4px 12px rgba(255,92,138,.30);}50%{transform:scale(1.04);box-shadow:0 6px 18px rgba(255,92,138,.48);}}
+  .tap-cue{position:absolute;top:2px;right:-6px;background:#0f172a;color:#fde047;font-size:11px;font-weight:900;padding:4px 9px;border-radius:999px;box-shadow:0 5px 14px rgba(15,23,42,.26);pointer-events:none;z-index:10;animation:bob 1.5s ease-in-out infinite;transition:opacity .3s;}
+  .tap-cue.hide{opacity:0;}
+  @keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
   .kicker{font-size:12px;font-weight:900;letter-spacing:.14em;color:#0092dd;}
   .title{font-size:20px;font-weight:900;color:#0f172a;margin-top:2px;}
   .grid{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:center;}
@@ -16,11 +22,13 @@
   .ctrl{flex:1 1 220px;display:flex;flex-direction:column;gap:8px;min-width:0;}
   .row-label{font-size:12px;font-weight:900;color:#475569;margin-bottom:4px;letter-spacing:.02em;}
   .chips{display:flex;flex-wrap:wrap;gap:6px;}
-  .chip{border:2px solid #dbeafe;background:#fff;color:#1e293b;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;transition:.16s;}
-  .chip:hover{border-color:#0092dd;background:#f0f9ff;}
-  .chip.on{background:#0092dd;border-color:#0092dd;color:#fff;box-shadow:0 4px 10px rgba(0,146,221,.22);}
-  .chip.pink.on{background:#ff5c8a;border-color:#ff5c8a;box-shadow:0 4px 10px rgba(255,92,138,.22);}
-  .chip.chat{border-radius:11px;text-align:left;width:100%;padding:7px 11px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;}
+  .chip{border:2px solid #bae6fd;background:#fff;color:#1e293b;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;transition:.14s;box-shadow:0 3px 0 #cbd5e1;}
+  .chip:hover{border-color:#0092dd;background:#f0f9ff;transform:translateY(-1px);}
+  .chip:active{transform:translateY(2px);box-shadow:0 1px 0 #cbd5e1;}
+  .chip.on{background:#0092dd;border-color:#0077b6;color:#fff;box-shadow:0 3px 0 #0369a1;}
+  .chip.pink.on{background:#ff5c8a;border-color:#e11d48;box-shadow:0 3px 0 #be123c;}
+  .chip.chat{border-radius:11px;text-align:left;width:100%;padding:7px 11px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;justify-content:space-between;}
+  .chip.chat::after{content:"▸";color:#0092dd;font-weight:900;font-size:14px;flex:0 0 auto;}
   /* Shell Outer Ring */
   .shell{width:204px;height:204px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;user-select:none;transition:transform .14s;box-shadow:0 14px 28px rgba(15,23,42,.18);}
   .shell:active{transform:scale(.96);}
@@ -109,11 +117,12 @@
 <body>
 <div class="card">
   <div class="head">
-    <div class="kicker">INTERACTIVE PET SIMULATOR</div>
+    <div class="live-pill">👆 可直接點擊互動・建議開聲音</div>
     <div class="title">動手玩看看：換外殼、換桌布、跟 AI 寵物聊天！</div>
   </div>
   <div class="grid">
     <div class="stage">
+      <div class="tap-cue" id="tap-cue">👆 點我摸頭！</div>
       <div class="shell pokeball" id="shell" title="點我摸摸頭！">
         <span class="ear l"></span><span class="ear r"></span><span class="orange"></span>
         <div class="screen">
@@ -216,6 +225,8 @@
   }
   function doPet() {
     clearMood();
+    const cue = document.getElementById('tap-cue');
+    if (cue) cue.classList.add('hide');
     faceEl.classList.add('happy');
     heartEl.textContent = HEART[curPet];
     heartEl.classList.remove('pop'); void heartEl.offsetWidth; heartEl.classList.add('pop');

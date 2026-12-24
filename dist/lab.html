@@ -8,8 +8,10 @@
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   html,body{margin:0;padding:0;overflow:hidden;font-family:'Noto Sans TC','Microsoft JhengHei',Arial,sans-serif;background:transparent;color:#1e293b;}
   body{padding:2px 2px 10px;}
-  .card{background:#fff;border:2px solid #dbeafe;border-radius:22px;padding:14px 16px 14px;box-shadow:0 6px 18px rgba(0,146,221,.10);width:100%;max-width:100%;margin:0 auto;}
+  .card{background:#fff;border:2.5px solid #38bdf8;border-radius:22px;padding:14px 16px 14px;box-shadow:0 8px 22px rgba(0,146,221,.14);width:100%;max-width:100%;margin:0 auto;}
   .head{text-align:center;margin-bottom:10px;}
+  .live-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:999px;background:#0092dd;color:#fff;font-size:12px;font-weight:900;letter-spacing:.04em;box-shadow:0 4px 12px rgba(0,146,221,.28);margin-bottom:5px;animation:pillPulse 2.2s ease-in-out infinite;}
+  @keyframes pillPulse{0%,100%{transform:scale(1);box-shadow:0 4px 12px rgba(0,146,221,.26);}50%{transform:scale(1.04);box-shadow:0 6px 18px rgba(0,146,221,.44);}}
   .kicker{font-size:12px;font-weight:900;letter-spacing:.14em;color:#0092dd;}
   .title{font-size:20px;font-weight:900;color:#0f172a;margin-top:2px;}
   .tabs{display:flex;gap:7px;background:#f1f5f9;padding:4px;border-radius:13px;margin-bottom:12px;}
@@ -24,11 +26,16 @@
   .right{flex:0 0 212px;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#eff6ff 0%,#fffbeb 100%);border:2px solid #dbeafe;border-radius:18px;padding:12px 10px;min-height:232px;}
   .right.pink{background:linear-gradient(160deg,#fff1f2 0%,#fffbeb 100%);border-color:#fecdd3;}
   .right.amber{background:linear-gradient(160deg,#fffbeb 0%,#eff6ff 100%);border-color:#fde68a;}
-  .opt{width:100%;text-align:left;cursor:pointer;padding:10px 12px;border-radius:12px;border:2px solid #dce8f5;background:#fff;color:#1e293b;font:inherit;font-size:14px;font-weight:700;transition:.16s;display:flex;align-items:center;gap:8px;}
-  .opt:hover{border-color:#0092dd;background:#f0f9ff;}
-  .opt.sel-blue{border-color:#0092dd;background:#e0f2fe;color:#0369a1;}
-  .opt.sel-pink{border-color:#ff5c8a;background:#fff1f2;color:#be123c;}
-  .opt.sel-amber{border-color:#f59e0b;background:#fffbeb;color:#b45309;}
+  .opt{width:100%;text-align:left;cursor:pointer;padding:10px 12px;border-radius:12px;border:2px solid #cbd5e1;background:#fff;color:#1e293b;font:inherit;font-size:14px;font-weight:700;transition:.14s;display:flex;align-items:center;gap:8px;box-shadow:0 3px 0 #e2e8f0;}
+  .opt::after{content:"▸";margin-left:auto;color:#94a3b8;font-weight:900;font-size:15px;}
+  .opt:hover{border-color:#0092dd;background:#f0f9ff;transform:translateY(-1px);}
+  .opt:active{transform:translateY(2px);box-shadow:0 1px 0 #e2e8f0;}
+  .opt.sel-blue{border-color:#0092dd;background:#e0f2fe;color:#0369a1;box-shadow:0 3px 0 #7dd3fc;}
+  .opt.sel-blue::after{color:#0092dd;}
+  .opt.sel-pink{border-color:#ff5c8a;background:#fff1f2;color:#be123c;box-shadow:0 3px 0 #fda4af;}
+  .opt.sel-pink::after{color:#ff5c8a;}
+  .opt.sel-amber{border-color:#f59e0b;background:#fffbeb;color:#b45309;box-shadow:0 3px 0 #fcd34d;}
+  .opt.sel-amber::after{color:#f59e0b;}
   .badge{flex:0 0 auto;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;}
   .promptbox{background:#0f172a;color:#e2e8f0;border-radius:12px;padding:10px 13px;min-height:66px;font-size:13px;line-height:1.5;border:2px solid transparent;transition:border-color .2s,box-shadow .2s;}
   .promptbox.typing{border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.22);}
@@ -104,7 +111,7 @@
 <body>
 <div class="card">
   <div class="head">
-    <div class="kicker">TRY IT NOW · 互動體驗室</div>
+    <div class="live-pill">🎮 可切換分頁・點選提示詞搶先玩</div>
     <div class="title">點分頁搶先玩：設計 APP、做音樂、印外殼！</div>
   </div>
 
