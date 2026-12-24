@@ -6,21 +6,21 @@
 <title>AI 寵物機互動體驗室</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  html,body{margin:0;padding:0;font-family:'Noto Sans TC','Microsoft JhengHei',Arial,sans-serif;background:transparent;color:#1e293b;}
-  .card{background:#fff;border:2px solid #dbeafe;border-radius:24px;padding:18px 20px 16px;box-shadow:0 10px 26px rgba(0,146,221,.10);width:100%;max-width:100%;margin:0 auto;}
-  .head{text-align:center;margin-bottom:12px;}
-  .kicker{font-size:13px;font-weight:900;letter-spacing:.14em;color:#0092dd;}
-  .title{font-size:22px;font-weight:900;color:#0f172a;margin-top:2px;}
-  .tabs{display:flex;gap:8px;background:#f1f5f9;padding:5px;border-radius:14px;margin-bottom:14px;}
-  .tab{flex:1;border:none;background:transparent;color:#475569;font:inherit;font-size:15px;font-weight:900;padding:10px 8px;border-radius:10px;cursor:pointer;transition:.18s;}
+  html,body{margin:0;padding:0;overflow:hidden;font-family:'Noto Sans TC','Microsoft JhengHei',Arial,sans-serif;background:transparent;color:#1e293b;}
+  .card{background:#fff;border:2px solid #dbeafe;border-radius:22px;padding:14px 16px 14px;box-shadow:0 8px 22px rgba(0,146,221,.10);width:100%;max-width:100%;margin:0 auto;}
+  .head{text-align:center;margin-bottom:10px;}
+  .kicker{font-size:12px;font-weight:900;letter-spacing:.14em;color:#0092dd;}
+  .title{font-size:20px;font-weight:900;color:#0f172a;margin-top:2px;}
+  .tabs{display:flex;gap:7px;background:#f1f5f9;padding:4px;border-radius:13px;margin-bottom:12px;}
+  .tab{flex:1;border:none;background:transparent;color:#475569;font:inherit;font-size:14px;font-weight:900;padding:8px 6px;border-radius:9px;cursor:pointer;transition:.18s;}
   .tab:hover{color:#0f172a;background:rgba(255,255,255,.7);}
   .tab.active[data-tab="app"]{background:#0092dd;color:#fff;box-shadow:0 5px 12px rgba(0,146,221,.25);}
   .tab.active[data-tab="music"]{background:#ff5c8a;color:#fff;box-shadow:0 5px 12px rgba(255,92,138,.25);}
   .tab.active[data-tab="shell"]{background:#f59e0b;color:#fff;box-shadow:0 5px 12px rgba(245,158,11,.25);}
   .panel{display:none;}
   .panel.active{display:flex;flex-wrap:wrap;gap:14px;align-items:center;}
-  .left{flex:1 1 250px;display:flex;flex-direction:column;gap:8px;min-width:0;}
-  .right{flex:0 0 236px;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#eff6ff 0%,#fffbeb 100%);border:2px solid #dbeafe;border-radius:20px;padding:14px 12px;min-height:244px;}
+  .left{flex:1 1 210px;display:flex;flex-direction:column;gap:8px;min-width:0;}
+  .right{flex:0 0 212px;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#eff6ff 0%,#fffbeb 100%);border:2px solid #dbeafe;border-radius:18px;padding:12px 10px;min-height:232px;}
   .right.pink{background:linear-gradient(160deg,#fff1f2 0%,#fffbeb 100%);border-color:#fecdd3;}
   .right.amber{background:linear-gradient(160deg,#fffbeb 0%,#eff6ff 100%);border-color:#fde68a;}
   .opt{width:100%;text-align:left;cursor:pointer;padding:10px 12px;border-radius:12px;border:2px solid #dce8f5;background:#fff;color:#1e293b;font:inherit;font-size:14px;font-weight:700;transition:.16s;display:flex;align-items:center;gap:8px;}
