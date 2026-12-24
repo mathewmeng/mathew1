@@ -154,10 +154,6 @@
       <button class="opt sel-amber" data-shell="ball" type="button"><span class="badge" style="background:#fee2e2;color:#b91c1c;">外殼 1</span>經典紅白「精靈球」</button>
       <button class="opt" data-shell="cap" type="button"><span class="badge" style="background:#e0f2fe;color:#0369a1;">外殼 2</span>科技圓環「太空艙」</button>
       <button class="opt" data-shell="capy" type="button"><span class="badge" style="background:#fef3c7;color:#92400e;">外殼 3</span>療癒萌耳「卡皮巴拉」</button>
-      <div class="promptbox">
-        <div class="plabel" style="color:#fde047;">▸ X-MAKER JOY AI 準備列印…</div>
-        <span id="shell-prompt"></span><span class="cursor"></span>
-      </div>
     </div>
     <div class="right amber">
       <div class="printer">
@@ -233,11 +229,7 @@
       bg: 'conic-gradient(#ff5c8a,#fbbf24,#fb7185,#ff5c8a)',
       bar: '#fde047',
       prompt: '寫一首活潑可愛、適合早安出門的流行舞曲！',
-      tempo: 170,
-      wave: 'triangle',
-      gain: 0.17,
-      melody: [523.25,659.25,783.99,1046.5,783.99,880,659.25,783.99,523.25,659.25,783.99,1046.5,987.77,880,783.99,659.25],
-      bass: [130.81,0,196,0,146.83,0,196,0,130.81,0,164.81,0,196,0,130.81,0]
+      src: './audio/morning.mp3'
     },
     2: {
       name: '溫泉雲朵晚安',
@@ -245,11 +237,7 @@
       bg: 'conic-gradient(#34d399,#38bdf8,#6ee7b7,#34d399)',
       bar: '#6ee7b7',
       prompt: '寫一首溫柔療癒、陪水豚泡溫泉的晚安曲！',
-      tempo: 300,
-      wave: 'sine',
-      gain: 0.16,
-      melody: [392,440,523.25,659.25,523.25,440,392,0,392,523.25,587.33,659.25,587.33,523.25,392,0],
-      bass: [196,0,0,0,164.81,0,0,0,174.61,0,0,0,130.81,0,0,0]
+      src: './audio/lullaby.mp3'
     },
     3: {
       name: '星際冒險出發',
@@ -257,36 +245,33 @@
       bg: 'conic-gradient(#38bdf8,#818cf8,#0092dd,#38bdf8)',
       bar: '#7dd3fc',
       prompt: '寫一首熱血冒險、飛去太空找星星的遊戲曲！',
-      tempo: 155,
-      wave: 'square',
-      gain: 0.08,
-      melody: [329.63,392,493.88,659.25,587.33,659.25,783.99,659.25,493.88,659.25,987.77,783.99,659.25,493.88,659.25,0],
-      bass: [164.81,164.81,196,196,220,220,196,196,164.81,164.81,146.83,146.83,130.81,196,164.81,0]
+      src: './audio/space.mp3'
     }
   };
-  let curSong = 1, songTimer = null, songStep = 0;
+  let curSong = 1;
+  const audioEl = new Audio();
+  audioEl.loop = true;
+  audioEl.preload = 'auto';
+  let songPlaying = false;
   function stopMusic() {
-    clearInterval(songTimer); songTimer = null;
+    songPlaying = false;
+    try { audioEl.pause(); } catch {}
     document.getElementById('vinyl').classList.remove('spin');
     document.getElementById('bars').classList.remove('on');
     document.getElementById('music-play').textContent = '▶ 播放試聽';
   }
   function startMusic() {
-    stopMusic();
     const s = SONGS[curSong];
-    songStep = 0;
+    if (audioEl.getAttribute('data-src') !== s.src) {
+      audioEl.src = s.src;
+      audioEl.setAttribute('data-src', s.src);
+    }
+    audioEl.currentTime = 0;
+    songPlaying = true;
     document.getElementById('vinyl').classList.add('spin');
     document.getElementById('bars').classList.add('on');
     document.getElementById('music-play').textContent = '⏸ 停止試聽';
-    const playStep = () => {
-      const idx = songStep % s.melody.length;
-      const m = s.melody[idx], b = s.bass[idx];
-      if (m) tone(m, s.tempo * 0.00095, s.wave, s.gain);
-      if (b) tone(b, s.tempo * 0.0014, 'triangle', 0.1);
-      songStep++;
-    };
-    playStep();
-    songTimer = setInterval(playStep, s.tempo);
+    audioEl.play().catch(() => {});
   }
   function selectMusic(id, autoPlay) {
     curSong = id;
@@ -300,8 +285,8 @@
     if (autoPlay) startMusic();
   }
   document.querySelectorAll('[data-music]').forEach(btn => btn.addEventListener('click', () => selectMusic(Number(btn.dataset.music), true)));
-  document.getElementById('music-play').addEventListener('click', () => songTimer ? stopMusic() : startMusic());
-  document.getElementById('music-puck').addEventListener('click', () => songTimer ? stopMusic() : startMusic());
+  document.getElementById('music-play').addEventListener('click', () => songPlaying ? stopMusic() : startMusic());
+  document.getElementById('music-puck').addEventListener('click', () => songPlaying ? stopMusic() : startMusic());
 
   // Tab 1: Interactive APPs
   const PIP_MAP = {
@@ -472,7 +457,6 @@
   function selectShell(id) {
     curShell = id;
     document.querySelectorAll('[data-shell]').forEach(b => b.classList.toggle('sel-amber', b.dataset.shell === id));
-    typeText(document.getElementById('shell-prompt'), SHELLS[id].prompt, 'shell');
     runPrint();
   }
   document.querySelectorAll('[data-shell]').forEach(b => b.addEventListener('click', () => selectShell(b.dataset.shell)));
@@ -493,7 +477,6 @@
   // Initialize default view silently (no autoplay before user tap)
   selectApp('dice');
   selectMusic(1, false);
-  typeText(document.getElementById('shell-prompt'), SHELLS.ball.prompt, 'shell');
 })();
 </script>
 </body>

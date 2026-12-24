@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 寵物機即時模擬器</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;font-family:'Noto Sans TC','Microsoft JhengHei',Arial,sans-serif;background:transparent;color:#1e293b;}
+  .card{background:linear-gradient(155deg,#f0f9ff 0%,#fff 55%,#fffbeb 100%);border:2px solid #dbeafe;border-radius:24px;padding:18px 18px 16px;box-shadow:0 12px 30px rgba(0,146,221,.10);max-width:920px;margin:0 auto;}
+  .head{text-align:center;margin-bottom:14px;}
+  .kicker{font-size:12px;font-weight:900;letter-spacing:.14em;color:#0092dd;}
+  .title{font-size:20px;font-weight:900;color:#0f172a;margin-top:2px;}
+  .grid{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:center;}
+  .stage{flex:0 0 246px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 0 4px;position:relative;}
+  .ctrl{flex:1 1 250px;display:flex;flex-direction:column;gap:10px;min-width:0;}
+  .row-label{font-size:12px;font-weight:900;color:#475569;margin-bottom:4px;letter-spacing:.04em;}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;}
+  .chip{border:2px solid #dbeafe;background:#fff;color:#1e293b;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;transition:.16s;}
+  .chip:hover{border-color:#0092dd;background:#f0f9ff;}
+  .chip.on{background:#0092dd;border-color:#0092dd;color:#fff;box-shadow:0 4px 10px rgba(0,146,221,.22);}
+  .chip.pink.on{background:#ff5c8a;border-color:#ff5c8a;box-shadow:0 4px 10px rgba(255,92,138,.22);}
+  .chip.chat{border-radius:12px;text-align:left;width:100%;padding:8px 11px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;}
+  /* Shell Outer Ring */
+  .shell{width:214px;height:214px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;user-select:none;transition:transform .14s;box-shadow:0 16px 34px rgba(15,23,42,.18);}
+  .shell:active{transform:scale(.96);}
+  .shell.shake{animation:shk .36s ease-in-out;}
+  @keyframes shk{0%,100%{transform:translateX(0);}20%{transform:translateX(-8px) rotate(-4deg);}40%{transform:translateX(8px) rotate(4deg);}60%{transform:translateX(-6px) rotate(-3deg);}80%{transform:translateX(6px) rotate(3deg);}}
+  .shell.pokeball{background:linear-gradient(180deg,#ef4444 0%,#ef4444 46%,#1e293b 46%,#1e293b 54%,#f8fafc 54%,#f8fafc 100%);border:5px solid #1e293b;}
+  .shell.capsule{background:radial-gradient(circle at 32% 28%,#7dd3fc,#0092dd 62%,#0369a1);border:6px solid #e2e8f0;}
+  .shell.capybara{background:radial-gradient(circle at 36% 32%,#e8be92,#c69362 72%,#9a6b40);border:5px solid #8d6138;}
+  .ear,.orange{display:none;position:absolute;pointer-events:none;}
+  .shell.capybara .ear{display:block;top:-12px;width:44px;height:44px;border-radius:50%;background:#b98352;border:5px solid #8d6138;z-index:-1;}
+  .shell.capybara .ear.l{left:14px;}.shell.capybara .ear.r{right:14px;}
+  .shell.capybara .orange{display:block;top:-28px;left:50%;transform:translateX(-50%);width:42px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fdba74,#f97316 65%,#ea580c);border:3px solid #c2410c;box-shadow:0 3px 6px rgba(0,0,0,.15);}
+  .shell.capybara .orange::after{content:"";position:absolute;top:-5px;left:50%;width:12px;height:7px;background:#22c55e;border-radius:8px 0 8px 0;transform:rotate(-15deg);}
+  .screen{width:142px;height:142px;border-radius:50%;overflow:hidden;position:relative;border:4px solid #0f172a;display:flex;align-items:center;justify-content:center;background:#070910;}
+  /* Full-bleed Pet Faces */
+  .face{width:100%;height:100%;position:relative;display:flex;align-items:center;justify-content:center;transition:background .2s;}
+  .face.pudding{background:radial-gradient(circle at 40% 30%,#fef08a,#facc15 68%,#eab308);}
+  .face.capy{background:radial-gradient(circle at 40% 30%,#e8c298,#c89260 72%,#a46f41);}
+  .face.robot{background:#070910;}
+  .eye{position:absolute;top:46px;transition:all .14s;}
+  .eye.l{left:34px;}.eye.r{right:34px;}
+  .face.pudding .eye{width:18px;height:22px;border-radius:50%;background:#3f2a14;}
+  .face.pudding .eye::after{content:"";position:absolute;top:4px;left:4px;width:6px;height:6px;border-radius:50%;background:#fff;}
+  .face.capy .eye{width:22px;height:6px;border-radius:4px;background:#3e2718;top:52px;}
+  .face.robot .eye{width:22px;height:18px;border-radius:6px;background:#38bdf8;box-shadow:0 0 12px #38bdf8;top:50px;}
+  .face.happy .eye{height:7px !important;border-radius:99px !important;transform:rotate(0) !important;top:52px !important;}
+  .face.angry.pudding .eye.l{transform:rotate(18deg);}
+  .face.angry.pudding .eye.r{transform:rotate(-18deg);}
+  .cheek{position:absolute;top:70px;width:22px;height:14px;border-radius:50%;opacity:.75;}
+  .cheek.l{left:14px;}.cheek.r{right:14px;}
+  .face.pudding .cheek{background:#f97316;}
+  .face.capy .cheek{background:#fb7185;opacity:.45;}
+  .face.robot .cheek{background:#f472b6;width:14px;height:6px;top:74px;left:22px;box-shadow:0 0 8px #f472b6;}
+  .face.robot .cheek.r{left:auto;right:22px;}
+  .mouth{position:absolute;top:78px;left:50%;transform:translateX(-50%);width:24px;height:12px;border-bottom:4px solid #3f2a14;border-radius:0 0 16px 16px;}
+  .face.robot .mouth{border-color:#38bdf8;width:18px;height:8px;}
+  .face.angry .mouth{border-bottom:none;border-top:4px solid #3f2a14;border-radius:16px 16px 0 0;top:84px;}
+  .face.robot.angry .mouth{border-color:#f43f5e;}
+  .face.talk .mouth{animation:talk .22s ease-in-out infinite alternate;}
+  @keyframes talk{from{height:6px;}to{height:15px;}}
+  .bolt{display:none;position:absolute;top:58px;font-size:20px;animation:blink .18s infinite;}
+  .bolt.l{left:4px;}.bolt.r{right:4px;}
+  .face.angry.pudding .bolt{display:block;}
+  @keyframes blink{50%{opacity:.2;}}
+  .heart{position:absolute;top:16px;left:50%;transform:translateX(-50%);font-size:20px;opacity:0;pointer-events:none;}
+  .heart.pop{animation:hpop .8s ease-out forwards;}
+  @keyframes hpop{0%{opacity:1;transform:translate(-50%,0) scale(.7);}100%{opacity:0;transform:translate(-50%,-28px) scale(1.25);}}
+  .reply{margin-top:8px;min-height:48px;background:#0f172a;color:#e2e8f0;border-radius:12px;padding:9px 12px;font-size:13px;line-height:1.5;border:2px solid #1e293b;}
+  .reply b{color:#fde047;}
+  .acts{display:flex;gap:6px;margin-top:10px;}
+  .abtn{border:none;border-radius:999px;padding:6px 12px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;color:#fff;background:#0092dd;}
+  .abtn.warn{background:#f97316;}
+  .hint{font-size:11px;color:#64748b;font-weight:700;margin-top:5px;text-align:center;}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="head">
+    <div class="kicker">INTERACTIVE PET SIMULATOR</div>
+    <div class="title">動手玩看看：換外殼、換桌布、跟 AI 寵物聊天！</div>
+  </div>
+  <div class="grid">
+    <div class="stage">
+      <div class="shell pokeball" id="shell" title="點我摸摸頭！">
+        <span class="ear l"></span><span class="ear r"></span><span class="orange"></span>
+        <div class="screen">
+          <div class="face pudding" id="face">
+            <span class="heart" id="heart">💛</span>
+            <span class="bolt l">⚡</span><span class="bolt r">⚡</span>
+            <span class="eye l"></span><span class="eye r"></span>
+            <span class="cheek l"></span><span class="cheek r"></span>
+            <span class="mouth"></span>
+          </div>
+        </div>
+      </div>
+      <div class="acts">
+        <button class="abtn" id="btn-pet" type="button">♥ 摸摸頭</button>
+        <button class="abtn warn" id="btn-shake" type="button">⚡ 搖晃牠</button>
+      </div>
+      <div class="hint">點寵物會撒嬌發聲，搖晃會放電／晃動！</div>
+    </div>
+
+    <div class="ctrl">
+      <div>
+        <div class="row-label">1. 換外殼（3D 列印替換款）</div>
+        <div class="chips" id="shell-chips">
+          <button class="chip on" data-shell="pokeball" type="button">精靈球</button>
+          <button class="chip" data-shell="capsule" type="button">太空艙</button>
+          <button class="chip" data-shell="capybara" type="button">卡皮巴拉</button>
+        </div>
+      </div>
+      <div>
+        <div class="row-label">2. 換有聲寵物桌布</div>
+        <div class="chips" id="pet-chips">
+          <button class="chip pink on" data-pet="pudding" type="button">布丁電鼠</button>
+          <button class="chip pink" data-pet="capy" type="button">卡皮巴拉</button>
+          <button class="chip pink" data-pet="robot" type="button">經典機器人</button>
+        </div>
+      </div>
+      <div>
+        <div class="row-label">3. 體驗 AI 語音聊天（會朗讀回覆喔！）</div>
+        <div class="chips">
+          <button class="chip chat" data-q="0" type="button">💬「今天有點累，可以幫我加油嗎？」</button>
+          <button class="chip chat" data-q="1" type="button">💬「台灣最高的山是哪一座？」</button>
+          <button class="chip chat" data-q="2" type="button">💬「講一個可愛的冷笑話給我聽！」</button>
+        </div>
+        <div class="reply" id="reply">點上方任一句話，就能體驗 <b>AI 語音問答＋朗讀</b>！</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  let audioCtx = null;
+  function ac() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+  function tone(f0, f1, dur, type = 'sine', gain = 0.16, when = 0) {
+    const ctx = ac(), t = ctx.currentTime + when;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f0, t);
+    if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.exponentialRampToValueAtTime(gain, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t + dur + 0.03);
+  }
+  const PET_NAME = { pudding: '布丁電鼠', capy: '卡皮巴拉', robot: '經典機器人' };
+  const HEART = { pudding: '💛', capy: '🧡', robot: '💙' };
+  const REPLIES = [
+    {
+      pudding: '皮卡滋！今天辛苦囉，給你滿滿電力，笑一個就會變超有精神！',
+      capy: '呼～先泡個溫泉深呼吸，你已經做得非常棒了，慢慢來就好。',
+      robot: '能量檢測完成！已為你傳送 100% 勇氣與好心情，加油喔！'
+    },
+    {
+      pudding: '台灣最高的山是玉山喔！海拔 3,952 公尺，跟我的電力一樣高！',
+      capy: '是玉山喔，海拔 3,952 公尺，站在山頂吹風一定超放鬆的。',
+      robot: '答案是玉山，高度 3,952 公尺，是東北亞第一高峰！'
+    },
+    {
+      pudding: '為什麼皮卡丘不會迷路？因為牠隨時都「電」知道方向喔！',
+      capy: '為什麼水豚最擅長交朋友？因為牠什麼事都「豚」然處之啦。',
+      robot: '為什麼機器人不會生病？因為牠有超強的防毒軟體！'
+    }
+  ];
+
+  let curPet = 'pudding', moodTimer = null;
+  const shellEl = document.getElementById('shell');
+  const faceEl = document.getElementById('face');
+  const heartEl = document.getElementById('heart');
+  const replyEl = document.getElementById('reply');
+
+  function clearMood() {
+    clearTimeout(moodTimer);
+    faceEl.classList.remove('happy', 'angry', 'talk');
+  }
+  function doPet() {
+    clearMood();
+    faceEl.classList.add('happy');
+    heartEl.textContent = HEART[curPet];
+    heartEl.classList.remove('pop'); void heartEl.offsetWidth; heartEl.classList.add('pop');
+    if (curPet === 'pudding') tone(620, 1120, 0.24, 'triangle', 0.2);
+    else if (curPet === 'capy') tone(360, 480, 0.3, 'sine', 0.2);
+    else { tone(523.25, 523.25, 0.12, 'triangle', 0.16, 0); tone(659.25, 659.25, 0.18, 'triangle', 0.16, 0.1); }
+    moodTimer = setTimeout(() => faceEl.classList.remove('happy'), 950);
+  }
+  function doShake() {
+    clearMood();
+    faceEl.classList.add('angry');
+    shellEl.classList.remove('shake'); void shellEl.offsetWidth; shellEl.classList.add('shake');
+    if (curPet === 'pudding') {
+      tone(1180, 560, 0.38, 'sawtooth', 0.12, 0);
+      tone(920, 440, 0.24, 'square', 0.08, 0.12);
+    } else if (curPet === 'capy') {
+      tone(460, 260, 0.28, 'sine', 0.2, 0);
+      tone(260, 340, 0.22, 'sine', 0.16, 0.18);
+    } else {
+      tone(440, 440, 0.13, 'triangle', 0.16, 0);
+      tone(349.23, 349.23, 0.16, 'triangle', 0.16, 0.14);
+    }
+    moodTimer = setTimeout(() => faceEl.classList.remove('angry'), 1100);
+  }
+  function speak(text) {
+    try {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'zh-TW';
+      u.rate = 1.05;
+      u.pitch = curPet === 'pudding' ? 1.25 : (curPet === 'capy' ? 0.92 : 1.05);
+      u.onend = () => faceEl.classList.remove('talk');
+      window.speechSynthesis.speak(u);
+    } catch {}
+  }
+
+  document.querySelectorAll('#shell-chips .chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#shell-chips .chip').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+      shellEl.className = `shell ${btn.dataset.shell}`;
+      tone(580, 740, 0.09, 'triangle', 0.12);
+    });
+  });
+  document.querySelectorAll('#pet-chips .chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#pet-chips .chip').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+      curPet = btn.dataset.pet;
+      faceEl.className = `face ${curPet}`;
+      doPet();
+    });
+  });
+  document.querySelectorAll('.chip.chat').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.q);
+      const ans = REPLIES[idx][curPet];
+      clearMood();
+      faceEl.classList.add('talk');
+      replyEl.innerHTML = `<b>${PET_NAME[curPet]}：</b>思考中…`;
+      tone(660, 880, 0.1, 'sine', 0.12);
+      setTimeout(() => {
+        replyEl.innerHTML = `<b>${PET_NAME[curPet]}：</b>${ans}`;
+        speak(ans);
+        moodTimer = setTimeout(() => faceEl.classList.remove('talk'), 4500);
+      }, 420);
+    });
+  });
+  shellEl.addEventListener('click', doPet);
+  document.getElementById('btn-pet').addEventListener('click', doPet);
+  document.getElementById('btn-shake').addEventListener('click', doShake);
+})();
+</script>
+</body>
+</html>
