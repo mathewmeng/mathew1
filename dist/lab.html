@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 寵物機互動體驗室</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;font-family:'Noto Sans TC','Microsoft JhengHei',Arial,sans-serif;background:transparent;color:#1e293b;}
+  .card{background:#fff;border:2px solid #dbeafe;border-radius:22px;padding:18px 18px 16px;box-shadow:0 10px 28px rgba(0,146,221,.10);max-width:920px;margin:0 auto;}
+  .head{text-align:center;margin-bottom:12px;}
+  .kicker{font-size:12px;font-weight:900;letter-spacing:.14em;color:#0092dd;}
+  .title{font-size:20px;font-weight:900;color:#0f172a;margin-top:2px;}
+  .tabs{display:flex;gap:8px;background:#f1f5f9;padding:5px;border-radius:14px;margin-bottom:14px;}
+  .tab{flex:1;border:none;background:transparent;color:#475569;font:inherit;font-size:14px;font-weight:900;padding:9px 8px;border-radius:10px;cursor:pointer;transition:.18s;}
+  .tab:hover{color:#0f172a;background:rgba(255,255,255,.7);}
+  .tab.active[data-tab="app"]{background:#0092dd;color:#fff;box-shadow:0 5px 12px rgba(0,146,221,.25);}
+  .tab.active[data-tab="music"]{background:#ff5c8a;color:#fff;box-shadow:0 5px 12px rgba(255,92,138,.25);}
+  .tab.active[data-tab="shell"]{background:#f59e0b;color:#fff;box-shadow:0 5px 12px rgba(245,158,11,.25);}
+  .panel{display:none;}
+  .panel.active{display:flex;flex-wrap:wrap;gap:14px;align-items:center;}
+  .left{flex:1 1 250px;display:flex;flex-direction:column;gap:8px;min-width:0;}
+  .right{flex:0 0 236px;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#eff6ff 0%,#fffbeb 100%);border:2px solid #dbeafe;border-radius:20px;padding:14px 12px;min-height:244px;}
+  .right.pink{background:linear-gradient(160deg,#fff1f2 0%,#fffbeb 100%);border-color:#fecdd3;}
+  .right.amber{background:linear-gradient(160deg,#fffbeb 0%,#eff6ff 100%);border-color:#fde68a;}
+  .opt{width:100%;text-align:left;cursor:pointer;padding:10px 12px;border-radius:12px;border:2px solid #dce8f5;background:#fff;color:#1e293b;font:inherit;font-size:14px;font-weight:700;transition:.16s;display:flex;align-items:center;gap:8px;}
+  .opt:hover{border-color:#0092dd;background:#f0f9ff;}
+  .opt.sel-blue{border-color:#0092dd;background:#e0f2fe;color:#0369a1;}
+  .opt.sel-pink{border-color:#ff5c8a;background:#fff1f2;color:#be123c;}
+  .opt.sel-amber{border-color:#f59e0b;background:#fffbeb;color:#b45309;}
+  .badge{flex:0 0 auto;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;}
+  .promptbox{background:#0f172a;color:#e2e8f0;border-radius:12px;padding:10px 13px;min-height:62px;font-size:13px;line-height:1.5;}
+  .plabel{font-size:11px;font-weight:800;letter-spacing:.08em;color:#38bdf8;margin-bottom:3px;}
+  .cursor{display:inline-block;width:2px;height:14px;background:#fde047;vertical-align:-2px;margin-left:2px;animation:blink .7s step-end infinite;}
+  @keyframes blink{50%{opacity:0;}}
+  .puck{width:180px;height:180px;border-radius:50%;background:linear-gradient(145deg,#38bdf8,#0092dd 58%,#0369a1);padding:11px;box-shadow:0 12px 26px rgba(0,146,221,.25),inset 0 2px 6px rgba(255,255,255,.45);display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;transition:transform .12s;}
+  .puck:active{transform:scale(.96);}
+  .puck.pink{background:linear-gradient(145deg,#fda4af,#ff5c8a 58%,#be123c);box-shadow:0 12px 26px rgba(255,92,138,.25);}
+  .screen{width:100%;height:100%;border-radius:50%;background:#0b1120;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px;position:relative;overflow:hidden;}
+  .die{width:64px;height:64px;border-radius:15px;background:#fffdf5;border:3px solid #fbbf24;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:8px;gap:3px;margin:4px auto 6px;}
+  .die.roll{animation:shake .18s linear infinite;}
+  @keyframes shake{0%{transform:rotate(-8deg) scale(1.04);}50%{transform:rotate(8deg) scale(.96);}100%{transform:rotate(-8deg) scale(1.04);}}
+  .pip{width:10px;height:10px;border-radius:50%;background:#ef4444;margin:auto;opacity:0;}
+  .pip.on{opacity:1;}
+  .bubble{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#fff 0%,#a7f3d0 38%,#10b981 100%);box-shadow:0 0 20px rgba(16,185,129,.6);transition:transform .12s ease-out;}
+  .spark{position:absolute;width:8px;height:8px;border-radius:50%;pointer-events:none;animation:popOut .55s ease-out forwards;}
+  @keyframes popOut{to{transform:translate(var(--tx),var(--ty)) scale(0);opacity:0;}}
+  .timer-ring{width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:conic-gradient(#38bdf8 var(--pct,100%),#1e293b 0);padding:6px;margin:2px auto 6px;}
+  .timer-in{width:100%;height:100%;border-radius:50%;background:#0b1120;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:900;color:#e0f2fe;}
+  .vinyl{width:74px;height:74px;border-radius:50%;border:4px solid #1e293b;display:flex;align-items:center;justify-content:center;margin:2px auto 5px;}
+  .vinyl.spin{animation:spin 2.8s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .vcore{width:24px;height:24px;border-radius:50%;border:5px solid rgba(255,255,255,.88);background:#0b1120;}
+  .bars{display:flex;align-items:flex-end;justify-content:center;gap:4px;height:18px;margin-top:3px;}
+  .bar{width:5px;height:5px;border-radius:3px;background:#fde047;transition:height .1s;}
+  .bars.on .bar{animation:eq .55s ease-in-out infinite alternate;}
+  .bars.on .bar:nth-child(2){animation-delay:.12s;}
+  .bars.on .bar:nth-child(3){animation-delay:.24s;}
+  .bars.on .bar:nth-child(4){animation-delay:.08s;}
+  .bars.on .bar:nth-child(5){animation-delay:.2s;}
+  @keyframes eq{from{height:4px;}to{height:18px;}}
+  .mini-btn{margin-top:8px;border:none;border-radius:999px;padding:6px 14px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;color:#fff;background:#0092dd;box-shadow:0 5px 12px rgba(0,146,221,.22);}
+  .mini-btn.pink{background:#ff5c8a;box-shadow:0 5px 12px rgba(255,92,138,.24);}
+  .mini-btn.amber{background:#f59e0b;box-shadow:0 5px 12px rgba(245,158,11,.24);}
+  .mini-btn:active{transform:scale(.95);}
+  .hint{margin-top:6px;font-size:11px;font-weight:800;color:#64748b;text-align:center;}
+  /* Printer */
+  .printer{width:196px;background:#f8fafc;border:3.5px solid #0092dd;border-radius:18px;padding:8px 10px 10px;box-shadow:0 10px 22px rgba(0,146,221,.18);}
+  .ptop{display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:900;color:#0369a1;margin-bottom:6px;}
+  .pdot{width:7px;height:7px;border-radius:50%;background:#10b981;display:inline-block;margin-right:4px;}
+  .chamber{height:152px;background:linear-gradient(180deg,#e0f2fe 0%,#f8fafc 74%,#cbd5e1 100%);border:2px solid #bfdbfe;border-radius:12px;position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;}
+  .bed{position:absolute;bottom:0;left:0;right:0;height:12px;background:#334155;z-index:4;}
+  .gantry{position:absolute;left:0;right:0;height:4px;background:#64748b;bottom:12px;z-index:5;}
+  .nozzle{position:absolute;top:-5px;left:50%;width:18px;height:14px;margin-left:-9px;background:#f97316;border-radius:3px 3px 8px 8px;border:2px solid #fff;box-shadow:0 3px 8px rgba(249,115,22,.45);}
+  .nozzle::after{content:"";position:absolute;bottom:-6px;left:50%;margin-left:-3px;width:6px;height:6px;border-radius:50%;background:#fde047;opacity:0;}
+  .nozzle.hot::after{opacity:1;box-shadow:0 0 8px #f97316;}
+  .shell-box{position:relative;width:104px;height:118px;margin-bottom:12px;z-index:2;display:flex;align-items:flex-end;justify-content:center;}
+  .shell-mask{position:relative;width:104px;height:118px;display:flex;align-items:flex-end;justify-content:center;clip-path:inset(100% 0 0 0);}
+  .s-ball,.s-cap,.s-capy{width:96px;height:96px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;}
+  .s-ball{background:repeating-linear-gradient(0deg,rgba(255,255,255,.16) 0 2px,transparent 2px 5px),linear-gradient(180deg,#ef4444 0%,#ef4444 46%,#1e293b 46%,#1e293b 54%,#fff 54%,#fff 100%);border:4px solid #1e293b;}
+  .s-cap{background:repeating-linear-gradient(0deg,rgba(255,255,255,.16) 0 2px,transparent 2px 5px),radial-gradient(circle at 35% 30%,#7dd3fc,#0092dd 65%,#0369a1);border:4px solid #e2e8f0;}
+  .s-capy{background:repeating-linear-gradient(0deg,rgba(255,255,255,.14) 0 2px,transparent 2px 5px),radial-gradient(circle at 38% 35%,#e7b98a,#c69362 72%,#9a6b40);border:4px solid #8d6138;}
+  .ear{position:absolute;top:-10px;width:22px;height:22px;border-radius:50%;background:#b58050;border:3px solid #8d6138;z-index:-1;}
+  .ear.l{left:4px;}.ear.r{right:4px;}
+  .orange{position:absolute;top:-20px;left:50%;transform:translateX(-50%);width:24px;height:18px;border-radius:50%;background:#f97316;border:2px solid #c2410c;}
+  .hole{width:48px;height:48px;border-radius:50%;background:#0f172a;border:3px solid rgba(255,255,255,.78);}
+  .pbar{width:196px;height:7px;border-radius:999px;background:#e2e8f0;overflow:hidden;margin-top:7px;}
+  .pfill{height:100%;width:0%;background:#f59e0b;transition:width .06s linear;}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="head">
+    <div class="kicker">TRY IT NOW · 互動體驗室</div>
+    <div class="title">點分頁搶先玩：設計 APP、做音樂、印外殼！</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="app" type="button">① 設計 APP</button>
+    <button class="tab" data-tab="music" type="button">② 創作音樂 ♪</button>
+    <button class="tab" data-tab="shell" type="button">③ 3D 列印外殼</button>
+  </div>
+
+  <!-- Tab 1: Interactive Playable APPs -->
+  <div class="panel active" id="panel-app">
+    <div class="left">
+      <button class="opt sel-blue" data-app="dice" type="button"><span class="badge" style="background:#fef3c7;color:#b45309;">提示詞 1</span>搖晃就擲「幸運骰子」</button>
+      <button class="opt" data-app="bubble" type="button"><span class="badge" style="background:#d1fae5;color:#047857;">提示詞 2</span>吹氣變大「聲波泡泡」</button>
+      <button class="opt" data-app="timer" type="button"><span class="badge" style="background:#e0f2fe;color:#0369a1;">提示詞 3</span>倒數提醒「專注計時器」</button>
+      <div class="promptbox">
+        <div class="plabel">▸ AI 提示詞輸入中…</div>
+        <span id="app-prompt"></span><span class="cursor"></span>
+      </div>
+    </div>
+    <div class="right">
+      <div class="puck" id="app-puck" title="點我互動！">
+        <div class="screen" id="app-screen"></div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">
+        <button class="mini-btn" id="app-action" type="button">點我擲骰子</button>
+        <button class="mini-btn" id="app-action2" type="button" hidden style="background:#64748b;">試聽鈴聲</button>
+      </div>
+      <div class="hint" id="app-hint">點擊螢幕或按鈕就能試玩（含音效）</div>
+    </div>
+  </div>
+
+  <!-- Tab 2: Playable Music Creator -->
+  <div class="panel" id="panel-music">
+    <div class="left">
+      <button class="opt sel-pink" data-music="1" type="button"><span class="badge" style="background:#ffe4e6;color:#be123c;">曲風 1</span>輕快可愛「早安電波派對」</button>
+      <button class="opt" data-music="2" type="button"><span class="badge" style="background:#d1fae5;color:#047857;">曲風 2</span>溫柔療癒「溫泉雲朵晚安」</button>
+      <button class="opt" data-music="3" type="button"><span class="badge" style="background:#e0f2fe;color:#0369a1;">曲風 3</span>熱血冒險「星際冒險出發」</button>
+      <div class="promptbox">
+        <div class="plabel" style="color:#fda4af;">♪ AI 音樂提示詞輸入中…</div>
+        <span id="music-prompt"></span><span class="cursor"></span>
+      </div>
+    </div>
+    <div class="right pink">
+      <div class="puck pink" id="music-puck">
+        <div class="screen">
+          <div class="vinyl" id="vinyl" style="background:conic-gradient(#ff5c8a,#fbbf24,#fb7185,#ff5c8a);"><div class="vcore"></div></div>
+          <div id="music-name" style="font-size:14px;font-weight:900;color:#fde047;">早安電波派對</div>
+          <div class="bars" id="bars"><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>
+        </div>
+      </div>
+      <button class="mini-btn pink" id="music-play" type="button">▶ 播放試聽</button>
+      <div class="hint" style="color:#be123c;">可透過 USB 直接灌入寵物機播放！</div>
+    </div>
+  </div>
+
+  <!-- Tab 3: Synced Layer-by-Layer 3D Printer -->
+  <div class="panel" id="panel-shell">
+    <div class="left">
+      <button class="opt sel-amber" data-shell="ball" type="button"><span class="badge" style="background:#fee2e2;color:#b91c1c;">外殼 1</span>經典紅白「精靈球」</button>
+      <button class="opt" data-shell="cap" type="button"><span class="badge" style="background:#e0f2fe;color:#0369a1;">外殼 2</span>科技圓環「太空艙」</button>
+      <button class="opt" data-shell="capy" type="button"><span class="badge" style="background:#fef3c7;color:#92400e;">外殼 3</span>療癒萌耳「卡皮巴拉」</button>
+      <div class="promptbox">
+        <div class="plabel" style="color:#fde047;">▸ X-MAKER JOY AI 準備列印…</div>
+        <span id="shell-prompt"></span><span class="cursor"></span>
+      </div>
+    </div>
+    <div class="right amber">
+      <div class="printer">
+        <div class="ptop"><span><span class="pdot"></span>X-MAKER JOY AI</span><span id="print-pct">0%</span></div>
+        <div class="chamber">
+          <div class="gantry" id="gantry"><div class="nozzle" id="nozzle"></div></div>
+          <div class="shell-box">
+            <div class="shell-mask" id="shell-mask">
+              <div class="s-ball" id="shell-art"><div class="hole"></div></div>
+            </div>
+          </div>
+          <div class="bed"></div>
+        </div>
+      </div>
+      <div class="pbar"><div class="pfill" id="pfill"></div></div>
+      <button class="mini-btn amber" id="reprint-btn" type="button">↻ 重新逐層列印</button>
+      <div class="hint" style="color:#b45309;">保留萬用卡座，隨時印出新外殼替換！</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  let audioCtx = null;
+  function ac() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+  function tone(freq, dur, type = 'sine', gain = 0.16, when = 0, freqEnd = null) {
+    const ctx = ac(), t = ctx.currentTime + when;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (freqEnd) o.frequency.exponentialRampToValueAtTime(freqEnd, t + dur);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.exponentialRampToValueAtTime(gain, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  function playDiceRoll() {
+    for (let i = 0; i < 6; i++) tone(480 + (i * 95) % 240, 0.055, 'triangle', 0.18, i * 0.075);
+  }
+  function playDiceLand() {
+    tone(783.99, 0.14, 'triangle', 0.2, 0);
+    tone(1046.5, 0.24, 'triangle', 0.22, 0.11);
+  }
+  function playPop() {
+    tone(420, 0.12, 'sine', 0.22, 0, 980);
+    tone(1200, 0.07, 'triangle', 0.16, 0.04, 300);
+  }
+  function playAlarm() {
+    [659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.22, 'triangle', 0.2, i * 0.2));
+  }
+
+  // Typewriter helper
+  const timers = {};
+  function typeText(el, text, key) {
+    clearInterval(timers[key]);
+    el.textContent = '';
+    let i = 0;
+    timers[key] = setInterval(() => {
+      el.textContent += text[i++] || '';
+      if (i >= text.length) clearInterval(timers[key]);
+    }, 42);
+  }
+
+  // Music player engine (loops smoothly)
+  const SONGS = {
+    1: {
+      name: '早安電波派對',
+      color: '#fde047',
+      bg: 'conic-gradient(#ff5c8a,#fbbf24,#fb7185,#ff5c8a)',
+      bar: '#fde047',
+      prompt: '寫一首活潑可愛、適合早安出門的流行舞曲！',
+      tempo: 170,
+      wave: 'triangle',
+      gain: 0.17,
+      melody: [523.25,659.25,783.99,1046.5,783.99,880,659.25,783.99,523.25,659.25,783.99,1046.5,987.77,880,783.99,659.25],
+      bass: [130.81,0,196,0,146.83,0,196,0,130.81,0,164.81,0,196,0,130.81,0]
+    },
+    2: {
+      name: '溫泉雲朵晚安',
+      color: '#6ee7b7',
+      bg: 'conic-gradient(#34d399,#38bdf8,#6ee7b7,#34d399)',
+      bar: '#6ee7b7',
+      prompt: '寫一首溫柔療癒、陪水豚泡溫泉的晚安曲！',
+      tempo: 300,
+      wave: 'sine',
+      gain: 0.16,
+      melody: [392,440,523.25,659.25,523.25,440,392,0,392,523.25,587.33,659.25,587.33,523.25,392,0],
+      bass: [196,0,0,0,164.81,0,0,0,174.61,0,0,0,130.81,0,0,0]
+    },
+    3: {
+      name: '星際冒險出發',
+      color: '#7dd3fc',
+      bg: 'conic-gradient(#38bdf8,#818cf8,#0092dd,#38bdf8)',
+      bar: '#7dd3fc',
+      prompt: '寫一首熱血冒險、飛去太空找星星的遊戲曲！',
+      tempo: 155,
+      wave: 'square',
+      gain: 0.08,
+      melody: [329.63,392,493.88,659.25,587.33,659.25,783.99,659.25,493.88,659.25,987.77,783.99,659.25,493.88,659.25,0],
+      bass: [164.81,164.81,196,196,220,220,196,196,164.81,164.81,146.83,146.83,130.81,196,164.81,0]
+    }
+  };
+  let curSong = 1, songTimer = null, songStep = 0;
+  function stopMusic() {
+    clearInterval(songTimer); songTimer = null;
+    document.getElementById('vinyl').classList.remove('spin');
+    document.getElementById('bars').classList.remove('on');
+    document.getElementById('music-play').textContent = '▶ 播放試聽';
+  }
+  function startMusic() {
+    stopMusic();
+    const s = SONGS[curSong];
+    songStep = 0;
+    document.getElementById('vinyl').classList.add('spin');
+    document.getElementById('bars').classList.add('on');
+    document.getElementById('music-play').textContent = '⏸ 停止試聽';
+    const playStep = () => {
+      const idx = songStep % s.melody.length;
+      const m = s.melody[idx], b = s.bass[idx];
+      if (m) tone(m, s.tempo * 0.00095, s.wave, s.gain);
+      if (b) tone(b, s.tempo * 0.0014, 'triangle', 0.1);
+      songStep++;
+    };
+    playStep();
+    songTimer = setInterval(playStep, s.tempo);
+  }
+  function selectMusic(id, autoPlay) {
+    curSong = id;
+    const s = SONGS[id];
+    document.querySelectorAll('[data-music]').forEach(btn => btn.classList.toggle('sel-pink', Number(btn.dataset.music) === id));
+    document.getElementById('vinyl').style.background = s.bg;
+    const nm = document.getElementById('music-name');
+    nm.textContent = s.name; nm.style.color = s.color;
+    document.querySelectorAll('#bars .bar').forEach(b => b.style.background = s.bar);
+    typeText(document.getElementById('music-prompt'), s.prompt, 'music');
+    if (autoPlay) startMusic();
+  }
+  document.querySelectorAll('[data-music]').forEach(btn => btn.addEventListener('click', () => selectMusic(Number(btn.dataset.music), true)));
+  document.getElementById('music-play').addEventListener('click', () => songTimer ? stopMusic() : startMusic());
+  document.getElementById('music-puck').addEventListener('click', () => songTimer ? stopMusic() : startMusic());
+
+  // Tab 1: Interactive APPs
+  const PIP_MAP = {
+    1: [4],
+    2: [0,8],
+    3: [0,4,8],
+    4: [0,2,6,8],
+    5: [0,2,4,6,8],
+    6: [0,2,3,5,6,8]
+  };
+  let curApp = 'dice', diceVal = 5, diceRolling = false;
+  let bubbleScale = 1, bubbleSize = 1;
+  let timerSec = 300, timerInt = null;
+  const appScreen = document.getElementById('app-screen');
+  const appBtn = document.getElementById('app-action');
+  const appBtn2 = document.getElementById('app-action2');
+  const appHint = document.getElementById('app-hint');
+
+  function stopAppTimer() { clearInterval(timerInt); timerInt = null; }
+  function renderDice(val, rolling = false) {
+    const on = PIP_MAP[val] || PIP_MAP[5];
+    let pips = '';
+    for (let i = 0; i < 9; i++) pips += `<span class="pip${on.includes(i) ? ' on' : ''}"></span>`;
+    appScreen.innerHTML = `<div style="font-size:13px;color:#fde047;font-weight:800;">幸運骰子</div><div class="die${rolling ? ' roll' : ''}">${pips}</div><div style="font-size:12px;color:#e2e8f0;font-weight:700;">${rolling ? '滾動中…' : `擲出 ${val} 點！`}</div>`;
+  }
+  function renderBubble() {
+    appScreen.innerHTML = `<div style="font-size:13px;color:#6ee7b7;font-weight:800;position:absolute;top:18px;">聲波泡泡</div><div class="bubble" id="bub" style="transform:scale(${bubbleScale});"></div><div style="font-size:11px;color:#e2e8f0;position:absolute;bottom:18px;">${bubbleScale >= 1.9 ? '哇！破掉囉！' : `大小 ${Math.round(bubbleScale * 100)}%`}</div>`;
+  }
+  function renderTimer() {
+    const m = String(Math.floor(timerSec / 60)).padStart(2, '0');
+    const s = String(timerSec % 60).padStart(2, '0');
+    const pct = Math.round((timerSec / 300) * 100);
+    appScreen.innerHTML = `<div style="font-size:13px;color:#7dd3fc;font-weight:800;">專注計時器</div><div class="timer-ring" style="--pct:${pct}%;"><div class="timer-in">${m}:${s}</div></div><div style="font-size:11px;color:#e2e8f0;">${timerInt ? '倒數中…' : (timerSec === 0 ? '時間到！' : '點擊開始')}</div>`;
+  }
+  function burstSparks() {
+    for (let i = 0; i < 10; i++) {
+      const sp = document.createElement('span');
+      sp.className = 'spark';
+      const ang = (Math.PI * 2 * i) / 10;
+      sp.style.left = '50%'; sp.style.top = '50%';
+      sp.style.background = i % 2 ? '#6ee7b7' : '#fde047';
+      sp.style.setProperty('--tx', `${Math.cos(ang) * 62}px`);
+      sp.style.setProperty('--ty', `${Math.sin(ang) * 62}px`);
+      appScreen.appendChild(sp);
+      setTimeout(() => sp.remove(), 580);
+    }
+  }
+  function runAppAction() {
+    if (curApp === 'dice') {
+      if (diceRolling) return;
+      diceRolling = true;
+      playDiceRoll();
+      let n = 0;
+      const ri = setInterval(() => {
+        diceVal = 1 + Math.floor(Math.random() * 6);
+        renderDice(diceVal, true);
+        if (++n >= 7) {
+          clearInterval(ri);
+          diceRolling = false;
+          renderDice(diceVal, false);
+          playDiceLand();
+        }
+      }, 75);
+    } else if (curApp === 'bubble') {
+      bubbleScale += 0.28;
+      if (bubbleScale >= 2.05) {
+        playPop();
+        burstSparks();
+        bubbleScale = 0.85;
+        renderBubble();
+        setTimeout(() => { bubbleScale = 1; renderBubble(); }, 350);
+      } else {
+        tone(280 + bubbleScale * 180, 0.14, 'sine', 0.14, 0, 360 + bubbleScale * 220);
+        renderBubble();
+      }
+    } else if (curApp === 'timer') {
+      if (timerInt) {
+        stopAppTimer();
+        tone(520, 0.08, 'triangle', 0.12);
+        appBtn.textContent = '▶ 繼續倒數';
+      } else {
+        if (timerSec <= 0) timerSec = 300;
+        tone(660, 0.08, 'triangle', 0.14);
+        appBtn.textContent = '⏸ 暫停';
+        timerInt = setInterval(() => {
+          timerSec--;
+          if (timerSec <= 0) {
+            timerSec = 0; stopAppTimer(); playAlarm();
+            appBtn.textContent = '↻ 重新 5 分鐘';
+          }
+          renderTimer();
+        }, 1000);
+      }
+      renderTimer();
+    }
+  }
+  function selectApp(id) {
+    stopAppTimer();
+    curApp = id;
+    document.querySelectorAll('[data-app]').forEach(b => b.classList.toggle('sel-blue', b.dataset.app === id));
+    appBtn2.hidden = true;
+    if (id === 'dice') {
+      typeText(document.getElementById('app-prompt'), '搖晃就會擲的幸運骰子，要有木頭敲擊聲！', 'app');
+      appBtn.textContent = '🎲 點我擲骰子';
+      appHint.textContent = '點螢幕或按鈕真的能擲（含敲擊＋落地鈴）';
+      renderDice(diceVal, false);
+    } else if (id === 'bubble') {
+      bubbleScale = 1;
+      typeText(document.getElementById('app-prompt'), '對著吹氣會變大的聲波泡泡，破掉有水滴音！', 'app');
+      appBtn.textContent = '💨 吹一口氣';
+      appHint.textContent = '連點吹大泡泡，吹滿會「波」一聲破掉！';
+      renderBubble();
+    } else {
+      timerSec = 300;
+      typeText(document.getElementById('app-prompt'), '倒數 5 分鐘會溫和響鈴的專注計時器！', 'app');
+      appBtn.textContent = '▶ 開始倒數';
+      appBtn2.hidden = false;
+      appHint.textContent = '真的會倒數讀秒，也能直接試聽鬧鈴';
+      renderTimer();
+    }
+  }
+  document.querySelectorAll('[data-app]').forEach(b => b.addEventListener('click', () => selectApp(b.dataset.app)));
+  appBtn.addEventListener('click', runAppAction);
+  document.getElementById('app-puck').addEventListener('click', runAppAction);
+  appBtn2.addEventListener('click', playAlarm);
+
+  // Tab 3: Synced Layer-by-Layer 3D Printer (JS RAF = pixel-exact nozzle + clip-path!)
+  const SHELLS = {
+    ball: { cls: 's-ball', extra: '', prompt: '載入精靈球外殼模型，免螺絲旋轉卡合！' },
+    cap: { cls: 's-cap', extra: '', prompt: '載入太空艙圓環外殼，桌面／掛件通用！' },
+    capy: { cls: 's-capy', extra: '<span class="ear l"></span><span class="ear r"></span><span class="orange"></span>', prompt: '載入卡皮巴拉外殼＋小橘子配件！' }
+  };
+  let curShell = 'ball', printRaf = null, printStart = 0;
+  function runPrint() {
+    cancelAnimationFrame(printRaf);
+    const s = SHELLS[curShell];
+    const art = document.getElementById('shell-art');
+    art.className = s.cls;
+    art.innerHTML = s.extra + '<div class="hole"></div>';
+    const mask = document.getElementById('shell-mask');
+    const gantry = document.getElementById('gantry');
+    const nozzle = document.getElementById('nozzle');
+    const pctEl = document.getElementById('print-pct');
+    const pfill = document.getElementById('pfill');
+    nozzle.classList.add('hot');
+    printStart = performance.now();
+    const DUR = 3200;
+    function frame(now) {
+      const p = Math.min(1, (now - printStart) / DUR);
+      // Shell height fills bottom-up exactly underneath the nozzle!
+      const clipTop = (1 - p) * 100;
+      mask.style.clipPath = `inset(${clipTop}% 0 0 0)`;
+      gantry.style.bottom = `${12 + p * 118}px`;
+      const zig = p < 1 ? Math.sin(p * Math.PI * 22) * 34 : 0;
+      nozzle.style.transform = `translateX(${zig}px)`;
+      const pct = Math.round(p * 100);
+      pctEl.textContent = p >= 1 ? 'DONE ✓' : `${pct}%`;
+      pfill.style.width = `${pct}%`;
+      if (p < 1) {
+        printRaf = requestAnimationFrame(frame);
+      } else {
+        nozzle.classList.remove('hot');
+        try { tone(880, 0.14, 'triangle', 0.12); tone(1174.66, 0.22, 'triangle', 0.12, 0.1); } catch {}
+      }
+    }
+    printRaf = requestAnimationFrame(frame);
+  }
+  function selectShell(id) {
+    curShell = id;
+    document.querySelectorAll('[data-shell]').forEach(b => b.classList.toggle('sel-amber', b.dataset.shell === id));
+    typeText(document.getElementById('shell-prompt'), SHELLS[id].prompt, 'shell');
+    runPrint();
+  }
+  document.querySelectorAll('[data-shell]').forEach(b => b.addEventListener('click', () => selectShell(b.dataset.shell)));
+  document.getElementById('reprint-btn').addEventListener('click', runPrint);
+
+  // Main Tabs
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const id = tab.dataset.tab;
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === tab));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === `panel-${id}`));
+      if (id !== 'music') stopMusic();
+      if (id !== 'app') stopAppTimer();
+      if (id === 'shell') runPrint();
+    });
+  });
+
+  // Initialize default view silently (no autoplay before user tap)
+  selectApp('dice');
+  selectMusic(1, false);
+  typeText(document.getElementById('shell-prompt'), SHELLS.ball.prompt, 'shell');
+})();
+</script>
+</body>
+</html>
