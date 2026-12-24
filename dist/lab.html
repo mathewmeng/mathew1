@@ -7,7 +7,8 @@
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   html,body{margin:0;padding:0;overflow:hidden;font-family:'Noto Sans TC','Microsoft JhengHei',Arial,sans-serif;background:transparent;color:#1e293b;}
-  .card{background:#fff;border:2px solid #dbeafe;border-radius:22px;padding:14px 16px 14px;box-shadow:0 8px 22px rgba(0,146,221,.10);width:100%;max-width:100%;margin:0 auto;}
+  body{padding:2px 2px 10px;}
+  .card{background:#fff;border:2px solid #dbeafe;border-radius:22px;padding:14px 16px 14px;box-shadow:0 6px 18px rgba(0,146,221,.10);width:100%;max-width:100%;margin:0 auto;}
   .head{text-align:center;margin-bottom:10px;}
   .kicker{font-size:12px;font-weight:900;letter-spacing:.14em;color:#0092dd;}
   .title{font-size:20px;font-weight:900;color:#0f172a;margin-top:2px;}
@@ -29,7 +30,19 @@
   .opt.sel-pink{border-color:#ff5c8a;background:#fff1f2;color:#be123c;}
   .opt.sel-amber{border-color:#f59e0b;background:#fffbeb;color:#b45309;}
   .badge{flex:0 0 auto;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;}
-  .promptbox{background:#0f172a;color:#e2e8f0;border-radius:12px;padding:10px 13px;min-height:62px;font-size:13px;line-height:1.5;}
+  .promptbox{background:#0f172a;color:#e2e8f0;border-radius:12px;padding:10px 13px;min-height:66px;font-size:13px;line-height:1.5;border:2px solid transparent;transition:border-color .2s,box-shadow .2s;}
+  .promptbox.typing{border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.22);}
+  .promptbox.typing-pink{border-color:#fb7185;box-shadow:0 0 0 3px rgba(251,113,133,.22);}
+  .gen-wait{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;}
+  .gen-dots{display:flex;gap:5px;}
+  .gen-dots span{width:7px;height:7px;border-radius:50%;background:#38bdf8;animation:gpulse .9s infinite ease-in-out;}
+  .gen-dots span:nth-child(2){animation-delay:.18s;}
+  .gen-dots span:nth-child(3){animation-delay:.36s;}
+  .gen-dots.pink span{background:#fb7185;}
+  @keyframes gpulse{0%,80%,100%{transform:scale(.55);opacity:.35;}40%{transform:scale(1.1);opacity:1;}}
+  @keyframes revealPop{0%{transform:scale(.82);opacity:0;}65%{transform:scale(1.04);opacity:1;}100%{transform:scale(1);opacity:1;}}
+  .reveal-in{animation:revealPop .36s cubic-bezier(.22,1,.36,1);}
+  .mini-btn:disabled{opacity:.55;cursor:not-allowed;box-shadow:none;}
   .plabel{font-size:11px;font-weight:800;letter-spacing:.08em;color:#38bdf8;margin-bottom:3px;}
   .cursor{display:inline-block;width:2px;height:14px;background:#fde047;vertical-align:-2px;margin-left:2px;animation:blink .7s step-end infinite;}
   @keyframes blink{50%{opacity:0;}}
@@ -68,7 +81,7 @@
   .printer{width:196px;background:#f8fafc;border:3.5px solid #0092dd;border-radius:18px;padding:8px 10px 10px;box-shadow:0 10px 22px rgba(0,146,221,.18);}
   .ptop{display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:900;color:#0369a1;margin-bottom:6px;}
   .pdot{width:7px;height:7px;border-radius:50%;background:#10b981;display:inline-block;margin-right:4px;}
-  .chamber{height:152px;background:linear-gradient(180deg,#e0f2fe 0%,#f8fafc 74%,#cbd5e1 100%);border:2px solid #bfdbfe;border-radius:12px;position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;}
+  .chamber{height:138px;background:linear-gradient(180deg,#e0f2fe 0%,#f8fafc 74%,#cbd5e1 100%);border:2px solid #bfdbfe;border-radius:12px;position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;}
   .bed{position:absolute;bottom:0;left:0;right:0;height:12px;background:#334155;z-index:4;}
   .gantry{position:absolute;left:0;right:0;height:4px;background:#64748b;bottom:12px;z-index:5;}
   .nozzle{position:absolute;top:-5px;left:50%;width:18px;height:14px;margin-left:-9px;background:#f97316;border-radius:3px 3px 8px 8px;border:2px solid #fff;box-shadow:0 3px 8px rgba(249,115,22,.45);}
@@ -107,8 +120,8 @@
       <button class="opt sel-blue" data-app="dice" type="button"><span class="badge" style="background:#fef3c7;color:#b45309;">提示詞 1</span>搖晃就擲「幸運骰子」</button>
       <button class="opt" data-app="bubble" type="button"><span class="badge" style="background:#d1fae5;color:#047857;">提示詞 2</span>吹氣變大「聲波泡泡」</button>
       <button class="opt" data-app="timer" type="button"><span class="badge" style="background:#e0f2fe;color:#0369a1;">提示詞 3</span>倒數提醒「專注計時器」</button>
-      <div class="promptbox">
-        <div class="plabel">▸ AI 提示詞輸入中…</div>
+      <div class="promptbox" id="app-promptbox">
+        <div class="plabel" id="app-plabel">▸ AI 提示詞輸入中…</div>
         <span id="app-prompt"></span><span class="cursor"></span>
       </div>
     </div>
@@ -120,7 +133,7 @@
         <button class="mini-btn" id="app-action" type="button">點我擲骰子</button>
         <button class="mini-btn" id="app-action2" type="button" hidden style="background:#64748b;">試聽鈴聲</button>
       </div>
-      <div class="hint" id="app-hint">點擊螢幕或按鈕就能試玩（含音效）</div>
+      <div class="hint" id="app-hint">點螢幕或按鈕試玩（含音效）</div>
     </div>
   </div>
 
@@ -130,14 +143,14 @@
       <button class="opt sel-pink" data-music="1" type="button"><span class="badge" style="background:#ffe4e6;color:#be123c;">曲風 1</span>輕快可愛「早安電波派對」</button>
       <button class="opt" data-music="2" type="button"><span class="badge" style="background:#d1fae5;color:#047857;">曲風 2</span>溫柔療癒「溫泉雲朵晚安」</button>
       <button class="opt" data-music="3" type="button"><span class="badge" style="background:#e0f2fe;color:#0369a1;">曲風 3</span>熱血冒險「星際冒險出發」</button>
-      <div class="promptbox">
-        <div class="plabel" style="color:#fda4af;">♪ AI 音樂提示詞輸入中…</div>
+      <div class="promptbox" id="music-promptbox">
+        <div class="plabel" id="music-plabel" style="color:#fda4af;">♪ AI 音樂提示詞輸入中…</div>
         <span id="music-prompt"></span><span class="cursor"></span>
       </div>
     </div>
     <div class="right pink">
       <div class="puck pink" id="music-puck">
-        <div class="screen">
+        <div class="screen" id="music-screen">
           <div class="vinyl" id="vinyl" style="background:conic-gradient(#ff5c8a,#fbbf24,#fb7185,#ff5c8a);"><div class="vcore"></div></div>
           <div id="music-name" style="font-size:14px;font-weight:900;color:#fde047;">早安電波派對</div>
           <div class="bars" id="bars"><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>
@@ -209,16 +222,21 @@
     [659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.22, 'triangle', 0.2, i * 0.2));
   }
 
-  // Typewriter helper
+  // Typewriter helper (slower pacing so kids follow the prompt before reveal!)
   const timers = {};
-  function typeText(el, text, key) {
+  const revealTimers = {};
+  function typeText(el, text, key, onDone = null, speed = 90) {
     clearInterval(timers[key]);
+    clearTimeout(revealTimers[key]);
     el.textContent = '';
     let i = 0;
     timers[key] = setInterval(() => {
       el.textContent += text[i++] || '';
-      if (i >= text.length) clearInterval(timers[key]);
-    }, 42);
+      if (i >= text.length) {
+        clearInterval(timers[key]);
+        if (onDone) revealTimers[key] = setTimeout(onDone, 360);
+      }
+    }, speed);
   }
 
   // Music player engine (loops smoothly)
@@ -253,14 +271,28 @@
   audioEl.loop = true;
   audioEl.preload = 'auto';
   let songPlaying = false;
+  let musicReady = true;
+  const musicPromptBox = document.getElementById('music-promptbox');
+  const musicPLabel = document.getElementById('music-plabel');
+  const musicBtn = document.getElementById('music-play');
+  const musicScreen = document.getElementById('music-screen');
+  function renderMusicWait() {
+    musicScreen.innerHTML = '<div class="gen-wait"><div class="gen-dots pink"><span></span><span></span><span></span></div><div style="font-size:13px;font-weight:800;color:#fda4af;">正在輸入提示詞…</div><div style="font-size:11px;color:#94a3b8;">寫完馬上生成歌曲 ♪</div></div>';
+  }
+  function renderMusicDisc(s) {
+    musicScreen.innerHTML = `<div class="reveal-in" style="display:flex;flex-direction:column;align-items:center;"><div class="vinyl" id="vinyl" style="background:${s.bg};"><div class="vcore"></div></div><div id="music-name" style="font-size:14px;font-weight:900;color:${s.color};">${s.name}</div><div class="bars" id="bars"><span class="bar" style="background:${s.bar};"></span><span class="bar" style="background:${s.bar};"></span><span class="bar" style="background:${s.bar};"></span><span class="bar" style="background:${s.bar};"></span><span class="bar" style="background:${s.bar};"></span></div></div>`;
+  }
   function stopMusic() {
     songPlaying = false;
     try { audioEl.pause(); } catch {}
-    document.getElementById('vinyl').classList.remove('spin');
-    document.getElementById('bars').classList.remove('on');
-    document.getElementById('music-play').textContent = '▶ 播放試聽';
+    const v = document.getElementById('vinyl');
+    const b = document.getElementById('bars');
+    if (v) v.classList.remove('spin');
+    if (b) b.classList.remove('on');
+    if (musicReady) musicBtn.textContent = '▶ 播放試聽';
   }
   function startMusic() {
+    if (!musicReady) return;
     const s = SONGS[curSong];
     if (audioEl.getAttribute('data-src') !== s.src) {
       audioEl.src = s.src;
@@ -268,24 +300,47 @@
     }
     audioEl.currentTime = 0;
     songPlaying = true;
-    document.getElementById('vinyl').classList.add('spin');
-    document.getElementById('bars').classList.add('on');
-    document.getElementById('music-play').textContent = '⏸ 停止試聽';
+    const v = document.getElementById('vinyl');
+    const b = document.getElementById('bars');
+    if (v) v.classList.add('spin');
+    if (b) b.classList.add('on');
+    musicBtn.textContent = '⏸ 停止試聽';
     audioEl.play().catch(() => {});
   }
-  function selectMusic(id, autoPlay) {
+  function selectMusic(id, autoPlay, animate = true) {
     curSong = id;
     const s = SONGS[id];
+    stopMusic();
     document.querySelectorAll('[data-music]').forEach(btn => btn.classList.toggle('sel-pink', Number(btn.dataset.music) === id));
-    document.getElementById('vinyl').style.background = s.bg;
-    const nm = document.getElementById('music-name');
-    nm.textContent = s.name; nm.style.color = s.color;
-    document.querySelectorAll('#bars .bar').forEach(b => b.style.background = s.bar);
-    typeText(document.getElementById('music-prompt'), s.prompt, 'music');
-    if (autoPlay) startMusic();
+    if (!animate) {
+      musicReady = true;
+      musicPromptBox.classList.remove('typing-pink');
+      musicPLabel.textContent = '♪ AI 音樂提示詞完成 ✓';
+      document.getElementById('music-prompt').textContent = s.prompt;
+      renderMusicDisc(s);
+      musicBtn.disabled = false;
+      musicBtn.textContent = '▶ 播放試聽';
+      if (autoPlay) startMusic();
+      return;
+    }
+    musicReady = false;
+    musicBtn.disabled = true;
+    musicBtn.textContent = '⏳ 生成音樂中…';
+    musicPromptBox.classList.add('typing-pink');
+    musicPLabel.textContent = '♪ AI 音樂提示詞輸入中…';
+    renderMusicWait();
+    typeText(document.getElementById('music-prompt'), s.prompt, 'music', () => {
+      musicReady = true;
+      musicPromptBox.classList.remove('typing-pink');
+      musicPLabel.textContent = '♪ 歌曲生成完成 ✓';
+      renderMusicDisc(s);
+      musicBtn.disabled = false;
+      musicBtn.textContent = '▶ 播放試聽';
+      if (autoPlay) startMusic();
+    }, 90);
   }
-  document.querySelectorAll('[data-music]').forEach(btn => btn.addEventListener('click', () => selectMusic(Number(btn.dataset.music), true)));
-  document.getElementById('music-play').addEventListener('click', () => songPlaying ? stopMusic() : startMusic());
+  document.querySelectorAll('[data-music]').forEach(btn => btn.addEventListener('click', () => selectMusic(Number(btn.dataset.music), true, true)));
+  musicBtn.addEventListener('click', () => songPlaying ? stopMusic() : startMusic());
   document.getElementById('music-puck').addEventListener('click', () => songPlaying ? stopMusic() : startMusic());
 
   // Tab 1: Interactive APPs
@@ -297,13 +352,18 @@
     5: [0,2,4,6,8],
     6: [0,2,3,5,6,8]
   };
-  let curApp = 'dice', diceVal = 5, diceRolling = false;
+  let curApp = 'dice', diceVal = 5, diceRolling = false, appReady = true;
   let bubbleScale = 1, bubbleSize = 1;
   let timerSec = 300, timerInt = null;
   const appScreen = document.getElementById('app-screen');
   const appBtn = document.getElementById('app-action');
   const appBtn2 = document.getElementById('app-action2');
   const appHint = document.getElementById('app-hint');
+  const appPromptBox = document.getElementById('app-promptbox');
+  const appPLabel = document.getElementById('app-plabel');
+  function renderAppWait() {
+    appScreen.innerHTML = '<div class="gen-wait"><div class="gen-dots"><span></span><span></span><span></span></div><div style="font-size:13px;font-weight:800;color:#7dd3fc;">正在輸入提示詞…</div><div style="font-size:11px;color:#94a3b8;">寫完馬上生成 APP！</div></div>';
+  }
 
   function stopAppTimer() { clearInterval(timerInt); timerInt = null; }
   function renderDice(val, rolling = false) {
@@ -335,6 +395,7 @@
     }
   }
   function runAppAction() {
+    if (!appReady) return;
     if (curApp === 'dice') {
       if (diceRolling) return;
       diceRolling = true;
@@ -383,32 +444,49 @@
       renderTimer();
     }
   }
-  function selectApp(id) {
+  function selectApp(id, animate = true) {
     stopAppTimer();
     curApp = id;
     document.querySelectorAll('[data-app]').forEach(b => b.classList.toggle('sel-blue', b.dataset.app === id));
     appBtn2.hidden = true;
-    if (id === 'dice') {
-      typeText(document.getElementById('app-prompt'), '搖晃就會擲的幸運骰子，要有木頭敲擊聲！', 'app');
-      appBtn.textContent = '🎲 點我擲骰子';
-      appHint.textContent = '點螢幕或按鈕真的能擲（含敲擊＋落地鈴）';
-      renderDice(diceVal, false);
-    } else if (id === 'bubble') {
-      bubbleScale = 1;
-      typeText(document.getElementById('app-prompt'), '對著吹氣會變大的聲波泡泡，破掉有水滴音！', 'app');
-      appBtn.textContent = '💨 吹一口氣';
-      appHint.textContent = '連點吹大泡泡，吹滿會「波」一聲破掉！';
-      renderBubble();
-    } else {
-      timerSec = 300;
-      typeText(document.getElementById('app-prompt'), '倒數 5 分鐘會溫和響鈴的專注計時器！', 'app');
-      appBtn.textContent = '▶ 開始倒數';
-      appBtn2.hidden = false;
-      appHint.textContent = '真的會倒數讀秒，也能直接試聽鬧鈴';
-      renderTimer();
+    const cfg = id === 'dice'
+      ? { prompt: '搖晃就會擲的幸運骰子，要有木頭敲擊聲！', btn: '🎲 點我擲骰子', hint: '點螢幕或按鈕試玩（含敲擊音）', show: () => renderDice(diceVal, false) }
+      : id === 'bubble'
+        ? { prompt: '對著吹氣會變大的聲波泡泡，破掉有水滴音！', btn: '💨 吹一口氣', hint: '連點吹大，吹滿會「波」破掉！', show: () => { bubbleScale = 1; renderBubble(); } }
+        : { prompt: '倒數 5 分鐘會溫和響鈴的專注計時器！', btn: '▶ 開始倒數', hint: '可倒數讀秒，也能試聽鬧鈴', show: () => { timerSec = 300; appBtn2.hidden = false; renderTimer(); } };
+
+    if (!animate) {
+      appReady = true;
+      appPromptBox.classList.remove('typing');
+      appPLabel.textContent = '▸ AI 設計完成 ✓';
+      document.getElementById('app-prompt').textContent = cfg.prompt;
+      appBtn.disabled = false;
+      appBtn.textContent = cfg.btn;
+      appHint.textContent = cfg.hint;
+      cfg.show();
+      return;
     }
+
+    appReady = false;
+    appBtn.disabled = true;
+    appBtn.textContent = '⏳ 生成 APP 中…';
+    appHint.textContent = '先看左邊 AI 提示詞輸入完成…';
+    appPromptBox.classList.add('typing');
+    appPLabel.textContent = '▸ AI 提示詞輸入中…';
+    renderAppWait();
+    typeText(document.getElementById('app-prompt'), cfg.prompt, 'app', () => {
+      appReady = true;
+      appPromptBox.classList.remove('typing');
+      appPLabel.textContent = '▸ AI 設計完成 ✓';
+      appBtn.disabled = false;
+      appBtn.textContent = cfg.btn;
+      appHint.textContent = cfg.hint;
+      cfg.show();
+      if (appScreen.firstElementChild) appScreen.firstElementChild.classList.add('reveal-in');
+      try { tone(783.99, 0.08, 'triangle', 0.12); tone(1046.5, 0.12, 'triangle', 0.12, 0.07); } catch {}
+    }, 90);
   }
-  document.querySelectorAll('[data-app]').forEach(b => b.addEventListener('click', () => selectApp(b.dataset.app)));
+  document.querySelectorAll('[data-app]').forEach(b => b.addEventListener('click', () => selectApp(b.dataset.app, true)));
   appBtn.addEventListener('click', runAppAction);
   document.getElementById('app-puck').addEventListener('click', runAppAction);
   appBtn2.addEventListener('click', playAlarm);
@@ -439,7 +517,7 @@
       // Shell height fills bottom-up exactly underneath the nozzle!
       const clipTop = (1 - p) * 100;
       mask.style.clipPath = `inset(${clipTop}% 0 0 0)`;
-      gantry.style.bottom = `${12 + p * 118}px`;
+      gantry.style.bottom = `${12 + p * 108}px`;
       const zig = p < 1 ? Math.sin(p * Math.PI * 22) * 34 : 0;
       nozzle.style.transform = `translateX(${zig}px)`;
       const pct = Math.round(p * 100);
@@ -474,9 +552,9 @@
     });
   });
 
-  // Initialize default view silently (no autoplay before user tap)
-  selectApp('dice');
-  selectMusic(1, false);
+  // Initialize default view silently (type slow on click, ready on load)
+  selectApp('dice', false);
+  selectMusic(1, false, false);
 })();
 </script>
 </body>
