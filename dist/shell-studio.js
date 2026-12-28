@@ -673,26 +673,29 @@ export function initShellStudio() {
 
   const MOUNT_NAMES = { desktop: "桌面版後蓋", bag: "背包掛件後蓋" };
 
-  function renderPartButtons(container, parts) {
+  function renderPartButtons(container, parts, isShared = false) {
     if (!container) return;
+    const badge = isShared
+      ? `<span style="margin-left:0.25rem;padding:0.08rem 0.38rem;border-radius:999px;background:#e0f2fe;color:#0369a1;font-size:0.7rem;font-weight:800;">共用</span>`
+      : "";
     container.innerHTML = parts.map((part) => (
       `<a class="button secondary" href="./shells/${part.file}" download="${part.file}">` +
       `<span style="width:12px;height:12px;border-radius:50%;background:${part.dot};border:1.5px solid ${part.border};flex-shrink:0;" aria-hidden="true"></span>` +
-      `${part.name}</a>`
+      `${part.name}${badge}</a>`
     )).join("");
   }
 
   function updateSpecText() {
     const info = FRONT_STYLES[state.style];
     if (specLabel) specLabel.textContent = info ? `${info.label} · ${MOUNT_NAMES[state.mount]}` : MOUNT_NAMES[state.mount];
-    renderPartButtons(document.querySelector("#shell-shared-downloads"), SHARED_REAR_CORES[state.mount] || []);
+    renderPartButtons(document.querySelector("#shell-shared-downloads"), SHARED_REAR_CORES[state.mount] || [], true);
     const orderEl = document.querySelector("#shell-assembly-order");
     const dlList = document.querySelector("#shell-download-list");
     const readmeLink = document.querySelector("#shell-readme-link");
     if (info) {
       if (orderEl) orderEl.innerHTML = info.order;
       if (readmeLink) { readmeLink.href = info.readme; readmeLink.setAttribute("download", info.readmeName); readmeLink.hidden = false; }
-      renderPartButtons(dlList, info.parts);
+      renderPartButtons(dlList, info.parts, false);
     }
   }
 

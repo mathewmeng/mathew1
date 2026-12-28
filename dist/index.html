@@ -14,7 +14,7 @@
   <script type="module" src="./app.js?v=2.83.0"></script>
   <script type="module" src="./hero-toy.js?v=2.83.0"></script>
   <script type="module" src="./game-library.js?v=2.83.0"></script>
-  <script type="module" src="./shell-studio.js?v=2.84.0"></script>
+  <script type="module" src="./shell-studio.js?v=2.85.0"></script>
   <script type="module" src="./music-tool.js?v=2.83.0"></script>
 </head>
 <body>
@@ -496,23 +496,18 @@
           <p class="studio-live-spec" id="shell-live-spec" role="status">精靈球桌面殼</p>
         </div>
 
-        <!-- Right: Shared Rear Core + Interchangeable Front Faceplate + Screen Pet Preview -->
+        <!-- Right: 1. Mount -> 2. Style -> 3. Pet Preview -> 4. All Print Files (grouped with Shared labels) -->
         <div class="studio-controls">
           <div class="control-group">
-            <span class="control-label">1. 選擇共用後蓋（所有造型通用）</span>
-            <div class="segmented" role="group" aria-label="共用後蓋型態">
-              <button type="button" data-shell-mount="desktop" aria-pressed="true">桌面版後蓋</button>
-              <button type="button" data-shell-mount="bag" aria-pressed="false">背包掛件後蓋</button>
-            </div>
-            <div class="download-actions" id="shell-shared-downloads" style="margin-top:0.5rem;">
-              <a class="button secondary" href="./shells/萬用卡座.stl" download="萬用卡座.stl"><span style="width:12px;height:12px;border-radius:50%;background:#e2e8f0;border:1.5px solid #94a3b8;flex-shrink:0;" aria-hidden="true"></span>萬用卡座</a>
-              <a class="button secondary" href="./shells/精靈球-後殼.stl" download="精靈球-後殼.stl"><span style="width:12px;height:12px;border-radius:50%;background:#ffffff;border:1.5px solid #94a3b8;flex-shrink:0;" aria-hidden="true"></span>桌面後殼</a>
-              <a class="button secondary" href="./shells/精靈球-底座.stl" download="精靈球-底座.stl"><span style="width:12px;height:12px;border-radius:50%;background:#1e293b;border:1.5px solid #0f172a;flex-shrink:0;" aria-hidden="true"></span>桌面底座</a>
+            <span class="control-label">1. 選擇型態</span>
+            <div class="segmented" role="group" aria-label="外殼型態">
+              <button type="button" data-shell-mount="desktop" aria-pressed="true">桌面版</button>
+              <button type="button" data-shell-mount="bag" aria-pressed="false">背包掛件</button>
             </div>
           </div>
 
           <div class="control-group">
-            <span class="control-label">2. 選擇前蓋造型（依款式換裝）</span>
+            <span class="control-label">2. 選擇造型</span>
             <div class="segmented" role="group" aria-label="前蓋造型" style="flex-wrap:wrap">
               <button type="button" data-shell-style="pokeball" aria-pressed="true">精靈球</button>
               <button type="button" data-shell-style="capsule" aria-pressed="false">太空艙</button>
@@ -534,11 +529,18 @@
           </p>
 
           <div class="studio-downloads">
-            <span class="control-label">4. 下載此款前蓋與飾片（圓點為建議列印顏色）</span>
+            <span class="control-label">4. 下載要列印的檔案（圓點為建議列印顏色）</span>
+            <div style="font-size:0.78rem;font-weight:700;color:var(--ink-muted);margin:0.15rem 0 0.35rem;">此款前蓋與飾片（換造型時重印）</div>
             <div class="download-actions" id="shell-download-list">
               <a class="button secondary" href="./shells/精靈球-前框.stl" download="精靈球-前框.stl"><span style="width:12px;height:12px;border-radius:50%;background:#1e293b;border:1.5px solid #0f172a;flex-shrink:0;" aria-hidden="true"></span>精靈球-前框</a>
               <a class="button secondary" href="./shells/精靈球-紅飾片.stl" download="精靈球-紅飾片.stl"><span style="width:12px;height:12px;border-radius:50%;background:#ef4444;border:1.5px solid #b91c1c;flex-shrink:0;" aria-hidden="true"></span>精靈球-紅飾片</a>
               <a class="button secondary" href="./shells/精靈球-白飾片.stl" download="精靈球-白飾片.stl"><span style="width:12px;height:12px;border-radius:50%;background:#ffffff;border:1.5px solid #94a3b8;flex-shrink:0;" aria-hidden="true"></span>精靈球-白飾片</a>
+            </div>
+            <div style="font-size:0.78rem;font-weight:700;color:#0369a1;margin:0.65rem 0 0.35rem;">共用零件（已印過可繼續沿用）</div>
+            <div class="download-actions" id="shell-shared-downloads">
+              <a class="button secondary" href="./shells/萬用卡座.stl" download="萬用卡座.stl"><span style="width:12px;height:12px;border-radius:50%;background:#e2e8f0;border:1.5px solid #94a3b8;flex-shrink:0;" aria-hidden="true"></span>萬用卡座<span style="margin-left:0.25rem;padding:0.08rem 0.38rem;border-radius:999px;background:#e0f2fe;color:#0369a1;font-size:0.7rem;font-weight:800;">共用</span></a>
+              <a class="button secondary" href="./shells/精靈球-後殼.stl" download="精靈球-後殼.stl"><span style="width:12px;height:12px;border-radius:50%;background:#ffffff;border:1.5px solid #94a3b8;flex-shrink:0;" aria-hidden="true"></span>桌面後殼<span style="margin-left:0.25rem;padding:0.08rem 0.38rem;border-radius:999px;background:#e0f2fe;color:#0369a1;font-size:0.7rem;font-weight:800;">共用</span></a>
+              <a class="button secondary" href="./shells/精靈球-底座.stl" download="精靈球-底座.stl"><span style="width:12px;height:12px;border-radius:50%;background:#1e293b;border:1.5px solid #0f172a;flex-shrink:0;" aria-hidden="true"></span>桌面底座<span style="margin-left:0.25rem;padding:0.08rem 0.38rem;border-radius:999px;background:#e0f2fe;color:#0369a1;font-size:0.7rem;font-weight:800;">共用</span></a>
             </div>
             <div style="margin-top:0.55rem;">
               <a class="text-link" id="shell-readme-link" href="./shells/精靈球-說明.txt" download="精靈球-說明.txt">下載此款裝配說明</a>
