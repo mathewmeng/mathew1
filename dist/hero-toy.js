@@ -2395,11 +2395,9 @@ function initBentoPersonas() {
   const quoteEl = document.querySelector("#bento-persona-quote");
   if (!wrap || !roleEl || !quoteEl) return;
   const personas = {
-    "shiba-astro": { role: "星際柴犬 · 太空探索家", quote: "「汪！太空頭盔訊號滿格，今天想一起探索哪個宇宙冷知識？」" },
-    "mint-dino": { role: "薄荷恐龍 · 元氣小恐龍", quote: "「嗷嗚～別怕難題！一起像小恐龍一樣大步向前挑戰吧！」" },
-    "cloud-capy": { role: "雲朵水豚 · 療癒系大師", quote: "「慢慢來～頭頂小橘子穩穩的，深呼吸一口氣我陪你放鬆。」" },
-    "berry-mochi": { role: "草莓麻糬貓 · 軟萌甜心", quote: "「喵嗚～摸摸頭就能補充今日份甜度，寫作業也不孤單喔！」" },
-    "pixel-sprite": { role: "像素精靈 · 8-bit 街機魂", quote: "「BEEP! 8-bit 能量 100%，偵測到高能玩家，準備好闖關了嗎？」" },
+    "pudding": { role: "布丁電鼠 · 元氣放電小可愛", quote: "「皮卡滋！電力 100%！今天想聽我唱歌、擲骰子，還是跟我聊聊新點子？」" },
+    "cloud-capy": { role: "卡皮巴拉 · 療癒系大師", quote: "「慢慢來～頭頂小橘子穩穩的，深呼吸一口氣我陪你一起放鬆。」" },
+    "robot": { role: "經典機器人 · 聰明小夥伴", quote: "「嗶嗶！AI 系統就緒，想幫自己設計新遊戲還是新外殼？隨時開始！」" },
   };
   const chips = wrap.querySelectorAll("[data-persona]");
   chips.forEach((chip) => {
