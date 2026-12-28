@@ -3,56 +3,54 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI 寵物機｜互動硬體拆解透視</title>
+<title>AI 寵物機｜真實 STL 硬體拆解透視</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{width:100%;height:100%;overflow:hidden;background:#070B16;font-family:'Noto Sans TC','Microsoft JhengHei',system-ui,sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
-  .wrap{width:100%;height:100%;border-radius:24px;overflow:hidden;background:#070B16;border:1.5px solid rgba(56,189,248,.28);display:flex;flex-direction:column}
-  .hdr{padding:14px 18px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid rgba(255,255,255,.07);background:rgba(15,23,42,.7)}
-  .hdr-left .eyebrow{font-size:11px;font-weight:900;letter-spacing:.16em;color:#38BDF8}
-  .hdr-left .ttl{font-size:18px;font-weight:900;color:#fff;margin-top:2px}
-  .hdr-badge{font-size:12px;font-weight:800;color:#FDE047;background:rgba(253,224,71,.12);border:1px solid rgba(253,224,71,.35);padding:5px 11px;border-radius:999px;white-space:nowrap}
+  html,body{width:100%;height:100%;overflow:hidden;background:#FFFBF5;font-family:'Noto Sans TC','Microsoft JhengHei',system-ui,sans-serif;color:#2C221E;-webkit-font-smoothing:antialiased}
+  .wrap{width:100%;height:100%;border-radius:26px;overflow:hidden;background:linear-gradient(155deg,#FFFDF9 0%,#FAF1E6 100%);border:2px solid #EBD9C4;box-shadow:0 16px 40px rgba(139,94,60,.10);display:flex;flex-direction:column}
 
-  .body{position:relative;flex:1;min-height:0;display:grid;grid-template-columns:1.25fr 1fr;gap:0}
-  .visual{position:relative;overflow:hidden;background:#050812}
-  .visual img{width:100%;height:100%;object-fit:cover;object-position:center;display:block;filter:contrast(1.04) brightness(1.02)}
-  .scanline{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#38BDF8,transparent);box-shadow:0 0 14px #38BDF8;opacity:.65;animation:scan 4.2s linear infinite;pointer-events:none}
-  @keyframes scan{0%{top:6%}50%{top:92%}100%{top:6%}}
+  .hdr{padding:14px 20px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1.5px solid #EFE1D0;background:rgba(255,255,255,.72)}
+  .hdr-left .eyebrow{font-size:11.5px;font-weight:900;letter-spacing:.14em;color:#EA580C}
+  .hdr-left .ttl{font-size:18.5px;font-weight:900;color:#2C221E;margin-top:2px}
+  .hdr-badge{font-size:12px;font-weight:900;color:#B45309;background:#FEF3C7;border:1.5px solid #FDE68A;padding:5px 11px;border-radius:999px;white-space:nowrap}
 
-  /* Interactive Hotspots pinned to the 5 layers of exploded_hardware.jpg */
-  .pin{position:absolute;left:50%;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;border:2px solid #38BDF8;background:rgba(14,165,233,.28);color:#fff;font-size:12px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .22s ease;z-index:4}
-  .pin::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:1.5px solid rgba(56,189,248,.6);animation:ring 1.8s ease-out infinite}
-  @keyframes ring{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.55);opacity:0}}
-  .pin:hover,.pin.active{background:#FF5C8A;border-color:#FDE047;transform:translate(-50%,-50%) scale(1.18);box-shadow:0 0 20px rgba(255,92,138,.8)}
-  .pin.active::after{border-color:#FDE047}
+  /* Top visual stage showing 100% REAL Blender STL Exploded Render */
+  .stage{position:relative;flex:1;min-height:220px;display:flex;align-items:center;justify-content:center;padding:8px 16px;background:radial-gradient(circle at 50% 48%,#FFFFFF 0%,#F9EFE2 75%);background-image:radial-gradient(#DFCBB3 1px,transparent 1px),radial-gradient(circle at 50% 48%,#FFFFFF 0%,#F9EFE2 75%);background-size:20px 20px,100% 100%;overflow:hidden}
+  .cad-wrap{position:relative;width:100%;max-width:740px;aspect-ratio:1400/820;display:flex;align-items:center;justify-content:center}
+  .cad-wrap img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 16px 22px rgba(92,64,42,.20));animation:gentleFloat 4.5s ease-in-out infinite}
+  @keyframes gentleFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 
-  .panel{padding:16px 18px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(180deg,#0B1224 0%,#070B16 100%);border-left:1px solid rgba(255,255,255,.07)}
-  .part-pills{display:flex;flex-direction:column;gap:7px}
-  .pp{cursor:pointer;text-align:left;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:9px 12px;color:#CBD5E1;font-family:inherit;transition:all .2s ease;display:flex;align-items:center;gap:9px}
-  .pp:hover{border-color:rgba(56,189,248,.45);color:#fff}
-  .pp.active{background:linear-gradient(90deg,rgba(14,165,233,.22),rgba(255,92,138,.12));border-color:#38BDF8;color:#fff;box-shadow:0 6px 18px rgba(14,165,233,.2)}
-  .pp .idx{width:22px;height:22px;border-radius:50%;background:rgba(56,189,248,.22);color:#7DD3FC;font-size:11.5px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
-  .pp.active .idx{background:#FF5C8A;color:#fff}
-  .pp .name{font-size:13.5px;font-weight:800;line-height:1.3}
+  /* 6 clickable pins accurately aligned to real_exploded_warm.png */
+  .pin{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2.5px solid #FFF;background:#0284C7;color:#fff;font-size:12px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(2,132,199,.38);transition:all .22s ease;z-index:4}
+  .pin::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(2,132,199,.45);animation:ring 2s ease-out infinite}
+  @keyframes ring{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.5);opacity:0}}
+  .pin:hover,.pin.active{background:#EA580C;transform:translate(-50%,-50%) scale(1.22);box-shadow:0 8px 18px rgba(234,88,12,.45)}
+  .pin.active::after{border-color:rgba(234,88,12,.6)}
 
-  .detail-box{margin-top:10px;background:rgba(15,23,42,.88);border:1.5px solid rgba(56,189,248,.35);border-radius:14px;padding:12px 14px}
-  .detail-box .tag{font-size:11px;font-weight:900;color:#FDE047;letter-spacing:.08em}
-  .detail-box .dt{font-size:16px;font-weight:900;color:#fff;margin-top:2px}
-  .detail-box .dd{font-size:13px;color:#CBD5E1;line-height:1.6;margin-top:4px}
+  /* Bottom interactive spec strip */
+  .bottom{padding:12px 18px 14px;background:#FFF;border-top:1.5px solid #EFE1D0;display:flex;flex-direction:column;gap:9px}
+  .pills{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+  .pp{cursor:pointer;border:1.5px solid #EBD9C4;background:#FFFBF5;color:#6B5B4E;padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:800;font-family:inherit;transition:all .18s ease}
+  .pp:hover{border-color:#EA580C;color:#C2410C}
+  .pp.active{background:#EA580C;border-color:#EA580C;color:#fff;box-shadow:0 4px 12px rgba(234,88,12,.25)}
 
-  @media (max-width:680px){
+  .spec-card{background:#FFF8EE;border:1.5px solid #F2D7B6;border-radius:14px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .spec-card .left{flex:1 1 280px}
+  .spec-card .tag{font-size:11px;font-weight:900;color:#EA580C;letter-spacing:.08em}
+  .spec-card .dt{font-size:15.5px;font-weight:900;color:#2C221E;margin-top:1px}
+  .spec-card .dd{font-size:13px;color:#5C4D42;line-height:1.55;margin-top:2px}
+
+  @media (max-width:640px){
     .hdr{padding:11px 14px 8px}
-    .hdr-left .ttl{font-size:15.5px}
-    .hdr-badge{font-size:11px;padding:4px 9px}
-    .body{grid-template-columns:1fr;grid-template-rows:215px 1fr}
-    .panel{border-left:0;border-top:1px solid rgba(255,255,255,.08);padding:10px 12px;gap:8px}
-    .part-pills{flex-direction:row;flex-wrap:wrap;gap:6px}
-    .pp{padding:6px 9px;border-radius:999px;flex:0 0 auto}
-    .pp .idx{width:18px;height:18px;font-size:10.5px}
-    .pp .name{font-size:12px}
-    .detail-box{margin-top:0;padding:10px 12px}
-    .detail-box .dt{font-size:14.5px}
-    .detail-box .dd{font-size:12.5px;line-height:1.5}
+    .hdr-left .ttl{font-size:15px}
+    .hdr-badge{font-size:11px;padding:4px 8px}
+    .stage{padding:4px 8px}
+    .pin{width:24px;height:24px;font-size:11px}
+    .bottom{padding:10px 12px 12px;gap:7px}
+    .pp{padding:4px 8px;font-size:11.5px}
+    .spec-card{padding:8px 11px}
+    .spec-card .dt{font-size:14px}
+    .spec-card .dd{font-size:12px}
   }
 </style>
 </head>
@@ -60,33 +58,38 @@
 <div class="wrap">
   <div class="hdr">
     <div class="hdr-left">
-      <div class="eyebrow">HARDWARE X-RAY · 點擊透視內部規格</div>
-      <div class="ttl">為什麼 NT$2,990 光硬體就超值？拆開給你看</div>
+      <div class="eyebrow">REAL STL EXPLODED VIEW · 100% 實機機構透視</div>
+      <div class="ttl">拆開給你看：NT$2,990 裡面藏了哪些真實硬體？</div>
     </div>
-    <div class="hdr-badge">👆 點擊光點看規格</div>
+    <div class="hdr-badge">👆 點擊數字看零件</div>
   </div>
-  <div class="body">
-    <div class="visual">
-      <img src="launch/exploded_hardware.jpg" alt="AI 寵物機硬體爆炸圖">
-      <div class="scanline"></div>
-      <button class="pin active" data-i="0" style="top:17%" title="3D 列印萬用外殼">1</button>
-      <button class="pin" data-i="1" style="top:33%" title="全彩 AMOLED 觸控圓屏">2</button>
-      <button class="pin" data-i="2" style="top:49%" title="ESP32 AI 核心主機板">3</button>
-      <button class="pin" data-i="3" style="top:64%" title="40mm 獨立大喇叭">4</button>
-      <button class="pin" data-i="4" style="top:79%" title="外接鋰電池＋記憶卡">5</button>
+
+  <div class="stage">
+    <div class="cad-wrap">
+      <img src="launch/real_exploded_warm.png" alt="真實 3D 列印外殼與內部硬體爆炸圖">
+      <button class="pin" data-i="0" style="left:18%;top:53%" title="後殼與底部聲孔">1</button>
+      <button class="pin" data-i="1" style="left:29%;top:50%" title="Ø39.8mm 獨立大喇叭">2</button>
+      <button class="pin active" data-i="2" style="left:44%;top:49%" title="免螺絲萬用卡座">3</button>
+      <button class="pin" data-i="3" style="left:56%;top:47%" title="方形外接鋰電池">4</button>
+      <button class="pin" data-i="4" style="left:70%;top:46%" title="ESP32＋AMOLED 觸控圓屏">5</button>
+      <button class="pin" data-i="5" style="left:83%;top:44%" title="3D 列印替換前框">6</button>
     </div>
-    <div class="panel">
-      <div class="part-pills" id="pills">
-        <button class="pp active" data-i="0"><span class="idx">1</span><span class="name">3D 列印萬用外殼</span></button>
-        <button class="pp" data-i="1"><span class="idx">2</span><span class="name">全彩 AMOLED 觸控螢幕</span></button>
-        <button class="pp" data-i="2"><span class="idx">3</span><span class="name">ESP32 核心（Wi-Fi／陀螺儀／麥克風）</span></button>
-        <button class="pp" data-i="3"><span class="idx">4</span><span class="name">Ø40mm 獨立大喇叭</span></button>
-        <button class="pp" data-i="4"><span class="idx">5</span><span class="name">外接鋰電池＋記憶卡</span></button>
-      </div>
-      <div class="detail-box">
-        <div class="tag" id="dTag">LAYER 01 · 免螺絲快拆設計</div>
-        <div class="dt" id="dTitle">3D 列印萬用外殼（終身免費下載新造型）</div>
-        <div class="dd" id="dDesc">海外市售 AI 寵物單買保護殼就要千元；我們的萬用卡座一扣就換，精靈球、太空艙、卡皮巴拉全都能從專屬商店免費下載列印！</div>
+  </div>
+
+  <div class="bottom">
+    <div class="pills">
+      <button class="pp" data-i="0">1. 聲孔後殼</button>
+      <button class="pp" data-i="1">2. 大音量喇叭</button>
+      <button class="pp active" data-i="2">3. 萬用卡座</button>
+      <button class="pp" data-i="3">4. 方形鋰電池</button>
+      <button class="pp" data-i="4">5. ESP32 圓屏主板</button>
+      <button class="pp" data-i="5">6. 3D 替換前框</button>
+    </div>
+    <div class="spec-card">
+      <div class="left">
+        <div class="tag" id="dTag">PART 03 · 獨家一體式快拆設計</div>
+        <div class="dt" id="dTitle">免螺絲萬用卡座（整組抽出・3 秒換新殼）</div>
+        <div class="dd" id="dDesc">把主板、方形鋰電池與大喇叭整合在同一個 3D 列印卡座裡，換新造型只要打開外殼、整組放進新殼就能秒變身！</div>
       </div>
     </div>
   </div>
@@ -94,29 +97,34 @@
 <script>
   const specs = [
     {
-      tag: 'LAYER 01 · 免螺絲快拆設計',
-      title: '3D 列印萬用外殼（免費下載一直換）',
-      desc: '海外市售 AI 寵物單買保護殼就要千元；我們的萬用卡座一扣就換，精靈球、太空艙、卡皮巴拉全都能從專屬商店免費下載列印！'
+      tag: 'PART 01 · 專屬聲孔設計',
+      title: '3D 列印後殼（附底部立座與透聲格柵）',
+      desc: '可放書桌也能換成背包掛飾版，背面精準開孔對齊喇叭音腔，聲音宏亮不悶住。'
     },
     {
-      tag: 'LAYER 02 · 智慧手錶級螢幕',
-      title: '1.75 吋全彩 AMOLED 觸控圓屏',
-      desc: '高對比純黑自發光螢幕，觸控滑順零遲鈍——摸摸寵物頭會撒嬌發聲、滑動就能切換鬧鐘、骰子與音樂播放器。'
+      tag: 'PART 02 · 真實音樂與語音輸出',
+      title: 'Ø39.8mm 獨立大喇叭（不是陽春蜂鳴器）',
+      desc: '直接嵌入萬用卡座，清楚朗讀 AI 語音回覆，也能直接播放孩子用 AI 寫出來的歌曲！'
     },
     {
-      tag: 'LAYER 03 · 真正可聯網的 AI 大腦',
-      title: 'ESP32（帶 Wi-Fi 功能、陀螺儀、麥克風）',
-      desc: '內建雙麥克風收音與陀螺儀感測：輕輕搖晃會觸發放電或擲幸運骰子，連上家裡 Wi-Fi 就能即時跟 AI 語音對話！'
+      tag: 'PART 03 · 獨家一體式快拆設計',
+      title: '免螺絲萬用卡座（整組抽出・3 秒換新殼）',
+      desc: '把主板、方形鋰電池與大喇叭整合在同一個 3D 列印卡座裡，換新造型只要打開外殼、整組放進新殼就能秒變身！'
     },
     {
-      tag: 'LAYER 04 · 真實音樂播放',
-      title: 'Ø40mm 獨立大音量喇叭',
-      desc: '不是陽春玩具蜂鳴器！內建專屬音腔與獨立功放，清楚朗讀 AI 回覆，也能直接播放孩子用 AI 寫出來的真實歌曲。'
+      tag: 'PART 04 · 隨身續航力',
+      title: '方形外接可充電鋰電池',
+      desc: '內建於卡座專屬電池槽，Type-C 充電就能帶著出門互動、聽音樂，不用一直插著線。'
     },
     {
-      tag: 'LAYER 05 · 掛書包隨身帶走',
-      title: '外接可充電鋰電池＋記憶卡',
-      desc: 'Type-C 充電就能掛在書包帶出門玩；內附記憶卡可存滿孩子創作的音樂、有聲寵物與小遊戲，離線一樣好玩！'
+      tag: 'PART 05 · 真正的 AI 核心大腦',
+      title: '全彩 AMOLED 觸控圓屏＋ESP32 主板',
+      desc: '圓形主板整合 Wi-Fi 功能、陀螺儀（搖晃放電／擲骰子）、板載麥克風與記憶卡槽，摸頭、說話都即時回應！'
+    },
+    {
+      tag: 'PART 06 · 無限換裝創意',
+      title: '3D 列印替換前框（精靈球／太空艙／卡皮巴拉）',
+      desc: '海外單殼要價千元；我們專屬商店免費下載各式 3D 外殼，回家隨時印新衣、越玩越豐富！'
     }
   ];
   const pins = document.querySelectorAll('.pin');
@@ -124,7 +132,7 @@
   const dTag = document.getElementById('dTag');
   const dTitle = document.getElementById('dTitle');
   const dDesc = document.getElementById('dDesc');
-  let cur = 0, timer = null;
+  let cur = 2, timer = null;
 
   function show(i) {
     cur = i;
@@ -140,7 +148,7 @@
   }
   pins.forEach(p => p.addEventListener('click', () => manual(+p.dataset.i)));
   pps.forEach(p => p.addEventListener('click', () => manual(+p.dataset.i)));
-  timer = setInterval(() => show((cur + 1) % specs.length), 3800);
+  timer = setInterval(() => show((cur + 1) % specs.length), 3600);
 </script>
 </body>
 </html>
