@@ -3,161 +3,179 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI 寵物機｜居家溫暖動態展示</title>
+<title>AI 寵物機｜居家溫暖滿版動態舞台</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{width:100%;height:100%;overflow:hidden;background:#FFFBF5;font-family:'Noto Sans TC','Microsoft JhengHei',system-ui,sans-serif;color:#2C221E;-webkit-font-smoothing:antialiased}
-  .stage{position:relative;width:100%;height:100%;border-radius:26px;overflow:hidden;background:linear-gradient(145deg,#FFFDF9 0%,#FFF6EA 52%,#F9ECDC 100%);border:2px solid #EBD9C4;box-shadow:0 18px 44px rgba(139,94,60,.12);display:flex;flex-direction:column}
+  html,body{width:100%;height:100%;overflow:hidden;background:#FFFBF5;font-family:'Noto Sans TC','Microsoft JhengHei',system-ui,sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
+  .stage{position:relative;width:100%;height:100%;border-radius:26px;overflow:hidden;background:#F6ECE0;border:2px solid #EBD9C4;box-shadow:0 22px 52px rgba(120,82,50,.18)}
 
-  .top-bar{padding:12px 18px 8px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;flex-shrink:0}
-  .live-pill{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;background:#FFF;border:1.5px solid #F2D7B6;font-size:12px;font-weight:900;color:#B45309;box-shadow:0 4px 12px rgba(180,83,9,.08)}
-  .dot{width:8px;height:8px;border-radius:50%;background:#F97316;box-shadow:0 0 8px rgba(249,115,22,.6);animation:pulse 1.8s infinite}
-  @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.3);opacity:.55}}
-  .brand-tag{font-size:11.5px;font-weight:900;letter-spacing:.14em;color:#8C6D53;background:rgba(255,255,255,.78);padding:5px 11px;border-radius:999px;border:1px solid #EBD9C4}
+  /* Full-bleed near-fullscreen media layers */
+  .media-layer{position:absolute;inset:0;opacity:0;transition:opacity .55s ease;pointer-events:none}
+  .media-layer.active{opacity:1;pointer-events:auto}
+  .media-layer video,.media-layer img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
 
-  .main{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1.08fr;gap:16px;padding:4px 18px 16px;align-items:stretch}
-  .copy{display:flex;flex-direction:column;justify-content:center;gap:9px;min-width:0}
-  .eyebrow{font-size:12.5px;font-weight:900;color:#EA580C;letter-spacing:.06em}
-  h1{font-size:clamp(20px,2.9vw,30px);font-weight:900;line-height:1.28;color:#2C221E}
-  h1 .hl{color:#0284C7;background:linear-gradient(transparent 66%,#FDE68A 66%);padding:0 2px}
-  .sub{font-size:14.5px;line-height:1.68;color:#5C4D42}
-  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
-  .chip{padding:4px 10px;border-radius:10px;background:#FFF;border:1.5px solid #EFE0CE;font-size:12.5px;font-weight:800;color:#5C4D42}
+  /* Warm sunlit bottom scrim (keeps top 70% bright & sunlit, bottom text crystal clear!) */
+  .warm-scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(44,30,18,.18) 0%,rgba(44,30,18,0) 24%,rgba(44,30,18,.08) 54%,rgba(44,30,18,.78) 100%);pointer-events:none;z-index:2;transition:opacity .4s ease}
+  .stage.story-mode .warm-scrim{opacity:0}
 
-  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
-  .tab{cursor:pointer;border:1.5px solid #E5D3BE;background:#FFF;color:#6B5B4E;padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:800;font-family:inherit;transition:all .22s ease;display:inline-flex;align-items:center;gap:4px}
-  .tab:hover{border-color:#F97316;color:#C2410C}
-  .tab.active{background:linear-gradient(90deg,#EA580C,#F97316);border-color:#EA580C;color:#fff;box-shadow:0 6px 16px rgba(234,88,12,.26)}
+  /* Top warm-cream translucent pills */
+  .top-bar{position:absolute;top:16px;left:18px;right:18px;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .live-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border-radius:999px;background:rgba(255,251,245,.90);backdrop-filter:blur(10px);border:1.5px solid rgba(242,215,182,.9);font-size:12.5px;font-weight:900;color:#B45309;box-shadow:0 6px 18px rgba(44,30,18,.14)}
+  .dot{width:8px;height:8px;border-radius:50%;background:#EA580C;box-shadow:0 0 8px rgba(234,88,12,.65);animation:pulse 1.7s infinite}
+  @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.32);opacity:.55}}
+  .brand-tag{font-size:12px;font-weight:900;letter-spacing:.15em;color:#6B5B4E;background:rgba(255,251,245,.88);backdrop-filter:blur(10px);padding:6px 13px;border-radius:999px;border:1.5px solid rgba(235,217,196,.9);box-shadow:0 6px 16px rgba(44,30,18,.12)}
 
-  .showcase{position:relative;width:100%;height:100%;min-height:240px;border-radius:20px;overflow:hidden;background:#F6ECE0;border:2px solid #EAD7C0;box-shadow:0 14px 32px rgba(139,94,60,.14)}
-  .layer{position:absolute;inset:0;opacity:0;transition:opacity .45s ease;pointer-events:none}
-  .layer.active{opacity:1;pointer-events:auto}
-  .layer video,.layer img{width:100%;height:100%;object-fit:cover;display:block}
-  #l-shells img{animation:cozyZoom 12s ease-in-out infinite alternate}
-  @keyframes cozyZoom{0%{transform:scale(1)}100%{transform:scale(1.06)}}
+  /* Layer 3: Cozy warm cream 3.5hr story timeline (never clips!) */
+  .story-wrap{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;justify-content:center;padding:64px 22px 158px;background:linear-gradient(145deg,#FFFDF9 0%,#FFF5E6 55%,#F6E9D8 100%)}
+  .story-head{text-align:center;margin-bottom:14px}
+  .story-head span{font-size:12px;font-weight:900;letter-spacing:.16em;color:#EA580C}
+  .story-head h2{font-size:22px;font-weight:900;margin-top:3px;color:#2C221E}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .step{background:#FFF;border:1.5px solid #EBD9C4;border-radius:16px;padding:13px 10px;text-align:center;transition:all .28s ease;box-shadow:0 8px 18px rgba(139,94,60,.07)}
+  .step.lit{background:#FFF7ED;border-color:#EA580C;transform:translateY(-4px);box-shadow:0 12px 24px rgba(234,88,12,.16)}
+  .step .num{display:inline-block;font-size:10.5px;font-weight:900;color:#fff;background:#EA580C;padding:2px 8px;border-radius:999px;margin-bottom:7px}
+  .step .ico{font-size:24px;margin-bottom:4px}
+  .step .ttl{font-size:13.5px;font-weight:900;color:#2C221E;margin-bottom:3px}
+  .step .desc{font-size:11.5px;color:#6B5B4E;line-height:1.42}
 
-  .float-badge{position:absolute;bottom:10px;left:10px;right:10px;background:rgba(255,251,245,.92);backdrop-filter:blur(8px);border:1.5px solid #F2D7B6;border-radius:13px;padding:8px 11px;display:flex;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 6px 16px rgba(44,34,30,.12)}
-  .float-badge b{font-size:13px;color:#2C221E}
-  .float-badge span{font-size:11.5px;font-weight:900;color:#EA580C;white-space:nowrap}
+  /* Bottom HUD overlay */
+  .bottom-hud{position:absolute;left:22px;right:22px;bottom:18px;z-index:6;display:flex;flex-direction:column;gap:12px}
+  .headline-box h1{font-size:clamp(22px,3.6vw,35px);font-weight:900;line-height:1.25;letter-spacing:.01em;color:#FFF;text-shadow:0 4px 20px rgba(44,24,10,.65);transition:color .3s ease}
+  .headline-box h1 .hl{color:#FDE047}
+  .headline-box p{margin-top:6px;font-size:clamp(13.5px,1.9vw,16px);color:#FFF7ED;line-height:1.55;max-width:720px;text-shadow:0 2px 12px rgba(44,24,10,.72);transition:color .3s ease}
 
-  /* Compact 2x2 story grid that NEVER clips top or bottom */
-  .story-box{width:100%;height:100%;padding:10px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:8px;background:linear-gradient(145deg,#FFF8EE,#F5E8D8)}
-  .step{background:#FFF;border:1.5px solid #EBD9C4;border-radius:14px;padding:8px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:all .25s ease;min-height:0;overflow:hidden}
-  .step.lit{border-color:#F97316;background:#FFF7ED;box-shadow:0 6px 16px rgba(234,88,12,.14)}
-  .step .num{font-size:10px;font-weight:900;color:#fff;background:#EA580C;padding:1.5px 7px;border-radius:999px;line-height:1.3}
-  .step .ico{font-size:18px;line-height:1.15}
-  .step .ttl{font-size:13px;font-weight:900;color:#2C221E;line-height:1.25}
-  .step .desc{font-size:11px;color:#6B5B4E;line-height:1.35}
+  /* In story-mode (light cream bg), switch bottom text to warm espresso so it stays super crisp! */
+  .stage.story-mode .headline-box h1{color:#2C221E;text-shadow:none}
+  .stage.story-mode .headline-box h1 .hl{color:#EA580C}
+  .stage.story-mode .headline-box p{color:#5C4D42;text-shadow:none}
+  .stage.story-mode .hint-chip{color:#8C6D53;text-shadow:none}
 
-  @media (max-width:720px){
-    .top-bar{padding:10px 14px 4px}
-    .main{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:10px;padding:4px 14px 12px}
-    .copy{gap:6px}
-    h1{font-size:20px}
-    .sub{font-size:13px;line-height:1.55}
-    .chips{display:none}
-    .tab{padding:5.5px 10px;font-size:12px}
-    .showcase{min-height:240px}
-    .story-box{padding:8px;gap:6px}
-    .step{padding:6px 6px}
-    .step .ico{font-size:16px}
-    .step .ttl{font-size:12px}
+  .switcher{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap}
+  .tab{cursor:pointer;border:1.5px solid rgba(255,251,245,.65);background:rgba(255,251,245,.86);backdrop-filter:blur(10px);color:#4A3B31;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:900;font-family:inherit;transition:all .22s ease;display:inline-flex;align-items:center;gap:5px;box-shadow:0 6px 16px rgba(44,30,18,.14)}
+  .tab:hover{background:#FFF;border-color:#EA580C;color:#C2410C}
+  .tab.active{background:linear-gradient(90deg,#EA580C,#F97316);border-color:#FDE68A;color:#fff;box-shadow:0 8px 20px rgba(234,88,12,.38)}
+  .hint-chip{font-size:12px;color:#FFF7ED;font-weight:800;text-shadow:0 2px 8px rgba(44,24,10,.6)}
+
+  @media (max-width:680px){
+    .top-bar{top:12px;left:12px;right:12px}
+    .bottom-hud{left:14px;right:14px;bottom:14px;gap:9px}
+    .story-wrap{padding:56px 14px 164px}
+    .story-head{margin-bottom:8px}
+    .story-head h2{font-size:16.5px}
+    .steps{grid-template-columns:repeat(2,1fr);gap:7px}
+    .step{padding:8px 7px}
+    .step .num{font-size:9.5px;margin-bottom:3px}
+    .step .ico{font-size:17px;margin-bottom:2px}
+    .step .ttl{font-size:12px;margin-bottom:1px}
     .step .desc{font-size:10.5px;line-height:1.3}
+    .tab{padding:6px 11px;font-size:12px}
+    .hint-chip{display:none}
   }
 </style>
 </head>
 <body>
-<div class="stage">
+<div class="stage" id="stageEl">
+  <!-- Layer 1: Full-bleed Warm Sunlit Backpack Video -->
+  <div class="media-layer active" id="layer-video">
+    <video id="vid1" autoplay muted loop playsinline poster="launch/hero_warm_poster.jpg">
+      <source src="launch/hero_warm_loop.mp4" type="video/mp4">
+    </video>
+  </div>
+
+  <!-- Layer 2: Full-bleed Warm Sunlit 3-Real-Shells Dynamic Video -->
+  <div class="media-layer" id="layer-shells">
+    <video id="vid2" autoplay muted loop playsinline poster="launch/shells_warm_poster.jpg">
+      <source src="launch/shells_warm_loop.mp4" type="video/mp4">
+    </video>
+  </div>
+
+  <!-- Layer 3: Warm Cozy 3.5hr Journey -->
+  <div class="media-layer" id="layer-story">
+    <div class="story-wrap">
+      <div class="story-head">
+        <span>3.5 HOURS MISSION · 親子共創旅程</span>
+        <h2>從一盤零件，變出會說話的隨身 AI 夥伴</h2>
+      </div>
+      <div class="steps" id="stepsGrid">
+        <div class="step lit"><div class="num">STEP 01</div><div class="ico">🔧</div><div class="ttl">親子組裝硬體</div><div class="desc">AMOLED 圓屏、ESP32、喇叭與電池，免焊接輕鬆合體</div></div>
+        <div class="step"><div class="num">STEP 02</div><div class="ico">🎵</div><div class="ttl">AI 寫歌＋小 APP</div><div class="desc">創作自己的專屬歌曲與互動小遊戲直接灌進機器</div></div>
+        <div class="step"><div class="num">STEP 03</div><div class="ico">🖨️</div><div class="ttl">3D 列印換造型</div><div class="desc">免螺絲萬用卡座，精靈球、太空艙、卡皮巴拉隨心換</div></div>
+        <div class="step"><div class="num">STEP 04</div><div class="ico">🏡</div><div class="ttl">帶回家持續升級</div><div class="desc">連上家裡 Wi-Fi 登入商店，內容不斷更新不怕變冷門</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="warm-scrim"></div>
+
   <div class="top-bar">
     <div class="live-pill"><span class="dot"></span> 週末玩 3D｜AI 寵物機・親子共創進階課</div>
     <div class="brand-tag">WINWIN × X-MAKER</div>
   </div>
 
-  <div class="main">
-    <div class="copy">
-      <div class="eyebrow" id="hEye">✨ 同步歐美 AI 潮流・親子在家也能玩</div>
-      <h1 id="hTitle">海外近萬元還買不到，<br>這週末<span class="hl">帶孩子親手做一台</span>！</h1>
-      <p class="sub" id="hSub">能放書桌也能掛書包、會說話、播自己寫的歌，還能 3D 列印換上精靈球、太空艙與卡皮巴拉外殼——讓孩子從「只會滑手機」，變成動手創造的 AI 小創客。</p>
-      <div class="chips">
-        <span class="chip">🎤 語音聊天＋播歌</span>
-        <span class="chip">🖨️ 免費下載換外殼</span>
-        <span class="chip">🏪 商店持續更新</span>
-      </div>
-      <div class="tabs">
-        <button class="tab active" data-t="video">🎬 居家實戴影片</button>
-        <button class="tab" data-t="shells">🎨 真實 3D 外殼</button>
-        <button class="tab" data-t="story">🏡 3.5 小時旅程</button>
-      </div>
+  <div class="bottom-hud">
+    <div class="headline-box">
+      <h1 id="heroTitle">海外破萬還買不到的 AI 潮玩，<br><span class="hl">這週末，帶孩子親手做一台！</span></h1>
+      <p id="heroSub">能掛書包、會語音聊天、播自己寫的歌，還能 3D 列印無限換殼——讓孩子從「只會滑手機」，變成用 AI 做出真實作品的小創客。</p>
     </div>
-
-    <div class="showcase">
-      <div class="layer active" id="l-video">
-        <video id="heroVid" autoplay muted loop playsinline poster="launch/hero_warm_poster.jpg">
-          <source src="launch/hero_warm_loop.mp4" type="video/mp4">
-        </video>
-        <div class="float-badge"><b>掛上書包帶著走｜會說話、眨眼互動的隨身夥伴</b><span>動態展示 ✦</span></div>
+    <div class="switcher">
+      <div class="tabs">
+        <button class="tab active" data-target="video">🎬 居家實戴影片</button>
+        <button class="tab" data-target="shells">🎨 三款 3D 換殼秀</button>
+        <button class="tab" data-target="story">🏡 3.5 小時旅程</button>
       </div>
-      <div class="layer" id="l-shells">
-        <img src="https://kids.biomedviews.com/wp-content/uploads/2026/12/2027假日課程-3D列印進階班-1月-dm4-2.jpg" alt="真實 3D 列印外殼實拍">
-        <div class="float-badge"><b>實機列印｜免螺絲萬用卡座・多款外殼隨心換</b><span>免費下載 ✦</span></div>
-      </div>
-      <div class="layer" id="l-story">
-        <div class="story-box" id="storyGrid">
-          <div class="step lit"><div class="num">STEP 01</div><div class="ico">🔧</div><div class="ttl">親子組裝硬體</div><div class="desc">螢幕、ESP32、喇叭與電池，免焊接輕鬆合體</div></div>
-          <div class="step"><div class="num">STEP 02</div><div class="ico">🎵</div><div class="ttl">AI 寫歌＋小 APP</div><div class="desc">創作專屬歌曲與互動小工具直接灌進機器</div></div>
-          <div class="step"><div class="num">STEP 03</div><div class="ico">🖨️</div><div class="ttl">3D 列印換造型</div><div class="desc">精靈球、太空艙、卡皮巴拉都能直接替換</div></div>
-          <div class="step"><div class="num">STEP 04</div><div class="ico">🏡</div><div class="ttl">帶回家持續升級</div><div class="desc">連上家裡 Wi-Fi 登入商店，內容不斷更新</div></div>
-        </div>
-      </div>
+      <div class="hint-chip">點擊切換動態視角</div>
     </div>
   </div>
 </div>
 <script>
+  const stageEl = document.getElementById('stageEl');
   const tabs = document.querySelectorAll('.tab');
   const layers = {
-    video: document.getElementById('l-video'),
-    shells: document.getElementById('l-shells'),
-    story: document.getElementById('l-story')
+    video: document.getElementById('layer-video'),
+    shells: document.getElementById('layer-shells'),
+    story: document.getElementById('layer-story')
   };
   const copy = {
     video: [
-      '✨ 同步歐美 AI 潮流・親子在家也能玩',
-      '海外近萬元還買不到，<br>這週末<span class="hl">帶孩子親手做一台</span>！',
-      '能放書桌也能掛書包、會說話、播自己寫的歌，還能 3D 列印換上精靈球、太空艙與卡皮巴拉外殼——讓孩子從「只會滑手機」，變成動手創造的 AI 小創客。'
+      '海外破萬還買不到的 AI 潮玩，<br><span class="hl">這週末，帶孩子親手做一台！</span>',
+      '能掛書包、會語音聊天、播自己寫的歌，還能 3D 列印無限換殼——讓孩子從「只會滑手機」，變成用 AI 做出真實作品的小創客。'
     ],
     shells: [
-      '🎨 免螺絲萬用卡座・想換裝就換裝',
-      '海外單殼要千元，<br>我們<span class="hl">商店外殼免費下載</span>！',
-      '精靈球、太空艙、卡皮巴拉全都是實測可印的專屬設計；沒買 3D 列印機也沒關係，想換新造型隨時回來參加假日工作坊就好！'
+      '免螺絲萬用卡座，<br><span class="hl">精靈球、卡皮巴拉、太空艙隨你換！</span>',
+      '海外市售原廠殼一個就要千元；我們的專屬商店免費下載 3D 外殼，回家隨時換裝、內容不斷更新！'
     ],
     story: [
-      '🏡 持續性創作生態・不怕上完就被放生',
-      '不只 3.5 小時課程，<br>而是<span class="hl">陪孩子長大的創作起點</span>！',
-      '課堂上老師一步步帶入門，回家連上 Wi-Fi 就能登入專屬商店更新寵物、灌新歌與小遊戲，有問題隨時都有人問。'
+      '不只 3.5 小時的手作課，<br><span class="hl">而是陪孩子長大的創作起點！</span>',
+      '現場老師一步步帶入門，回家連上 Wi-Fi 就能持續新增寵物、灌新歌與小遊戲，不怕上完課就被放生。'
     ]
   };
-  const hEye = document.getElementById('hEye');
-  const hTitle = document.getElementById('hTitle');
-  const hSub = document.getElementById('hSub');
-  const vid = document.getElementById('heroVid');
-  if (vid) vid.play().catch(()=>{});
+  const titleEl = document.getElementById('heroTitle');
+  const subEl = document.getElementById('heroSub');
+  const vid1 = document.getElementById('vid1');
+  const vid2 = document.getElementById('vid2');
+  if (vid1) vid1.play().catch(()=>{});
+  if (vid2) vid2.play().catch(()=>{});
 
-  function activate(k) {
-    tabs.forEach(b => b.classList.toggle('active', b.dataset.t === k));
-    Object.keys(layers).forEach(x => layers[x].classList.toggle('active', x === k));
-    hEye.textContent = copy[k][0];
-    hTitle.innerHTML = copy[k][1];
-    hSub.textContent = copy[k][2];
-    if (k === 'video' && vid) vid.play().catch(()=>{});
-  }
-  tabs.forEach(b => b.addEventListener('click', () => activate(b.dataset.t)));
+  tabs.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const t = btn.dataset.target;
+      tabs.forEach(b => b.classList.toggle('active', b === btn));
+      Object.keys(layers).forEach(k => layers[k].classList.toggle('active', k === t));
+      stageEl.classList.toggle('story-mode', t === 'story');
+      titleEl.innerHTML = copy[t][0];
+      subEl.textContent = copy[t][1];
+      if (t === 'video' && vid1) vid1.play().catch(()=>{});
+      if (t === 'shells' && vid2) vid2.play().catch(()=>{});
+    });
+  });
 
-  const steps = document.querySelectorAll('#storyGrid .step');
+  const steps = document.querySelectorAll('#stepsGrid .step');
   let si = 0;
   setInterval(() => {
     si = (si + 1) % steps.length;
-    steps.forEach((s, i) => s.classList.toggle('lit', i === si));
-  }, 2100);
+    steps.forEach((s, idx) => s.classList.toggle('lit', idx === si));
+  }, 2200);
 </script>
 </body>
 </html>
