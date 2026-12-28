@@ -11,10 +11,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap">
   <link rel="stylesheet" href="./style.css?v=2.83.0">
-  <script type="module" src="./app.js?v=2.83.0"></script>
+  <script type="module" src="./app.js?v=2.87.0"></script>
   <script type="module" src="./hero-toy.js?v=2.83.0"></script>
   <script type="module" src="./game-library.js?v=2.83.0"></script>
-  <script type="module" src="./shell-studio.js?v=2.85.0"></script>
+  <script type="module" src="./shell-studio.js?v=2.87.0"></script>
   <script type="module" src="./music-tool.js?v=2.83.0"></script>
 </head>
 <body>
@@ -396,7 +396,7 @@
         <div>
           <span class="section-kicker">SOUND-READY PETS</span>
           <h2 id="pet-title">切換有聲互動寵物</h2>
-          <p>目前開放 3 款已加入專屬音效與 AI 語音朗讀的角色（布丁電鼠、卡皮巴拉、經典機器人）。其他桌布正在逐一製作新音效，完成後將陸續開放！</p>
+          <p>目前開放 4 款已加入專屬音效與 AI 語音朗讀的角色（布丁電鼠、卡皮巴拉、草莓麻糬貓、經典機器人）。其他桌布正在逐一製作新音效，完成後將陸續開放！</p>
         </div>
       </div>
 
@@ -427,6 +427,14 @@
           <h3>卡皮巴拉</h3>
           <p>暖蜂蜜棕滿版大臉＋療癒軟萌叫聲與水波晃動音效，支援 AI 語音朗讀！</p>
           <button class="button primary" data-pet-theme="cloud-capy" data-pet-version="8" type="button" aria-label="一鍵安裝卡皮巴拉" disabled>一鍵安裝</button>
+        </article>
+
+        <article class="theme-card theme-card-featured" id="berry-mochi" data-pet-group="full">
+          <span class="featured-pill">貓耳專屬 · 有聲</span>
+          <div class="theme-preview berry-mochi" aria-hidden="true"><i></i><i></i><b></b></div>
+          <h3>草莓麻糬貓</h3>
+          <p>粉嫩滿版貓咪大臉＋專屬軟萌「喵～」輕點叫聲與搖晃「咪呀！」顫音，最搭貓耳款外殼！</p>
+          <button class="button primary" data-pet-theme="berry-mochi" data-pet-version="9" type="button" aria-label="一鍵安裝草莓麻糬貓" disabled>一鍵安裝</button>
         </article>
 
         <article class="theme-card" data-pet-group="classic">
@@ -512,6 +520,7 @@
               <button type="button" data-shell-style="pokeball" aria-pressed="true">精靈球</button>
               <button type="button" data-shell-style="capsule" aria-pressed="false">太空艙</button>
               <button type="button" data-shell-style="capybara" aria-pressed="false">卡皮巴拉</button>
+              <button type="button" data-shell-style="catear" aria-pressed="false">貓耳款</button>
               <button type="button" data-shell-style="basic" aria-pressed="false">基礎款</button>
             </div>
           </div>
@@ -521,6 +530,7 @@
             <div class="pet-chip-row" role="group" aria-label="螢幕桌面預覽">
               <button type="button" class="pet-chip" data-shell-pet="pudding" aria-pressed="true">布丁電鼠</button>
               <button type="button" class="pet-chip" data-shell-pet="capybara-zen" aria-pressed="false">卡皮巴拉</button>
+              <button type="button" class="pet-chip" data-shell-pet="berry-mochi" aria-pressed="false">草莓麻糬貓</button>
             </div>
           </div>
 
