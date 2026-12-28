@@ -17,7 +17,7 @@
   /* Top visual stage showing 100% REAL Blender STL Exploded Render */
   .stage{position:relative;flex:1;min-height:220px;display:flex;align-items:center;justify-content:center;padding:8px 16px;background:radial-gradient(circle at 50% 48%,#FFFFFF 0%,#F9EFE2 75%);background-image:radial-gradient(#DFCBB3 1px,transparent 1px),radial-gradient(circle at 50% 48%,#FFFFFF 0%,#F9EFE2 75%);background-size:20px 20px,100% 100%;overflow:hidden}
   .cad-wrap{position:relative;width:100%;max-width:740px;aspect-ratio:1400/820;display:flex;align-items:center;justify-content:center}
-  .cad-wrap img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 16px 22px rgba(92,64,42,.20));animation:gentleFloat 4.5s ease-in-out infinite}
+  .cad-wrap img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 16px 24px rgba(120,82,50,.18)) contrast(1.08) saturate(1.14);animation:gentleFloat 4.5s ease-in-out infinite}
   @keyframes gentleFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 
   /* 6 clickable pins accurately aligned to real_exploded_warm.png */
@@ -66,7 +66,7 @@
 
   <div class="stage">
     <div class="cad-wrap">
-      <img src="launch/real_exploded_warm.png" alt="真實 3D 列印外殼與內部硬體爆炸圖">
+      <img src="launch/real_exploded_warm.png?v=3" alt="真實 3D 列印外殼與內部硬體爆炸圖">
       <button class="pin" data-i="0" style="left:18%;top:53%" title="後殼與底部聲孔">1</button>
       <button class="pin" data-i="1" style="left:29%;top:50%" title="Ø39.8mm 獨立大喇叭">2</button>
       <button class="pin active" data-i="2" style="left:44%;top:49%" title="免螺絲萬用卡座">3</button>
