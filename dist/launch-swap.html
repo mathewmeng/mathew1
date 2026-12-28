@@ -3,57 +3,234 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI 寵物機｜前框飾片換殼秀</title>
+<title>AI 寵物機｜前框飾片磁吸換裝秀</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{width:100%;height:100%;overflow:hidden;background:#F6ECE0;font-family:'Noto Sans TC','Microsoft JhengHei',system-ui,sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
   .stage{position:relative;width:100%;height:100%;border-radius:26px;overflow:hidden;background:#EFE1D0;border:2px solid #EBD9C4;box-shadow:0 20px 48px rgba(120,82,50,.16);display:flex;align-items:center;justify-content:center}
 
   .bg-blur{position:absolute;inset:-24px;width:calc(100% + 48px);height:calc(100% + 48px);object-fit:cover;filter:blur(28px) saturate(1.08) brightness(.97);opacity:.92;pointer-events:none}
-  .fg-sq{position:relative;z-index:1;height:100%;width:auto;max-width:100%;aspect-ratio:1/1;object-fit:cover;object-position:center center;display:block;box-shadow:0 0 56px rgba(44,26,12,.20)}
 
-  .warm-scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(44,30,18,.10) 0%,rgba(44,30,18,0) 20%,rgba(44,30,18,0) 64%,rgba(44,28,16,.78) 100%);pointer-events:none;z-index:2}
+  /* 1:1 Square anchored wrapper so overlays align 100% accurately on BOTH desktop and mobile! */
+  .sq-box{position:relative;z-index:1;height:100%;width:auto;max-width:100%;aspect-ratio:1/1;overflow:hidden;box-shadow:0 0 56px rgba(44,26,12,.20)}
+  .sq-box video{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
 
-  .top-bar{position:absolute;top:14px;left:16px;right:16px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  /* Magnetic Snap-On Faceplate Overlay positioned precisely on the center base core */
+  .snap-target{position:absolute;left:47.4%;top:60.2%;width:35.2%;height:35.2%;transform:translate(-50%,-50%) scale(.76);opacity:0;pointer-events:none;z-index:3;transition:transform .52s cubic-bezier(.34,1.56,.64,1),opacity .28s ease}
+  .snap-target.from-left{transform:translate(-118%,-132%) scale(.72) rotate(-14deg)}
+  .snap-target.from-top{transform:translate(-50%,-152%) scale(.72)}
+  .snap-target.from-right{transform:translate(22%,-128%) scale(.72) rotate(14deg)}
+  .snap-target.snapped{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0deg)}
+  .snap-target svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 10px 18px rgba(44,26,12,.34))}
+
+  /* Magnetic click burst ring */
+  .click-ring{position:absolute;left:47.4%;top:60.2%;width:36%;height:36%;border-radius:50%;border:3px solid #FDE047;transform:translate(-50%,-50%) scale(.8);opacity:0;pointer-events:none;z-index:4}
+  .click-ring.fire{animation:snapRing .65s ease-out forwards}
+  @keyframes snapRing{0%{opacity:.95;transform:translate(-50%,-50%) scale(.82)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.38)}}
+
+  /* Subtle "CLICK!" badge when faceplate snaps on */
+  .click-tag{position:absolute;left:47.4%;top:37%;transform:translate(-50%,8px) scale(.8);background:rgba(255,251,245,.95);color:#EA580C;border:1.5px solid #FDE68A;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:900;box-shadow:0 8px 18px rgba(44,24,10,.22);opacity:0;pointer-events:none;z-index:5;transition:all .32s cubic-bezier(.34,1.56,.64,1);white-space:nowrap}
+  .click-tag.show{opacity:1;transform:translate(-50%,0) scale(1)}
+
+  /* Cute eye blink animation inside SVG overlays */
+  .eye-blink{transform-box:fill-box;transform-origin:center;animation:blink 3.4s infinite}
+  @keyframes blink{0%,45%,51%,100%{transform:scaleY(1)}48%{transform:scaleY(.12)}}
+
+  .warm-scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(44,30,18,.10) 0%,rgba(44,30,18,0) 20%,rgba(44,30,18,0) 62%,rgba(44,28,16,.82) 100%);pointer-events:none;z-index:4}
+
+  .top-bar{position:absolute;top:14px;left:16px;right:16px;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;pointer-events:none}
   .live-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:999px;background:rgba(255,251,245,.92);backdrop-filter:blur(10px);border:1.5px solid rgba(242,215,182,.95);font-size:12.5px;font-weight:900;color:#0284C7;box-shadow:0 6px 16px rgba(44,30,18,.14)}
   .free-tag{font-size:12px;font-weight:900;color:#fff;background:linear-gradient(90deg,#EA580C,#F97316);padding:6px 12px;border-radius:999px;box-shadow:0 6px 14px rgba(234,88,12,.30)}
 
-  .bottom-hud{position:absolute;left:20px;right:20px;bottom:18px;z-index:5}
-  .bottom-hud h2{font-size:clamp(20px,3.2vw,31px);font-weight:900;line-height:1.28;color:#FFF;text-shadow:0 4px 18px rgba(44,24,10,.70)}
+  .bottom-hud{position:absolute;left:18px;right:18px;bottom:14px;z-index:6;display:flex;flex-direction:column;gap:9px}
+  .bottom-hud h2{font-size:clamp(19px,3vw,29px);font-weight:900;line-height:1.25;color:#FFF;text-shadow:0 4px 18px rgba(44,24,10,.72)}
   .bottom-hud h2 .hl{color:#FDE047}
-  .bottom-hud p{margin-top:5px;font-size:clamp(13px,1.8vw,15.5px);color:#FFF7ED;line-height:1.55;max-width:720px;text-shadow:0 2px 12px rgba(44,24,10,.78)}
+
+  .dress-bar{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .dbtn{cursor:pointer;border:1.5px solid rgba(255,251,245,.72);background:rgba(255,251,245,.90);backdrop-filter:blur(8px);color:#4A3B31;padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:900;font-family:inherit;transition:all .2s ease;box-shadow:0 5px 14px rgba(44,24,10,.16)}
+  .dbtn:hover{background:#FFF;border-color:#EA580C;color:#C2410C}
+  .dbtn.active{background:linear-gradient(90deg,#EA580C,#F97316);border-color:#FDE68A;color:#fff;box-shadow:0 6px 16px rgba(234,88,12,.38);transform:translateY(-1px)}
 
   @media (max-width:680px){
-    .fg-sq{width:100%;height:100%;box-shadow:none}
+    .sq-box{width:100%;height:100%;box-shadow:none}
     .bg-blur{display:none}
     .top-bar{top:10px;left:10px;right:10px}
     .live-pill{font-size:11px;padding:5px 10px}
-    .free-tag{font-size:11px;padding:5px 10px}
-    .bottom-hud{left:14px;right:14px;bottom:14px}
-    .bottom-hud h2{font-size:20px}
-    .bottom-hud p{font-size:13px;line-height:1.48}
+    .free-tag{font-size:10.5px;padding:5px 9px}
+    .bottom-hud{left:12px;right:12px;bottom:12px;gap:7px}
+    .bottom-hud h2{font-size:18.5px}
+    .dbtn{padding:5px 9px;font-size:11.5px}
   }
 </style>
 </head>
 <body>
 <div class="stage">
   <img class="bg-blur" src="launch/sq_eyes_swap_poster.jpg" alt="" aria-hidden="true">
-  <video class="fg-sq" id="vid" autoplay muted loop playsinline poster="launch/sq_eyes_swap_poster.jpg">
-    <source src="launch/sq_eyes_swap_loop.mp4" type="video/mp4">
-  </video>
+
+  <div class="sq-box">
+    <video id="vid" autoplay muted loop playsinline poster="launch/sq_eyes_swap_poster.jpg">
+      <source src="launch/sq_eyes_swap_loop.mp4" type="video/mp4">
+    </video>
+
+    <div class="click-ring" id="clickRing"></div>
+    <div class="click-tag" id="clickTag">✨ 咔嗒！換裝完成</div>
+
+    <!-- Snap-On 1: Pokeball Front Faceplate + Full-Screen Pudding Face -->
+    <div class="snap-target from-left" id="ov-poke">
+      <svg viewBox="0 0 200 200">
+        <defs>
+          <linearGradient id="pkRed" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#EF4444"/><stop offset="100%" stop-color="#B91C1C"/></linearGradient>
+          <linearGradient id="pkWht" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFFDF9"/><stop offset="100%" stop-color="#E5E0D8"/></linearGradient>
+        </defs>
+        <!-- Outer 3D black frame -->
+        <circle cx="100" cy="100" r="96" fill="#1F242D"/>
+        <!-- Top red arc & bottom white arc -->
+        <path d="M 10 95 A 90 90 0 0 1 190 95 Z" fill="url(#pkRed)"/>
+        <path d="M 10 105 A 90 90 0 0 0 190 105 Z" fill="url(#pkWht)"/>
+        <!-- Middle dark divider & bottom tactile circle -->
+        <rect x="6" y="94" width="188" height="12" fill="#1F242D"/>
+        <circle cx="100" cy="172" r="12" fill="#F3EFEA" stroke="#CBD5E1" stroke-width="2.5"/>
+        <!-- Inner bezel + 100% Full-Screen Butter-Yellow Pudding Face -->
+        <circle cx="100" cy="100" r="64" fill="#181C24"/>
+        <circle cx="100" cy="100" r="59" fill="#FDE047"/>
+        <g class="eye-blink">
+          <circle cx="77" cy="96" r="8.5" fill="#29201A"/>
+          <circle cx="74" cy="92.5" r="2.8" fill="#FFF"/>
+          <circle cx="123" cy="96" r="8.5" fill="#29201A"/>
+          <circle cx="120" cy="92.5" r="2.8" fill="#FFF"/>
+        </g>
+        <ellipse cx="64" cy="110" rx="10" ry="6.5" fill="#FB7185" opacity=".75"/>
+        <ellipse cx="136" cy="110" rx="10" ry="6.5" fill="#FB7185" opacity=".75"/>
+        <path d="M 90 109 Q 95 117 100 110 Q 105 117 110 109" fill="none" stroke="#29201A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <!-- Snap-On 2: Capybara Front Faceplate + Ears + Orange + Full-Screen Chill Capybara Face -->
+    <div class="snap-target from-top" id="ov-capy">
+      <svg viewBox="0 0 200 200">
+        <!-- Tiny round ears -->
+        <circle cx="38" cy="34" r="21" fill="#A67449" stroke="#8C5E38" stroke-width="3"/>
+        <circle cx="38" cy="34" r="10" fill="#7C502E"/>
+        <circle cx="162" cy="34" r="21" fill="#A67449" stroke="#8C5E38" stroke-width="3"/>
+        <circle cx="162" cy="34" r="10" fill="#7C502E"/>
+        <!-- Glossy little orange on top -->
+        <ellipse cx="100" cy="6" rx="19" ry="15" fill="#F97316" stroke="#EA580C" stroke-width="2"/>
+        <ellipse cx="94" cy="1" rx="5" ry="3" fill="#FDBA74" opacity=".65"/>
+        <path d="M 101 -8 Q 112 -18 119 -10 Q 110 -4 101 -8 Z" fill="#22C55E"/>
+        <!-- Matte warm-brown circular faceplate -->
+        <circle cx="100" cy="102" r="95" fill="#B5835A" stroke="#8C5E38" stroke-width="3"/>
+        <rect x="82" y="176" width="36" height="8" rx="4" fill="#8C5E38" opacity=".6"/>
+        <!-- Inner bezel + 100% Full-Screen Chill Capybara Face -->
+        <circle cx="100" cy="102" r="64" fill="#3B2618"/>
+        <circle cx="100" cy="102" r="60" fill="#D4A373"/>
+        <!-- Chill flat-top eyes -->
+        <g class="eye-blink">
+          <line x1="65" y1="90" x2="85" y2="90" stroke="#3B2618" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M 69 90 A 6 5.5 0 0 0 81 90 Z" fill="#3B2618"/>
+          <line x1="115" y1="90" x2="135" y2="90" stroke="#3B2618" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M 119 90 A 6 5.5 0 0 0 131 90 Z" fill="#3B2618"/>
+        </g>
+        <!-- Snout & Y mouth -->
+        <ellipse cx="100" cy="114" rx="24" ry="18" fill="#A67449"/>
+        <path d="M 94 108 L 100 113 L 106 108 M 100 113 L 100 122 M 94 125 Q 100 121 106 125" fill="none" stroke="#3B2618" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <ellipse cx="62" cy="106" rx="8" ry="5" fill="#F4A261" opacity=".7"/>
+        <ellipse cx="138" cy="106" rx="8" ry="5" fill="#F4A261" opacity=".7"/>
+      </svg>
+    </div>
+
+    <!-- Snap-On 3: Space Capsule Front Faceplate + Antennas + Happy Minimalist Cyan Robot Eyes -->
+    <div class="snap-target from-right" id="ov-space">
+      <svg viewBox="0 0 200 200">
+        <!-- Two cute yellow antennas -->
+        <line x1="42" y1="44" x2="26" y2="18" stroke="#FACC15" stroke-width="8" stroke-linecap="round"/>
+        <circle cx="23" cy="14" r="10" fill="#FDE047" stroke="#EAB308" stroke-width="2"/>
+        <line x1="158" y1="44" x2="174" y2="18" stroke="#FACC15" stroke-width="8" stroke-linecap="round"/>
+        <circle cx="177" cy="14" r="10" fill="#FDE047" stroke="#EAB308" stroke-width="2"/>
+        <!-- Blue outer ring + bright yellow front face ring -->
+        <circle cx="100" cy="102" r="96" fill="#2563EB"/>
+        <circle cx="100" cy="102" r="88" fill="#FDE047" stroke="#EAB308" stroke-width="2"/>
+        <!-- Pure black AMOLED screen + Happy curved cyan minimalist Grok-bot eyes (^ ^) -->
+        <circle cx="100" cy="102" r="64" fill="#0B0F19"/>
+        <g class="eye-blink">
+          <path d="M 66 108 Q 78 88 90 108" fill="none" stroke="#22D3EE" stroke-width="9" stroke-linecap="round"/>
+          <path d="M 110 108 Q 122 88 134 108" fill="none" stroke="#22D3EE" stroke-width="9" stroke-linecap="round"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+
   <div class="warm-scrim"></div>
+
   <div class="top-bar">
     <div class="live-pill">🎨 固定基礎後殼・只換前框與飾片</div>
     <div class="free-tag">商店免費下載 3D 外殼</div>
   </div>
+
   <div class="bottom-hud">
-    <h2>同一顆核心，<span class="hl">換上前框飾片秒變新造型！</span></h2>
-    <p>不用重買整台！精靈球、卡皮巴拉、太空艙前框都能從專屬商店免費下載，回家隨時印新衣、越玩越豐富。</p>
+    <h2 id="swapTitle">同一顆核心，<span class="hl">點下方按鈕幫牠秒換新衣！</span></h2>
+    <div class="dress-bar">
+      <button class="dbtn active" data-mode="base">🤖 基礎核心</button>
+      <button class="dbtn" data-mode="poke">🔴 套上精靈球</button>
+      <button class="dbtn" data-mode="capy">🍊 套上卡皮巴拉</button>
+      <button class="dbtn" data-mode="space">🚀 套上太空艙</button>
+    </div>
   </div>
 </div>
 <script>
   const v = document.getElementById('vid');
   if (v) v.play().catch(()=>{});
+
+  const ovs = {
+    poke: document.getElementById('ov-poke'),
+    capy: document.getElementById('ov-capy'),
+    space: document.getElementById('ov-space')
+  };
+  const btns = document.querySelectorAll('.dbtn');
+  const ring = document.getElementById('clickRing');
+  const tag = document.getElementById('clickTag');
+  const titleEl = document.getElementById('swapTitle');
+
+  const labels = {
+    base:  { t: '同一顆核心，<span class="hl">換上前框飾片秒變新造型！</span>', c: '' },
+    poke:  { t: '咔嗒一扣！<span class="hl">變身精靈球 × 布丁電鼠</span>', c: '✨ 咔嗒！套上精靈球前框' },
+    capy:  { t: '咔嗒一扣！<span class="hl">變身卡皮巴拉 × 呆萌小橘子</span>', c: '🍊 咔嗒！套上卡皮巴拉前框' },
+    space: { t: '咔嗒一扣！<span class="hl">變身太空艙 × 經典機器人</span>', c: '🚀 咔嗒！套上太空艙前框' }
+  };
+
+  const order = ['base', 'poke', 'capy', 'space'];
+  let cur = 0, auto = null, tagTimer = null;
+
+  function setMode(mode) {
+    btns.forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+    Object.keys(ovs).forEach(k => ovs[k].classList.toggle('snapped', k === mode));
+    titleEl.innerHTML = labels[mode].t;
+
+    clearTimeout(tagTimer);
+    if (mode !== 'base') {
+      ring.classList.remove('fire');
+      void ring.offsetWidth;
+      ring.classList.add('fire');
+      tag.textContent = labels[mode].c;
+      tag.classList.add('show');
+      tagTimer = setTimeout(() => tag.classList.remove('show'), 1800);
+    } else {
+      tag.classList.remove('show');
+    }
+  }
+
+  btns.forEach(b => b.addEventListener('click', () => {
+    clearInterval(auto);
+    const m = b.dataset.mode;
+    cur = order.indexOf(m);
+    setMode(m);
+    auto = setInterval(nextStep, 3600);
+  }));
+
+  function nextStep() {
+    cur = (cur + 1) % order.length;
+    setMode(order[cur]);
+  }
+  auto = setInterval(nextStep, 3000);
 </script>
 </body>
 </html>
