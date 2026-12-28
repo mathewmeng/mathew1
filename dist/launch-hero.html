@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 寵物機｜新品發表動態舞台</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;overflow:hidden;background:#050814;font-family:'Noto Sans TC','Microsoft JhengHei',system-ui,sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
+  .stage{position:relative;width:100%;height:100%;border-radius:24px;overflow:hidden;background:#050814;border:1.5px solid rgba(56,189,248,.28);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+  .media-layer{position:absolute;inset:0;opacity:0;transition:opacity .55s ease,transform .7s ease;pointer-events:none}
+  .media-layer.active{opacity:1;pointer-events:auto}
+  .media-layer video,.media-layer img{width:100%;height:100%;object-fit:cover;display:block}
+  #layer-shells img{object-position:center 48%;animation:kenburns 14s ease-in-out infinite alternate}
+  @keyframes kenburns{0%{transform:scale(1)}100%{transform:scale(1.07)}}
+
+  /* Cinematic vignette & subtle scanline */
+  .vignette{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,8,20,.62) 0%,rgba(5,8,20,.14) 36%,rgba(5,8,20,.28) 62%,rgba(5,8,20,.92) 100%);pointer-events:none;z-index:2}
+  .grid-glow{position:absolute;inset:0;background-image:radial-gradient(circle at 20% 20%,rgba(14,165,233,.18),transparent 42%),radial-gradient(circle at 85% 75%,rgba(255,92,138,.16),transparent 45%);pointer-events:none;z-index:2}
+
+  /* Top status bar */
+  .top-bar{position:absolute;top:16px;left:18px;right:18px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .live-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 13px;border-radius:999px;background:rgba(15,23,42,.72);backdrop-filter:blur(10px);border:1px solid rgba(56,189,248,.4);font-size:12.5px;font-weight:800;letter-spacing:.06em;color:#E0F2FE}
+  .dot{width:8px;height:8px;border-radius:50%;background:#38BDF8;box-shadow:0 0 10px #38BDF8;animation:pulse 1.6s infinite}
+  @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.35);opacity:.55}}
+  .brand-tag{font-size:12px;font-weight:900;letter-spacing:.16em;color:#FDE047;background:rgba(15,23,42,.68);backdrop-filter:blur(8px);padding:6px 12px;border-radius:999px;border:1px solid rgba(253,224,71,.3)}
+
+  /* Shell labels overlay on layer-shells */
+  .shell-tags{position:absolute;inset:0;z-index:4;pointer-events:none}
+  .stag{position:absolute;top:24%;padding:5px 11px;border-radius:999px;background:rgba(15,23,42,.82);border:1px solid rgba(56,189,248,.5);font-size:12px;font-weight:800;color:#fff;white-space:nowrap;backdrop-filter:blur(6px);box-shadow:0 8px 20px rgba(0,0,0,.35);animation:floatY 3s ease-in-out infinite}
+  .stag.s1{left:12%;animation-delay:0s;border-color:rgba(248,113,113,.65)}
+  .stag.s2{left:50%;transform:translateX(-50%);top:18%;animation-delay:.5s;border-color:rgba(56,189,248,.75)}
+  .stag.s3{right:11%;animation-delay:1s;border-color:rgba(251,191,36,.7)}
+  @keyframes floatY{0%,100%{margin-top:0}50%{margin-top:-6px}}
+
+  /* 3.5hr story timeline layer */
+  .story-wrap{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;justify-content:center;padding:66px 22px 116px;background:radial-gradient(circle at 50% 30%,#0F1E3A 0%,#050814 78%)}
+  .story-head{text-align:center;margin-bottom:16px}
+  .story-head span{font-size:12px;font-weight:900;letter-spacing:.18em;color:#38BDF8}
+  .story-head h2{font-size:22px;font-weight:900;margin-top:4px;color:#fff}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .step{background:rgba(255,255,255,.05);border:1px solid rgba(56,189,248,.22);border-radius:16px;padding:14px 11px;text-align:center;transition:all .3s ease}
+  .step.lit{background:rgba(14,165,233,.18);border-color:#38BDF8;transform:translateY(-4px);box-shadow:0 12px 26px rgba(14,165,233,.25)}
+  .step .num{display:inline-block;font-size:11px;font-weight:900;color:#0F172A;background:#FDE047;padding:2px 8px;border-radius:999px;margin-bottom:8px}
+  .step .ico{font-size:26px;margin-bottom:6px}
+  .step .ttl{font-size:14px;font-weight:900;color:#fff;margin-bottom:4px}
+  .step .desc{font-size:12px;color:#CBD5E1;line-height:1.45}
+
+  /* Bottom overlay headline + switcher */
+  .bottom-hud{position:absolute;left:20px;right:20px;bottom:16px;z-index:6;display:flex;flex-direction:column;gap:12px}
+  .headline-box h1{font-size:clamp(22px,3.6vw,34px);font-weight:900;line-height:1.25;letter-spacing:.01em;text-shadow:0 6px 24px rgba(0,0,0,.65)}
+  .headline-box h1 .hl{background:linear-gradient(90deg,#38BDF8,#FDE047,#FF5C8A);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .headline-box p{margin-top:6px;font-size:clamp(13.5px,2vw,16px);color:#E2E8F0;line-height:1.55;max-width:680px;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+
+  .switcher{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .tabs{display:flex;gap:7px;flex-wrap:wrap}
+  .tab{cursor:pointer;border:1px solid rgba(255,255,255,.22);background:rgba(15,23,42,.72);backdrop-filter:blur(10px);color:#CBD5E1;padding:7px 13px;border-radius:999px;font-size:13px;font-weight:800;font-family:inherit;transition:all .22s ease;display:inline-flex;align-items:center;gap:5px}
+  .tab:hover{border-color:#38BDF8;color:#fff}
+  .tab.active{background:linear-gradient(90deg,#0092DD,#38BDF8);border-color:#7DD3FC;color:#fff;box-shadow:0 6px 18px rgba(14,165,233,.42)}
+  .hint-chip{font-size:12px;color:#94A3B8;font-weight:700}
+
+  @media (max-width:640px){
+    .top-bar{top:12px;left:12px;right:12px}
+    .bottom-hud{left:14px;right:14px;bottom:12px;gap:9px}
+    .steps{grid-template-columns:repeat(2,1fr);gap:8px}
+    .story-wrap{padding:56px 14px 124px}
+    .step{padding:10px 8px}
+    .step .ico{font-size:20px;margin-bottom:3px}
+    .step .desc{font-size:11px}
+    .stag{font-size:10.5px;padding:4px 8px}
+    .stag.s1{left:5%}
+    .stag.s3{right:5%}
+    .tab{padding:6px 10px;font-size:12px}
+    .hint-chip{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <!-- Layer 1: 5s Looping Hero Video -->
+  <div class="media-layer active" id="layer-video">
+    <video id="heroVid" autoplay muted loop playsinline poster="launch/hero_backpack.jpg">
+      <source src="launch/hero_loop.mp4" type="video/mp4">
+    </video>
+  </div>
+
+  <!-- Layer 2: 3 Interchangeable Shells Showcase -->
+  <div class="media-layer" id="layer-shells">
+    <img src="launch/shells_trio.jpg" alt="三款可替換 3D 列印外殼">
+    <div class="shell-tags">
+      <div class="stag s1">⚡ 精靈球 × 布丁電鼠</div>
+      <div class="stag s2">🚀 太空艙 × 經典機器人</div>
+      <div class="stag s3">🍊 卡皮巴拉 × 呆萌橘子</div>
+    </div>
+  </div>
+
+  <!-- Layer 3: 3.5hr Evolution Timeline -->
+  <div class="media-layer" id="layer-story">
+    <div class="story-wrap">
+      <div class="story-head">
+        <span>3.5 HOURS MISSION · 闖關式創作</span>
+        <h2>從一盤零件，變出會說話的隨身 AI 夥伴</h2>
+      </div>
+      <div class="steps" id="stepsGrid">
+        <div class="step lit">
+          <div class="num">STEP 01</div>
+          <div class="ico">🔧</div>
+          <div class="ttl">親手組裝硬體</div>
+          <div class="desc">AMOLED 圓屏、ESP32、喇叭與電池，免焊接卡扣合體</div>
+        </div>
+        <div class="step">
+          <div class="num">STEP 02</div>
+          <div class="ico">🎵</div>
+          <div class="ttl">AI 寫歌＋做 APP</div>
+          <div class="desc">用 AI 寫出專屬歌曲、打造互動小遊戲直接灌進機器</div>
+        </div>
+        <div class="step">
+          <div class="num">STEP 03</div>
+          <div class="ico">🖨️</div>
+          <div class="ttl">3D 列印換外殼</div>
+          <div class="desc">免螺絲萬用卡座，精靈球、太空艙、卡皮巴拉隨心換</div>
+        </div>
+        <div class="step">
+          <div class="num">STEP 04</div>
+          <div class="ico">🎒</div>
+          <div class="ttl">掛上書包帶回家</div>
+          <div class="desc">登入專屬商店持續更新寵物、新歌與外殼，越玩越強</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="vignette"></div>
+  <div class="grid-glow"></div>
+
+  <div class="top-bar">
+    <div class="live-pill"><span class="dot"></span> 週末玩 3D｜AI 寵物機・親子進階課</div>
+    <div class="brand-tag">WINWIN × X-MAKER</div>
+  </div>
+
+  <div class="bottom-hud">
+    <div class="headline-box">
+      <h1 id="heroTitle">海外破萬還買不到的 AI 潮玩，<br><span class="hl">這週末，帶孩子親手造一台！</span></h1>
+      <p id="heroSub">能掛書包、會語音聊天、播自己寫的歌，還能 3D 列印無限換殼——讓孩子從「只會滑手機」，變成用 AI 做出真實作品的創作者。</p>
+    </div>
+    <div class="switcher">
+      <div class="tabs">
+        <button class="tab active" data-target="video">🎬 書包實戴動態</button>
+        <button class="tab" data-target="shells">🎨 三款 3D 換殼</button>
+        <button class="tab" data-target="story">⚡ 3.5 小時進化秀</button>
+      </div>
+      <div class="hint-chip">點擊上方按鈕切換發表會視角</div>
+    </div>
+  </div>
+</div>
+<script>
+  const tabs = document.querySelectorAll('.tab');
+  const layers = {
+    video: document.getElementById('layer-video'),
+    shells: document.getElementById('layer-shells'),
+    story: document.getElementById('layer-story')
+  };
+  const copy = {
+    video: [
+      '海外破萬還買不到的 AI 潮玩，<br><span class="hl">這週末，帶孩子親手造一台！</span>',
+      '能掛書包、會語音聊天、播自己寫的歌，還能 3D 列印無限換殼——讓孩子從「只會滑手機」，變成用 AI 做出真實作品的創作者。'
+    ],
+    shells: [
+      '免螺絲萬用卡座，<br><span class="hl">精靈球、太空艙、卡皮巴拉隨你換！</span>',
+      '海外市售原廠殼一個就要千元；我們的專屬商店免費下載 3D 外殼，回家隨時換裝、內容不斷更新！'
+    ],
+    story: [
+      '不只 3.5 小時的手作課，<br><span class="hl">而是陪孩子長大的 AI 創作生態！</span>',
+      '現場老師一步步帶入門，回家連上 Wi-Fi 就能持續新增寵物、灌新歌與小遊戲，不怕上完課就被放生。'
+    ]
+  };
+  const titleEl = document.getElementById('heroTitle');
+  const subEl = document.getElementById('heroSub');
+  const vid = document.getElementById('heroVid');
+  if (vid) vid.play().catch(()=>{});
+
+  tabs.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const t = btn.dataset.target;
+      tabs.forEach(b => b.classList.toggle('active', b === btn));
+      Object.keys(layers).forEach(k => layers[k].classList.toggle('active', k === t));
+      titleEl.innerHTML = copy[t][0];
+      subEl.textContent = copy[t][1];
+      if (t === 'video' && vid) vid.play().catch(()=>{});
+    });
+  });
+
+  // Gentle step highlighter when viewing story tab
+  const steps = document.querySelectorAll('#stepsGrid .step');
+  let si = 0;
+  setInterval(() => {
+    si = (si + 1) % steps.length;
+    steps.forEach((s, idx) => s.classList.toggle('lit', idx === si));
+  }, 2200);
+</script>
+</body>
+</html>
