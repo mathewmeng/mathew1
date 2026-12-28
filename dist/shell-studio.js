@@ -211,15 +211,15 @@ function drawPetScreen(ctx, r, petId, t) {
     ctx.fillStyle = bg;
     ctx.fillRect(-r, -r, r * 2, r * 2);
 
-    // Cute inner cat ears at top
-    ctx.fillStyle = "#db2777";
+    // Earless full-bleed cat face (ears come from the 3D Cat-Ear shell!) + cute whiskers
+    ctx.strokeStyle = "#db2777";
+    ctx.lineWidth = r * 0.032;
+    ctx.lineCap = "round";
     for (const sx of [-1, 1]) {
       ctx.beginPath();
-      ctx.moveTo(sx * r * 0.28, -r * 0.62 + bob);
-      ctx.lineTo(sx * r * 0.62, -r * 0.85 + bob);
-      ctx.lineTo(sx * r * 0.64, -r * 0.44 + bob);
-      ctx.closePath();
-      ctx.fill();
+      ctx.moveTo(sx * r * 0.56, r * 0.10 + bob); ctx.lineTo(sx * r * 0.80, r * 0.05 + bob);
+      ctx.moveTo(sx * r * 0.56, r * 0.22 + bob); ctx.lineTo(sx * r * 0.80, r * 0.27 + bob);
+      ctx.stroke();
     }
 
     // Rosy cheeks
@@ -662,13 +662,11 @@ export function initShellStudio() {
     },
     catear: {
       label: "貓耳款",
-      order: "組裝順序：<strong>萬用卡座＋共用後蓋</strong> → 扣上 <strong>貓耳-前框</strong> 逆時針轉約 20° → 扣上 <strong>粉飾片</strong> 與 <strong>下飾片</strong>。",
+      order: "組裝順序：<strong>萬用卡座＋共用後蓋</strong> → 直接扣上單件 <strong>貓耳-前框</strong> 逆時針轉約 20° 鎖定即可（免飾片）。",
       readme: "./shells/貓耳-說明.txt",
       readmeName: "貓耳-說明.txt",
       parts: [
-        { name: "貓耳-前框", file: "貓耳-前框.stl", dot: "#ffffff", border: "#94a3b8" },
-        { name: "貓耳-粉飾片", file: "貓耳-粉飾片.stl", dot: "#fb7185", border: "#e11d48" },
-        { name: "貓耳-下飾片", file: "貓耳-下飾片.stl", dot: "#fde047", border: "#ca8a04" },
+        { name: "貓耳-前框", file: "貓耳-前框.stl", dot: "#fda4af", border: "#e11d48" },
       ],
     },
     basic: {
@@ -1141,61 +1139,37 @@ export function initShellStudio() {
       ctx.beginPath(); ctx.arc(0, 0, radius * 0.65, 0, Math.PI * 2); ctx.fill();
       drawPetScreen(ctx, radius * 0.60, state.pet, t);
     } else if (state.style === "catear") {
-      // Twin cute sculpted rounded cat ears on upper rim (±44°)
+      // Single-piece pastel-pink sculpted cat-ear front bezel (no separate trims!)
       for (const side of [-1, 1]) {
         const ang = -Math.PI / 2 + side * (44 * Math.PI / 180);
         ctx.save();
         ctx.rotate(ang + Math.PI / 2);
-        // Cream outer cat ear
-        ctx.fillStyle = "#f8fafc";
+        // Sculpted pastel pink outer cat ear
+        ctx.fillStyle = "#fda4af";
         ctx.beginPath();
         ctx.moveTo(-radius * 0.24, -radius * 0.80);
         ctx.quadraticCurveTo(0, -radius * 1.24, radius * 0.24, -radius * 0.80);
         ctx.closePath();
         ctx.fill();
-        ctx.strokeStyle = "#cbd5e1";
-        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = "#f43f5e";
+        ctx.lineWidth = 1.4;
         ctx.stroke();
-        // Pastel pink inner ear triangle
-        ctx.fillStyle = "#fb7185";
+        // Subtle recessed inner-ear shadow detail
+        ctx.fillStyle = "rgba(190, 24, 93, 0.24)";
         ctx.beginPath();
-        ctx.moveTo(-radius * 0.14, -radius * 0.84);
-        ctx.quadraticCurveTo(0, -radius * 1.13, radius * 0.14, -radius * 0.84);
+        ctx.moveTo(-radius * 0.13, -radius * 0.86);
+        ctx.quadraticCurveTo(0, -radius * 1.11, radius * 0.13, -radius * 0.86);
         ctx.closePath();
         ctx.fill();
         ctx.restore();
       }
-      // Cream-white matte outer bezel ring
+      // Clean single-piece matte pastel-pink front bezel ring
       const cwG = ctx.createLinearGradient(-radius, -radius, radius, radius);
-      cwG.addColorStop(0, "#ffffff");
-      cwG.addColorStop(0.6, "#f1f5f9");
-      cwG.addColorStop(1, "#cbd5e1");
+      cwG.addColorStop(0, "#ffe4e6");
+      cwG.addColorStop(0.5, "#fda4af");
+      cwG.addColorStop(1, "#fb7185");
       ctx.fillStyle = cwG;
       ctx.beginPath(); ctx.arc(0, 0, radius * 0.99, 0, Math.PI * 2); ctx.fill();
-
-      // Pastel pink upper headband inlay arc
-      const pinkG = ctx.createLinearGradient(-radius, -radius, radius, 0);
-      pinkG.addColorStop(0, "#fda4af");
-      pinkG.addColorStop(0.5, "#fb7185");
-      pinkG.addColorStop(1, "#f43f5e");
-      ctx.fillStyle = pinkG;
-      ctx.beginPath();
-      ctx.arc(0, 0, radius * 0.90, Math.PI + 0.24, Math.PI * 2 - 0.24);
-      ctx.arc(0, 0, radius * 0.69, Math.PI * 2 - 0.24, Math.PI + 0.24, true);
-      ctx.closePath();
-      ctx.fill();
-
-      // Butter yellow lower crescent inlay arc
-      const sunG = ctx.createLinearGradient(-radius, 0, radius, radius);
-      sunG.addColorStop(0, "#fef08a");
-      sunG.addColorStop(0.55, "#fde047");
-      sunG.addColorStop(1, "#eab308");
-      ctx.fillStyle = sunG;
-      ctx.beginPath();
-      ctx.arc(0, 0, radius * 0.90, 0.30, Math.PI - 0.30);
-      ctx.arc(0, 0, radius * 0.69, Math.PI - 0.30, 0.30, true);
-      ctx.closePath();
-      ctx.fill();
 
       // Inner dark ring framing OLED screen
       ctx.fillStyle = "#111827";
