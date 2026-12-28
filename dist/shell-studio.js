@@ -615,93 +615,84 @@ export function initShellStudio() {
   const resetBtn = document.getElementById("shell-reset-view");
   const specLabel = document.getElementById("shell-live-spec");
 
-  const SHELL_MATRIX = {
-    "desktop:pokeball": {
-      label: "精靈球 · 桌面版",
-      order: "組裝順序：<strong>電路板＋電池</strong> → 裝進 <strong>萬用卡座</strong> → 放進 <strong>後殼</strong> → 扣上 <strong>前框</strong> 逆時針轉約 20° 鎖定。",
+  const SHARED_REAR_CORES = {
+    desktop: [
+      { name: "萬用卡座", file: "萬用卡座.stl", dot: "#e2e8f0", border: "#94a3b8" },
+      { name: "桌面後殼", file: "精靈球-後殼.stl", dot: "#ffffff", border: "#94a3b8" },
+      { name: "桌面底座", file: "精靈球-底座.stl", dot: "#1e293b", border: "#0f172a" },
+    ],
+    bag: [
+      { name: "萬用卡座", file: "萬用卡座.stl", dot: "#e2e8f0", border: "#94a3b8" },
+      { name: "掛飾後殼", file: "背包掛飾-後殼.stl", dot: "#ffffff", border: "#94a3b8" },
+    ],
+  };
+
+  // Interchangeable front faceplates & accent trims (all fit BOTH shared rear shells!)
+  const FRONT_STYLES = {
+    pokeball: {
+      label: "精靈球",
+      order: "組裝順序：<strong>萬用卡座＋共用後蓋</strong> → 扣上 <strong>精靈球-前框</strong> 逆時針轉約 20° → 裝上 <strong>紅／白飾片</strong>。",
       readme: "./shells/精靈球-說明.txt",
       readmeName: "精靈球-說明.txt",
       parts: [
-        { name: "精靈球-後殼", file: "精靈球-後殼.stl", dot: "#ffffff", border: "#94a3b8" },
         { name: "精靈球-前框", file: "精靈球-前框.stl", dot: "#1e293b", border: "#0f172a" },
         { name: "精靈球-紅飾片", file: "精靈球-紅飾片.stl", dot: "#ef4444", border: "#b91c1c" },
         { name: "精靈球-白飾片", file: "精靈球-白飾片.stl", dot: "#ffffff", border: "#94a3b8" },
-        { name: "精靈球-底座", file: "精靈球-底座.stl", dot: "#1e293b", border: "#0f172a" },
       ],
     },
-    "desktop:capsule": {
-      label: "太空艙 · 桌面版",
-      order: "組裝順序：<strong>電路板＋電池</strong> → 裝進 <strong>萬用卡座</strong> → 放進 <strong>後殼</strong> → 扣上 <strong>前框</strong> 轉約 20° → 扣上 <strong>裝飾環</strong> 放上 <strong>底座</strong>。",
+    capsule: {
+      label: "太空艙",
+      order: "組裝順序：<strong>萬用卡座＋共用後蓋</strong> → 扣上 <strong>太空艙-前框</strong> 逆時針轉約 20° → 裝上 <strong>裝飾環</strong>。",
       readme: "./shells/太空艙-說明.txt",
       readmeName: "太空艙-說明.txt",
       parts: [
-        { name: "太空艙-後殼", file: "太空艙-後殼.stl", dot: "#ffffff", border: "#94a3b8" },
         { name: "太空艙-前框", file: "太空艙-前框.stl", dot: "#0092dd", border: "#0369a1" },
         { name: "太空艙-裝飾環", file: "太空艙-裝飾環.stl", dot: "#fef08a", border: "#ca8a04" },
-        { name: "太空艙-底座", file: "太空艙-底座.stl", dot: "#334155", border: "#0f172a" },
       ],
     },
-    "desktop:capybara": {
-      label: "卡皮巴拉 · 桌面版",
-      order: "組裝順序：<strong>電路板＋電池</strong> → 裝進 <strong>萬用卡座</strong> → 放進 <strong>後殼</strong> → 扣上 <strong>前框</strong> 逆時針轉約 20° → 裝上 <strong>小橘子</strong> 放上 <strong>底座</strong>。",
+    capybara: {
+      label: "卡皮巴拉",
+      order: "組裝順序：<strong>萬用卡座＋共用後蓋</strong> → 扣上 <strong>卡皮巴拉-前框</strong> 逆時針轉約 20° → 裝上 <strong>小橘子</strong>。",
       readme: "./shells/卡皮巴拉-說明.txt",
       readmeName: "卡皮巴拉-說明.txt",
       parts: [
-        { name: "卡皮巴拉-後殼", file: "卡皮巴拉-後殼.stl", dot: "#c69362", border: "#8d6138" },
         { name: "卡皮巴拉-前框", file: "卡皮巴拉-前框.stl", dot: "#c69362", border: "#8d6138" },
         { name: "卡皮巴拉-小橘子", file: "卡皮巴拉-小橘子.stl", dot: "#f97316", border: "#c2410c" },
-        { name: "卡皮巴拉-底座", file: "卡皮巴拉-底座.stl", dot: "#cbd5e1", border: "#64748b" },
       ],
     },
-    "desktop:basic": {
-      label: "基礎款 · 桌面版",
-      order: "組裝順序：<strong>電路板＋電池</strong> → 裝進 <strong>萬用卡座</strong> → 放進 <strong>後殼</strong> → 扣上 <strong>前框</strong> 逆時針轉約 20° → 放上 <strong>底座</strong>。",
+    basic: {
+      label: "基礎款",
+      order: "組裝順序：<strong>萬用卡座＋共用後蓋</strong> → 扣上 <strong>基礎款-前框</strong> 逆時針轉約 20° 鎖定即可使用。",
       readme: "./shells/基礎款-說明.txt",
       readmeName: "基礎款-說明.txt",
       parts: [
-        { name: "基礎款-後殼", file: "基礎款-後殼.stl", dot: "#ffffff", border: "#94a3b8" },
         { name: "基礎款-前框", file: "基礎款-前框.stl", dot: "#0092dd", border: "#0369a1" },
-        { name: "基礎款-底座", file: "基礎款-底座.stl", dot: "#1e293b", border: "#0f172a" },
-      ],
-    },
-    "bag:basic": {
-      label: "基礎款 · 背包掛件",
-      order: "組裝順序：<strong>電路板＋電池</strong> → 裝進 <strong>萬用卡座</strong> → 放進 <strong>後殼</strong> → 扣上 <strong>前框</strong> 逆時針轉約 20° 即可掛上背包。",
-      readme: "./shells/背包掛飾-說明.txt",
-      readmeName: "背包掛飾-說明.txt",
-      parts: [
-        { name: "背包掛飾-後殼", file: "背包掛飾-後殼.stl", dot: "#ffffff", border: "#94a3b8" },
-        { name: "背包掛飾-前框", file: "背包掛飾-前框.stl", dot: "#0092dd", border: "#0369a1" },
       ],
     },
   };
 
-  const STYLE_NAMES = { pokeball: "精靈球", capsule: "太空艙", capybara: "卡皮巴拉", basic: "基礎款" };
-  const MOUNT_NAMES = { desktop: "桌面版", bag: "背包掛件" };
+  const MOUNT_NAMES = { desktop: "桌面版後蓋", bag: "背包掛件後蓋" };
+
+  function renderPartButtons(container, parts) {
+    if (!container) return;
+    container.innerHTML = parts.map((part) => (
+      `<a class="button secondary" href="./shells/${part.file}" download="${part.file}">` +
+      `<span style="width:12px;height:12px;border-radius:50%;background:${part.dot};border:1.5px solid ${part.border};flex-shrink:0;" aria-hidden="true"></span>` +
+      `${part.name}</a>`
+    )).join("");
+  }
 
   function updateSpecText() {
-    const key = `${state.mount}:${state.style}`;
-    const info = SHELL_MATRIX[key];
-    if (specLabel) specLabel.textContent = info ? info.label : `${STYLE_NAMES[state.style]} · ${MOUNT_NAMES[state.mount]}（準備中）`;
+    const info = FRONT_STYLES[state.style];
+    if (specLabel) specLabel.textContent = info ? `${info.label} · ${MOUNT_NAMES[state.mount]}` : MOUNT_NAMES[state.mount];
+    renderPartButtons(document.querySelector("#shell-shared-downloads"), SHARED_REAR_CORES[state.mount] || []);
     const orderEl = document.querySelector("#shell-assembly-order");
     const dlList = document.querySelector("#shell-download-list");
     const readmeLink = document.querySelector("#shell-readme-link");
     if (info) {
       if (orderEl) orderEl.innerHTML = info.order;
       if (readmeLink) { readmeLink.href = info.readme; readmeLink.setAttribute("download", info.readmeName); readmeLink.hidden = false; }
-      if (dlList) {
-        dlList.innerHTML = info.parts.map((part) => (
-          `<a class="button secondary" href="./shells/${part.file}" download="${part.file}">` +
-          `<span style="width:12px;height:12px;border-radius:50%;background:${part.dot};border:1.5px solid ${part.border};flex-shrink:0;" aria-hidden="true"></span>` +
-          `${part.name}</a>`
-        )).join("");
-      }
-    } else {
-      if (orderEl) orderEl.innerHTML = `上方可先預覽 <strong>${STYLE_NAMES[state.style]}（${MOUNT_NAMES[state.mount]}）</strong> 的模擬外觀，此組合檔案將於試印確認後開放下載！`;
-      if (readmeLink) readmeLink.hidden = true;
-      if (dlList) {
-        dlList.innerHTML = `<span style="display:inline-flex;align-items:center;padding:0.55rem 1rem;border-radius:999px;background:rgba(255,255,255,0.72);border:1.5px dashed rgba(0,146,221,0.38);color:var(--ink-muted);font-size:0.86rem;font-weight:700;">⏳ 此款正在規劃試印中，歡迎先下載已驗證款式！</span>`;
-      }
+      renderPartButtons(dlList, info.parts);
     }
   }
 
