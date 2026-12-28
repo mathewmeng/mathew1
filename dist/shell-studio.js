@@ -777,13 +777,15 @@ export function initShellStudio() {
   function render(nowMs) {
     const t = nowMs * 0.001;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const rect = canvas.getBoundingClientRect();
-    const cssW = Math.max(260, Math.round(rect.width));
-    const cssH = Math.max(260, Math.round(rect.height));
+    const wrap = canvas.parentElement || canvas;
+    const cssW = Math.max(260, Math.round(wrap.clientWidth || 520));
+    const cssH = Math.max(260, Math.round(wrap.clientHeight || 460));
 
-    if (canvas.width !== cssW * dpr || canvas.height !== cssH * dpr) {
-      canvas.width = cssW * dpr;
-      canvas.height = cssH * dpr;
+    const targetW = Math.round(cssW * dpr);
+    const targetH = Math.round(cssH * dpr);
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
     }
 
     // Smooth inertia
