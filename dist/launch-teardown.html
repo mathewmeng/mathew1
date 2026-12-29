@@ -15,10 +15,9 @@
   .hdr-badge{font-size:12px;font-weight:900;color:#B45309;background:#FEF3C7;border:1.5px solid #FDE68A;padding:5px 11px;border-radius:999px;white-space:nowrap}
 
   /* Top visual stage showing 100% REAL Blender STL Exploded Render */
-  .stage{position:relative;flex:1;min-height:220px;display:flex;align-items:center;justify-content:center;padding:8px 16px;background:radial-gradient(circle at 50% 48%,#FFFFFF 0%,#F9EFE2 75%);background-image:radial-gradient(#DFCBB3 1px,transparent 1px),radial-gradient(circle at 50% 48%,#FFFFFF 0%,#F9EFE2 75%);background-size:20px 20px,100% 100%;overflow:hidden}
-  .cad-wrap{position:relative;width:100%;max-width:740px;aspect-ratio:1400/820;display:flex;align-items:center;justify-content:center}
-  .cad-wrap img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 16px 24px rgba(120,82,50,.18)) contrast(1.08) saturate(1.14);animation:gentleFloat 4.5s ease-in-out infinite}
-  @keyframes gentleFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  .stage{position:relative;flex:1;min-height:220px;display:flex;align-items:center;justify-content:center;padding:0;background:#E9DAC7;overflow:hidden}
+  .cad-wrap{position:relative;width:100%;max-width:860px;aspect-ratio:1376/768;display:flex;align-items:center;justify-content:center}
+  .cad-wrap img{width:100%;height:100%;object-fit:cover;display:block}
 
   /* 6 clickable pins accurately aligned to real_exploded_warm.png */
   .pin{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2.5px solid #FFF;background:#0284C7;color:#fff;font-size:12px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(2,132,199,.38);transition:all .22s ease;z-index:4}
@@ -66,13 +65,13 @@
 
   <div class="stage">
     <div class="cad-wrap">
-      <img src="launch/real_exploded_warm.png?v=3" alt="真實 3D 列印外殼與內部硬體爆炸圖">
-      <button class="pin" data-i="0" style="left:18%;top:53%" title="後殼與底部聲孔">1</button>
-      <button class="pin" data-i="1" style="left:29%;top:50%" title="Ø39.8mm 獨立大喇叭">2</button>
-      <button class="pin active" data-i="2" style="left:44%;top:49%" title="免螺絲萬用卡座">3</button>
-      <button class="pin" data-i="3" style="left:56%;top:47%" title="方形外接鋰電池">4</button>
-      <button class="pin" data-i="4" style="left:70%;top:46%" title="ESP32＋AMOLED 觸控圓屏">5</button>
-      <button class="pin" data-i="5" style="left:83%;top:44%" title="3D 列印替換前框">6</button>
+      <img src="launch/real_exploded_pro.jpg?v=4" alt="真實 3D 列印外殼與內部硬體爆炸圖">
+      <button class="pin" data-i="0" style="left:19%;top:53%" title="後殼與底部聲孔">1</button>
+      <button class="pin" data-i="1" style="left:29%;top:49%" title="XHX 8Ω 2W 獨立大喇叭">2</button>
+      <button class="pin active" data-i="2" style="left:42%;top:47%" title="免螺絲萬用卡座">3</button>
+      <button class="pin" data-i="3" style="left:55%;top:47%" title="1000mAh 方形鋰電池">4</button>
+      <button class="pin" data-i="4" style="left:66%;top:43%" title="ESP32-S3 圓屏主板">5</button>
+      <button class="pin" data-i="5" style="left:80%;top:41%" title="3D 列印替換前框">6</button>
     </div>
   </div>
 
